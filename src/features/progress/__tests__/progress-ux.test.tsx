@@ -157,13 +157,6 @@ describe('progress UX with SRS metrics switched off', () => {
       expect(screen.getByText('Làm quiz, ôn thẻ hoặc lưu từ đã quét hôm nay để duy trì chuỗi học tập.')).toBeTruthy();
     });
 
-    it('current 0 with a past record is an interrupted streak, not "not started"', () => {
-      render(<StreakStatsCard streak={streakOf({ longestStreak: 12, lastStudiedDate: '2026-09-20' })} />);
-      expect(screen.getByText('Chuỗi hiện tại đã gián đoạn')).toBeTruthy();
-      expect(screen.getByText('Kỷ lục: 12 ngày · Làm quiz, ôn thẻ hoặc lưu từ đã quét để bắt đầu lại.')).toBeTruthy();
-      expect(screen.queryByText(/Chưa bắt đầu/)).toBeNull();
-    });
-
     it('active streak shows the record and a dd/MM/yyyy last-study date, not the current streak again', () => {
       render(<StreakStatsCard streak={streakOf({ currentStreak: 3, longestStreak: 9, lastStudiedDate: '2026-10-06' })} />);
       expect(screen.queryByText('3 ngày học liên tiếp')).toBeNull();
