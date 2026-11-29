@@ -438,8 +438,8 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
             className={cn(
               'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 active:translate-y-px active:border-b-2',
               checkState === 'CORRECT'
-                ? 'border-success-700 bg-success-500'
-                : 'border-error-700 bg-error-500',
+                ? 'border-success-800 bg-success-700'
+                : 'border-error-800 bg-error-600',
               finishQuiz.isPending && 'opacity-70',
             )}
           >

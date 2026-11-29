@@ -94,7 +94,8 @@ export function OtpInput({
         const isFilled = Boolean(digit);
 
         let cellStyle
-          = 'border-line border-b-[3px] border-b-edge bg-neutral-50/80 dark:bg-neutral-800';
+          // Light: a white cell with the darker edge colour, so an empty cell stands out from the page (was ~1.1:1).
+          = 'border-edge border-b-[3px] border-b-neutral-300 bg-surface dark:border-line dark:border-b-edge dark:bg-neutral-800';
 
         if (hasError) {
           cellStyle

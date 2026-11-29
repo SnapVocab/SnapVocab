@@ -5,6 +5,7 @@ import { I18nManager, Text as NNText, StyleSheet } from 'react-native';
 
 import { twMerge } from 'tailwind-merge';
 import { translate } from '@/lib/i18n';
+import { defaultTextColors } from './text-colors';
 
 type Props = {
   className?: string;
@@ -21,7 +22,7 @@ export function Text({
   const textStyle = React.useMemo(
     () =>
       twMerge(
-        'font-inter text-base/relaxed font-normal text-black dark:text-white',
+        `font-inter text-base/relaxed font-normal ${defaultTextColors(className)}`,
         className,
       ),
     [className],

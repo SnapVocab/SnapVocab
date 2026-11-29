@@ -117,8 +117,8 @@ export function BoosterActivateModal({ item, onClose }: { item: BoosterItem | nu
                 {t('shopUi.boosterConfirmFootnote', { count: Math.max(0, item.quantity - 1) })}
               </Text>
               <View className="w-full flex-row gap-3">
-                <Button variant="secondary" label={t('shopUi.later')} textClassName="font-nunito" className="flex-1" fullWidth={false} disabled={activate.isPending} onPress={close} />
-                <Button variant="primary" label={t('shopUi.actionActivate')} textClassName="font-nunito" className="flex-1" fullWidth={false} loading={activate.isPending} onPress={() => void confirm()} />
+                <Button variant="secondary" label={t('shopUi.later')} textClassName="font-nunito" className="flex-1 px-3" fullWidth={false} disabled={activate.isPending} onPress={close} />
+                <Button variant="primary" label={t('shopUi.actionActivate')} textClassName="font-nunito" className="flex-1 px-3" fullWidth={false} loading={activate.isPending} onPress={() => void confirm()} />
               </View>
             </>
           )}

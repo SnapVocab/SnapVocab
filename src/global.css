@@ -182,12 +182,28 @@
   /* The thicker bottom border that gives a 3D card or control its depth. */
   --color-edge: #CDD0DA;
 
+  /* Reward / Gamification semantic surface tokens */
+  --color-reward-surface: #FFFBEB;
+  --color-reward-border: #FDE68A;
+  --color-on-reward-surface: #92400E;
+  --color-reward-accent: #B45309;
+
+  /* Semantic Error surface tokens */
+  --color-error-surface: #FEF2F2;
+  --color-error-border: #FECACA;
+  --color-on-error-surface: #991B1B;
+
   /* Brand action fill (primary buttons, selected chips). Dark mode softens it and darkens the label. */
   --color-brand: #58CC02;
   --color-brand-edge: #3C8C00;
   --color-brand-pressed: #4CAD02;
   --color-on-brand: #1B2416;
   --color-action: #326F09;
+
+  /* A disabled control: neutral face and a readable label in both modes (opacity would fade the label into the page). */
+  --color-disabled: #E3E6EC;
+  --color-disabled-edge: #CDD0DA;
+  --color-on-disabled: #5F6577;
 }
 
 /* Theme-aware semantic and neutral colors. The dark palette uses soft slate surfaces. */
@@ -210,11 +226,24 @@
       --color-line: #363B43;
       --color-edge: #4A535F;
 
+      --color-reward-surface: #24201A;
+      --color-reward-border: #544220;
+      --color-on-reward-surface: #FBDC8E;
+      --color-reward-accent: #F5BF4F;
+
+      --color-error-surface: #2A1B1C;
+      --color-error-border: #5C282A;
+      --color-on-error-surface: #FCA5A5;
+
       --color-brand: #91B86C;
       --color-brand-edge: #557044;
       --color-brand-pressed: #83AA60;
       --color-on-brand: #1B2416;
       --color-action: #B5D894;
+
+      --color-disabled: #2E333B;
+      --color-disabled-edge: #3A414B;
+      --color-on-disabled: #A3AAB6;
 
       --color-neutral-50: #F3F4F6;
       --color-neutral-100: #E5E7EB;
@@ -245,11 +274,24 @@
       --color-line: #E1E3EA;
       --color-edge: #CDD0DA;
 
+      --color-reward-surface: #FFFBEB;
+      --color-reward-border: #FDE68A;
+      --color-on-reward-surface: #92400E;
+      --color-reward-accent: #B45309;
+
+      --color-error-surface: #FEF2F2;
+      --color-error-border: #FECACA;
+      --color-on-error-surface: #991B1B;
+
       --color-brand: #58CC02;
       --color-brand-edge: #3C8C00;
       --color-brand-pressed: #4CAD02;
       --color-on-brand: #1B2416;
       --color-action: #326F09;
+
+      --color-disabled: #E3E6EC;
+      --color-disabled-edge: #CDD0DA;
+      --color-on-disabled: #5F6577;
 
       --color-neutral-50: #EEEFF3;
       --color-neutral-100: #D4D5DF;

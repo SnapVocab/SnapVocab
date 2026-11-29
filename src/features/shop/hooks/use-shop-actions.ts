@@ -41,6 +41,8 @@ export function useShopActions({
   const [purchaseIntent, setPurchaseIntent] = useState<{
     item: ShopItemDTO;
     idempotencyKey: string;
+    /** The balance the learner confirms against. The live one drops a render before the result arrives. */
+    coins: number;
   } | null>(null);
   // The server's answer, not a flag: quantity/owned/replayed describe the account now.
   const [purchaseResult, setPurchaseResult] = useState<PurchaseResultDTO | null>(null);
@@ -54,7 +56,7 @@ export function useShopActions({
 
   const startPurchaseIntent = (item: ShopItemDTO) => {
     const idempotencyKey = unresolvedPurchaseKeys.get(item.itemId) ?? generateIdempotencyKey();
-    setPurchaseIntent({ item, idempotencyKey });
+    setPurchaseIntent({ item, idempotencyKey, coins: coinBalance });
     setPurchaseResult(null);
     setErrorMessage(unresolvedPurchaseKeys.has(item.itemId)
       ? t('shopUi.purchaseOutcomeUnknown')
