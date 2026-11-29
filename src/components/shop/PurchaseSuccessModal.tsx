@@ -2,7 +2,7 @@ import type { PurchaseResultDTO, ShopItemDTO } from '@/features/shop/types';
 import { Image as ExpoImage } from 'expo-image';
 import { router } from 'expo-router';
 import LottieView from 'lottie-react-native';
-import { SparklesIcon, XIcon } from 'lucide-react-native';
+import { AlertCircleIcon, SparklesIcon, XIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,9 +19,18 @@ import { useSurface } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/use-auth-store';
 import { isEquippable } from '@/features/shop/types';
 import { translate } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { CardFrameThumb } from './card-frame-thumb';
 import { ShopButton as Button } from './shop-button';
 import { SHOP_TYPE_LABEL } from './shop-category-tabs';
+import { ItemArtwork } from './ShopItemCard';
+
+const ARTWORK_BG = {
+  AVATAR_FRAME: 'bg-amber-50 dark:bg-amber-400/10',
+  CARD_FRAME: 'bg-rose-50 dark:bg-rose-400/10',
+  XP_BOOSTER: 'bg-emerald-50 dark:bg-emerald-400/10',
+  STREAK_FREEZE: 'bg-sky-50 dark:bg-sky-400/10',
+} as const;
 
 type PurchaseSuccessModalProps = {
   visible: boolean;
@@ -53,6 +62,7 @@ export function PurchaseSuccessModal({
   errorMessage,
 }: PurchaseSuccessModalProps) {
   const s = useSurface();
+  const isDark = s.isDark;
   const { t, i18n } = useTranslation();
   const currentUser = useAuthStore(state => state.user);
   const purchaseSuccess = Boolean(result);
@@ -149,9 +159,9 @@ export function PurchaseSuccessModal({
                   width: 92,
                   height: 92,
                   borderRadius: 46,
-                  backgroundColor: '#FEF3C7',
+                  backgroundColor: isDark ? '#24201A' : '#FEF3C7',
                   borderWidth: 2,
-                  borderColor: '#FDE68A',
+                  borderColor: isDark ? '#544220' : '#FDE68A',
                 }}
                 className="z-10 mb-2 items-center justify-center shadow-sm"
               >
@@ -204,9 +214,12 @@ export function PurchaseSuccessModal({
                     height: 96,
                     borderRadius: 30,
                     borderWidth: 2,
-                    borderColor: s.surface,
+                    borderColor: isDark ? '#544220' : s.surface,
                   }}
-                  className="mb-2.5 items-center justify-center bg-amber-50 shadow-sm"
+                  className={cn(
+                    'mb-2.5 items-center justify-center shadow-sm',
+                    ARTWORK_BG[item.type] ?? 'bg-amber-50 dark:bg-amber-400/10',
+                  )}
                 >
                   {item.type === 'CARD_FRAME' ? (
                     <CardFrameThumb frameUrl={item.config?.frameUrl} height={84} />
@@ -217,20 +230,9 @@ export function PurchaseSuccessModal({
                       avatarSource={require('../../assets/images/snapy-happy.png')}
                       size="sm"
                     />
-                  ) : item.iconUrl ? (
-                    <ExpoImage
-                      source={{ uri: item.iconUrl }}
-                      style={{ width: 72, height: 72 }}
-                      contentFit="contain"
-                      cachePolicy="memory-disk"
-                    />
                   ) : (
-                    <ExpoImage
-                      source={require('../../assets/images/shop/icon1_clean.png')}
-                      style={{ width: 72, height: 72 }}
-                      contentFit="contain"
-                      cachePolicy="memory-disk"
-                    />
+                    // Same artwork as the Shop card, which falls back to bundled art when the icon URL fails.
+                    <ItemArtwork item={item} size={72} />
                   )}
                 </View>
 
@@ -246,7 +248,7 @@ export function PurchaseSuccessModal({
                   </Text>
                 ) : null}
                 {effect && (
-                  <Text className="mt-1.5 px-2 text-center font-inter text-[13px] leading-relaxed font-semibold text-amber-700">
+                  <Text className="mt-1.5 px-2 text-center font-inter text-[13px] leading-relaxed font-semibold text-amber-700 dark:text-warning-300">
                     {effect}
                   </Text>
                 )}
@@ -296,8 +298,12 @@ export function PurchaseSuccessModal({
               </View>
 
               {errorMessage && (
-                <View accessibilityRole="alert" className="mb-3 w-full rounded-2xl border border-amber-200 bg-amber-50 p-3">
-                  <Text className="font-inter text-[13px] font-semibold text-amber-800">{errorMessage}</Text>
+                <View
+                  accessibilityRole="alert"
+                  className="mb-3 w-full flex-row items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 dark:border-[#5C282A] dark:bg-[#2A1B1C]"
+                >
+                  <AlertCircleIcon size={16} color={isDark ? '#FCA5A5' : '#DC2626'} />
+                  <Text className="flex-1 font-inter text-[13px] font-semibold text-red-800 dark:text-[#FCA5A5]">{errorMessage}</Text>
                 </View>
               )}
 

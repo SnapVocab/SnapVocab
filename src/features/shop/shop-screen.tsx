@@ -6,6 +6,7 @@ import * as React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ActivityIndicator,
   RefreshControl,
   ScrollView,
   Text,
@@ -174,12 +175,23 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
 
       {/* Errors that outlive the purchase modal; while it is open they show inside it. */}
       {errorMessage && !purchaseIntent && (
-        <View accessibilityRole="alert" className="flex-row items-center justify-between bg-amber-500 px-4 py-2">
-          <Text className="flex-1 font-inter text-[13px] font-bold text-white">
+        <View
+          accessibilityRole="alert"
+          className="mx-4 mt-2 flex-row items-center justify-between rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 shadow-sm dark:border-[#684617] dark:bg-[#2D2114]"
+        >
+          <Text className="flex-1 font-inter text-[13px] font-semibold text-amber-900 dark:text-[#FDE68A]">
             {errorMessage}
           </Text>
-          <Pressable onPress={() => setErrorMessage(null)} className="ml-2 px-2 py-0.5">
-            <Text className="font-nunito text-[13px] font-bold text-white">{t('shopUi.close')}</Text>
+          <Pressable
+            onPress={() => setErrorMessage(null)}
+            accessibilityRole="button"
+            accessibilityLabel={t('shopUi.close')}
+            hitSlop={8}
+            className="ml-2 rounded-lg bg-amber-200/60 px-2.5 py-1 active:opacity-70 dark:bg-amber-900/40"
+          >
+            <Text className="font-nunito text-[12px] font-extrabold text-amber-900 dark:text-[#FDE68A]">
+              {t('shopUi.close')}
+            </Text>
           </Pressable>
         </View>
       )}
@@ -192,6 +204,13 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
         <Snapy pose="proud" animation="none" className="size-16" />
       </View>
       <ShopCategoryTabs value={activeCategory} onChange={changeCategory} />
+      {/* Buying waits for the balance: say so instead of silently disabled buttons. */}
+      {isWalletLoading && (
+        <View accessibilityRole="progressbar" accessibilityLabel={t('shopUi.balanceLoading')} className="flex-row items-center gap-3 px-4 py-2">
+          <ActivityIndicator size="small" color={s.textMuted} />
+          <Text style={{ color: s.textMuted }} className="flex-1 font-inter text-xs">{t('shopUi.balanceLoading')}</Text>
+        </View>
+      )}
       {isWalletError && (
         <View className="flex-row items-center gap-3 px-4 py-2">
           <Text style={{ color: s.textMuted }} className="flex-1 font-inter text-xs">{t('shopUi.walletLoadError')}</Text>
@@ -268,6 +287,7 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
       <ShopItemDetailModal
         item={detailItem}
         purchaseDisabled={purchaseDisabled}
+        purchaseHint={isWalletLoading ? t('shopUi.balanceLoading') : isWalletError ? t('shopUi.walletLoadError') : undefined}
         onClose={() => setDetailItem(null)}
         onBuy={(item) => {
           setDetailItem(null);
@@ -277,7 +297,7 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
       <PurchaseSuccessModal
         visible={Boolean(purchaseIntent)}
         item={purchaseIntent?.item ?? null}
-        userCoins={coinBalance}
+        userCoins={purchaseIntent?.coins ?? coinBalance}
         isPurchasing={isPurchasing}
         result={purchaseResult}
         hasActiveBooster={hasActiveBooster}

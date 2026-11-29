@@ -129,6 +129,9 @@ const ACTION_TONE = {
   disabled: { box: '', text: '' },
 } as const;
 
+const DISABLED_TONE = { box: 'border-disabled-edge bg-disabled', text: 'text-on-disabled' };
+const interactiveTone = (tone: keyof typeof ACTION_TONE) => tone !== 'done' && tone !== 'disabled';
+
 /** Raised action matching Home; done/disabled tones render a flat status. */
 export function CardAction({
   label,
@@ -147,7 +150,8 @@ export function CardAction({
   accessibilityLabel?: string;
   disabled?: boolean;
 }) {
-  const style = ACTION_TONE[tone];
+  // A disabled action keeps its shape and price but takes the neutral disabled tokens (opacity faded the label into dark).
+  const style = disabled && interactiveTone(tone) ? DISABLED_TONE : ACTION_TONE[tone];
   const s = useSurface();
   const { i18n } = useTranslation();
   // Neutral tones sit on the area's muted surface; colored tones are fixed semantic colors.
@@ -161,7 +165,7 @@ export function CardAction({
       disabled={!interactive || loading || disabled}
       accessibilityState={{ disabled: !interactive || loading || disabled, busy: loading }}
       style={neutral ? { backgroundColor: s.surfaceMuted, borderColor: s.border } : undefined}
-      className={cn('h-12 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-xl', style.box, interactive && 'border-b-4 active:translate-y-[2px]', disabled && 'opacity-50')}
+      className={cn('h-12 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-xl', style.box, interactive && 'border-b-4 active:translate-y-[2px]')}
     >
       {loading ? (
         <BouncingDots size={6} gap={4} color={tone === 'primary' ? '#17330B' : s.textMuted} />
