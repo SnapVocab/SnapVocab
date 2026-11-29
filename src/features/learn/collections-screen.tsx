@@ -125,8 +125,16 @@ function CollectionsContent({ initialView }: { initialView: 'USER' | 'SYSTEM' })
         </ScrollView>
 
       </View>
-      <View className="border-t border-line bg-surface px-4 pt-3 pb-4">
+      <View className="flex-row gap-2.5 border-t border-line bg-surface px-4 pt-3 pb-4">
         <Button
+          testID="collections-import-code"
+          variant="white"
+          className="flex-1"
+          label={translate('share.import_button')}
+          onPress={() => router.push('/(app)/import-collection' as any)}
+        />
+        <Button
+          className="flex-2"
           label={`${translate('learn.collections.create_new_collection')}`}
           onPress={handleCreatePress}
         />
