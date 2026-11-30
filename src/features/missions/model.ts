@@ -47,6 +47,7 @@ const CATEGORY_VISUALS: Partial<Record<MissionCategory, CategoryVisual>> = {
   VOCABULARY: { icon3d: 'vocab', accent: '#0B8FCE', labelKey: 'missions.category.VOCABULARY' },
   FLASHCARD: { icon3d: 'review', accent: '#0B8FCE', labelKey: 'missions.category.FLASHCARD' },
   SRS: { icon3d: 'review', accent: '#0B8FCE', labelKey: 'missions.category.SRS' },
+  PRONUNCIATION: { icon3d: 'challenge', accent: '#0D9488', labelKey: 'missions.category.PRONUNCIATION' },
   QUIZ: { icon3d: 'accuracy', accent: '#8253EC', labelKey: 'missions.category.QUIZ' },
   RETENTION: { icon3d: 'streak', accent: '#E57C00', labelKey: 'missions.category.RETENTION' },
   SHOP: { icon3d: 'challenge', accent: '#B37F00', labelKey: 'missions.category.SHOP' },

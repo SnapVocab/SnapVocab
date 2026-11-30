@@ -7,6 +7,7 @@ import { formatEarnedDate, isRecording, metricKey, milestonePosition, shownProgr
 const NOTES: Partial<Record<MetricKey, TxKeyPath>> = {
   streak: 'badges.metric.streak.note',
   perfect: 'badges.metric.perfect.note',
+  pronunciation: 'badges.metric.pronunciation.note',
   words: 'badges.metric.words.note',
 };
 
@@ -29,6 +30,8 @@ export function ctaOf(metric: string): string | null {
   const key = metricKey(metric);
   if (key === 'other')
     return null;
+  if (key === 'pronunciation')
+    return translate('badges.cta.pronunciation');
   return translate(key === 'words' ? 'badges.cta.words' : 'badges.cta.quiz');
 }
 

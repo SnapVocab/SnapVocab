@@ -1,4 +1,6 @@
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as React from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -6,6 +8,7 @@ import {
 } from 'react-native';
 import { BackButton, Button, FocusAwareStatusBar, SafeAreaView, Text } from '@/components/ui';
 import { SaveWordButton } from '@/features/my-words/save-word-button';
+import { PronunciationQuickSheet } from '@/features/pronunciation/components/pronunciation-quick-sheet';
 import { translate } from '@/lib/i18n/utils';
 import { useWordById, useWordLookup } from './api';
 import {
@@ -16,6 +19,7 @@ import {
 
 export function WordDetailScreen() {
   const router = useRouter();
+  const pronSheetRef = React.useRef<BottomSheetModal>(null);
   const { id, word: paramWord } = useLocalSearchParams<{
     id?: string;
     word?: string;
@@ -67,6 +71,7 @@ export function WordDetailScreen() {
           <WordHeader
             word={displayWord}
             pronunciations={wordData.pronunciations}
+            onPractice={() => pronSheetRef.current?.present()}
           />
           {wordData.wordId && (
             <View className="mt-5 gap-3">
@@ -91,6 +96,21 @@ export function WordDetailScreen() {
 
         </ScrollView>
       )}
+
+      {wordData && displayWord
+        ? (
+            <PronunciationQuickSheet
+              ref={pronSheetRef}
+              target={{
+                text: displayWord,
+                ipa: wordData.pronunciations?.[0]?.ipa,
+                meaningVi: wordData.translations?.[0]?.translation ?? wordData.meanings?.[0]?.definition ?? null,
+                itemType: displayWord.includes(' ') ? 'SENTENCE' : 'WORD',
+                wordId: wordData.wordId,
+              }}
+            />
+          )
+        : null}
     </SafeAreaView>
   );
 }

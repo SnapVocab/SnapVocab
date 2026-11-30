@@ -2,6 +2,7 @@
   "badges": {
     "collection_a11y": "Đã đạt {{earned}} trên {{total}} huy hiệu",
     "cta": {
+      "pronunciation": "Luyện phát âm ›",
       "quiz": "Làm một bài quiz ›",
       "words": "Thêm từ mới ›"
     },
@@ -29,6 +30,11 @@
       "perfect": {
         "note": "Quiz cùng chủ đề vẫn được tính.",
         "title": "Điểm tuyệt đối",
+        "unit": "lần"
+      },
+      "pronunciation": {
+        "note": "Mỗi lượt luyện phát âm đạt từ 75% trở lên được tính 1 lần.",
+        "title": "Luyện phát âm chuẩn",
         "unit": "lần"
       },
       "quiz": {
@@ -660,6 +666,7 @@
     "action": {
       "add_word": "Thêm từ",
       "booster": "Kích hoạt booster",
+      "pronunciation": "Luyện phát âm",
       "quiz": "Làm quiz",
       "scan": "Quét từ",
       "shop": "Tới cửa hàng",
@@ -672,6 +679,7 @@
     "cached_error": "Lỗi kết nối. Đang hiển thị nhiệm vụ đã lưu; kết nối lại để cập nhật.",
     "category": {
       "FLASHCARD": "Ôn thẻ",
+      "PRONUNCIATION": "Phát âm",
       "QUIZ": "Quiz",
       "RETENTION": "Chuỗi học",
       "SCAN": "Quét ảnh",
@@ -1009,6 +1017,52 @@
     "xpSourceReview": "Ôn tập thẻ từ vựng (SRS)",
     "xpSourceSaveWord": "Lưu từ vựng mới",
     "xpSourceWeeklyChest": "Rương thưởng tuần"
+  },
+  "pronunciation": {
+    "accuracy": "Chính xác",
+    "analyzing": "AI đang chấm từng âm tiết...",
+    "attempts_count": "{{count}} lượt đạt chuẩn",
+    "best_score": "Cao nhất {{score}}%",
+    "completeness": "Đủ từ",
+    "daily_cta": "Luyện 5 từ hôm nay",
+    "daily_done_all": "Bạn đã hoàn thành 5 từ gợi ý hôm nay!",
+    "daily_empty": "Chưa có từ gợi ý. Hãy thử luyện một bài học IPA bên dưới.",
+    "daily_progress": "{{done}}/{{total}} từ hôm nay",
+    "daily_subtitle": "Từ bạn dễ nhầm khi phát âm hoặc ôn tập SRS",
+    "daily_title": "Từ gợi ý hôm nay",
+    "error_assess": "Không chấm được phát âm. Vui lòng thử thu âm lại to và rõ hơn.",
+    "error_load": "Không tải được dữ liệu phát âm. Kiểm tra mạng và thử lại.",
+    "error_permission": "Cần cấp quyền Micro để ghi âm và chấm phát âm.",
+    "fluency": "Trôi chảy",
+    "hub_action": "Mở phòng luyện nói",
+    "hub_badge": "AI Speech",
+    "hub_lessons_done": "{{done}}/{{total}} bài hoàn thành",
+    "hub_subtitle": "7 chủ đề · 36 bài học IPA chuẩn & gợi ý cá nhân mỗi ngày",
+    "hub_title": "Luyện phát âm",
+    "item_progress": "Câu {{current}}/{{total}}",
+    "listen_sample": "Nghe mẫu",
+    "load_more": "Tải thêm từ luyện tập",
+    "loading_more": "Đang tải thêm từ...",
+    "next_item": "Từ tiếp theo",
+    "passed_badge": "Đạt chuẩn",
+    "phoneme_breakdown": "Chi tiết từng âm IPA",
+    "phoneme_legend_good": "Chuẩn (≥85%)",
+    "phoneme_legend_ok": "Gần đạt (70-84%)",
+    "phoneme_legend_weak": "Cần sửa (<70%)",
+    "practice_button": "Luyện đọc",
+    "prev_item": "Trước",
+    "quick_sheet_title": "Luyện phát âm với AI",
+    "recording_hint": "Đang ghi âm... Chạm để dừng & chấm điểm ({{sec}}s)",
+    "retry": "Đọc lại",
+    "sentence_badge": "Câu ứng dụng",
+    "session_done_cta": "Về danh sách bài học",
+    "session_done_desc": "Bạn đã luyện hết lượt từ này. Phát âm thường xuyên giúp tăng độ trôi chảy rõ rệt!",
+    "session_done_title": "Hoàn thành bài luyện phát âm!",
+    "tap_to_record": "Chạm micro để đọc to",
+    "tip_label": "Mẹo khẩu hình",
+    "units_title": "Lộ trình 7 chủ đề chuẩn IPA",
+    "weak_phonemes_title": "Âm IPA bạn cần cải thiện",
+    "xp_earned": "+{{xp}} XP"
   },
   "quiz": {
     "accuracy": "Chính xác",
@@ -2021,6 +2075,7 @@
     "no_meanings_body": "Từ điển chưa có nghĩa của từ này. Hãy thử tra một từ gần nghĩa hoặc dạng khác của từ.",
     "no_meanings_title": "Chưa có nghĩa cho từ này",
     "not_found": "Không tìm thấy thông tin từ vựng",
+    "practice_pronunciation": "Luyện đọc",
     "pronounce": "Phát âm",
     "related_words": "Từ liên quan",
     "retry": "Thử lại",

@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import type { BadgeItem, BadgeSeries } from './types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -109,7 +110,7 @@ export function AchievementsScreen() {
     setRefreshing(false);
   };
 
-  const navigate = (route: '/study/quiz-setup' | '/collections') => router.push(route);
+  const navigate = (route: '/study/quiz-setup' | '/collections' | '/pronunciation') => router.push(route as Href);
   const seriesList = data ? buildSeries(data) : [];
   const ordered = seriesList.flatMap(s => s.items);
   const newIds = [...introducedIds, ...highlightIds].filter(id => ordered.some(i => i.id === id && i.earned));

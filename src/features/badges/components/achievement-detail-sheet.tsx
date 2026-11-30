@@ -18,7 +18,7 @@ type Props = {
   item: BadgeItem | null;
   stale: boolean;
   onClose: () => void;
-  onNavigate: (route: '/study/quiz-setup' | '/collections') => void;
+  onNavigate: (route: '/study/quiz-setup' | '/collections' | '/pronunciation') => void;
 };
 
 /** Second layer: full status, the metric's rule note and at most one action (§6). */

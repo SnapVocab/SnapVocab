@@ -1,11 +1,11 @@
-export type MissionCategory = 'SCAN' | 'VOCABULARY' | 'FLASHCARD' | 'SRS' | 'QUIZ' | 'RETENTION' | 'SHOP';
-export type MissionTriggerEvent = 'QUIZ_COMPLETED' | 'LEARNING_ACTIVITY_RECORDED' | 'TOPIC_ITEM_CREATED' | 'SHOP_ITEM_PURCHASED' | 'BOOSTER_USED' | 'SRS_REVIEW_COMPLETED' | 'SCAN_WORD_SAVED';
+export type MissionCategory = 'SCAN' | 'VOCABULARY' | 'FLASHCARD' | 'SRS' | 'PRONUNCIATION' | 'QUIZ' | 'RETENTION' | 'SHOP';
+export type MissionTriggerEvent = 'QUIZ_COMPLETED' | 'LEARNING_ACTIVITY_RECORDED' | 'TOPIC_ITEM_CREATED' | 'SHOP_ITEM_PURCHASED' | 'BOOSTER_USED' | 'SRS_REVIEW_COMPLETED' | 'SCAN_WORD_SAVED' | 'PRONUNCIATION_PRACTICED';
 
 /**
  * Triggers this build has a CTA for, sent as X-Mission-Triggers on every request: the backend hands out only missions
  * this app can show (daily_mission.md PD-DM-13). Keep in sync with `actions` in missions-screen.tsx (tested).
  */
-export const RENDERED_TRIGGERS: MissionTriggerEvent[] = ['QUIZ_COMPLETED', 'LEARNING_ACTIVITY_RECORDED', 'TOPIC_ITEM_CREATED', 'SHOP_ITEM_PURCHASED', 'BOOSTER_USED', 'SRS_REVIEW_COMPLETED', 'SCAN_WORD_SAVED'];
+export const RENDERED_TRIGGERS: MissionTriggerEvent[] = ['QUIZ_COMPLETED', 'LEARNING_ACTIVITY_RECORDED', 'TOPIC_ITEM_CREATED', 'SHOP_ITEM_PURCHASED', 'BOOSTER_USED', 'SRS_REVIEW_COMPLETED', 'SCAN_WORD_SAVED', 'PRONUNCIATION_PRACTICED'];
 
 export type DailyMission = {
   id: number;

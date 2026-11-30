@@ -1,17 +1,21 @@
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import type { FsrsRating, StudyCard } from './api';
 import type { CardSide } from '@/features/card-renderer/types';
+import type { PracticeTarget } from '@/features/pronunciation/components/pronunciation-practice-panel';
 import type { TxKeyPath } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { BackButton, BouncingDots, Button, Pressable, SafeAreaView, showDialog, Text } from '@/components/ui';
-import { FlameIcon, RotateCwIcon } from '@/components/ui/icons';
+import { FlameIcon, MicIcon, RotateCwIcon } from '@/components/ui/icons';
 import { Snapy } from '@/components/ui/snapy';
 import { useColorMode } from '@/components/ui/surface';
 import { useEquippedCardFrame } from '@/features/card-renderer/card-frame';
 import { DynamicCardRenderer } from '@/features/card-renderer/dynamic-card-renderer';
+import { extractTopicItemDisplay } from '@/features/learn/components/collection-detail/topic-item-utils';
 import { invalidateProgress, useStreak } from '@/features/progress';
+import { PronunciationQuickSheet } from '@/features/pronunciation/components/pronunciation-quick-sheet';
 import { useSchema, useTopicSchema } from '@/features/template-builder/api';
 import { translate } from '@/lib/i18n';
 import { invalidateStudy, useStudyQueue, useStudyToday, useSubmitStudyRating } from './api';
@@ -60,6 +64,75 @@ const RATINGS: {
 
 const NO_STATS = { reviewed: 0, mastered: 0, xp: 0 };
 
+function CardPronounceButton({
+  card,
+  onPractice,
+}: {
+  card: StudyCard;
+  onPractice: (target: PracticeTarget) => void;
+}) {
+  const display = extractTopicItemDisplay(card.item);
+  if (!display.word || display.word === '—')
+    return null;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onPractice({
+        text: display.word,
+        ipa: display.phonetic,
+        meaningVi: display.translation,
+        itemType: display.word.includes(' ') ? 'SENTENCE' : 'WORD',
+      })}
+      className="mt-3 min-h-[44px] flex-row items-center justify-center gap-2 self-center rounded-full border border-teal-300 bg-teal-50 px-4 py-2 active:bg-teal-100 dark:border-teal-600/60 dark:bg-teal-950/40"
+    >
+      <MicIcon width={16} height={16} color="#0D9488" />
+      <Text className="font-inter text-xs font-bold text-teal-700 dark:text-teal-300">
+        {translate('pronunciation.practice_button')}
+      </Text>
+    </Pressable>
+  );
+}
+
+function StudyEmptyState({
+  noLibrary,
+  isToday,
+  onExplore,
+  onDone,
+}: {
+  noLibrary: boolean;
+  isToday: boolean;
+  onExplore: () => void;
+  onDone: () => void;
+}) {
+  if (noLibrary) {
+    return (
+      <View className="flex-1 items-center justify-center px-7">
+        <Snapy pose="welcome" animation="none" style={{ width: 112, height: 112 }} />
+        <Text className="mt-5 text-center font-nunito text-2xl font-black text-mascot-navy dark:text-white">
+          {translate('learn.today.empty_title')}
+        </Text>
+        <Text className="mt-2 max-w-sm text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
+          {translate('learn.today.empty_desc')}
+        </Text>
+        <Button className="mt-6 px-8" label={translate('learn.today.cta_explore')} variant="primary" onPress={onExplore} />
+      </View>
+    );
+  }
+  return (
+    <View className="flex-1 items-center justify-center px-7">
+      <Snapy pose="happy" animation="none" style={{ width: 112, height: 112 }} />
+      <Text className="mt-5 text-center font-nunito text-2xl font-black text-mascot-navy dark:text-white">
+        {translate('learn.session.empty_title')}
+      </Text>
+      <Text className="mt-2 max-w-sm text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
+        {translate(isToday ? 'learn.session.empty_today_desc' : 'learn.session.empty_scope_desc')}
+      </Text>
+      <Button className="mt-6 px-8" label={translate('learn.session.done')} variant="primary" onPress={onDone} />
+    </View>
+  );
+}
+
 /**
  * One study session. Without a collection/topic it is the Learn tab's session across the whole library
  * (learn_ui.md §9.1); the header tracks this session, not a daily quota.
@@ -89,6 +162,8 @@ export function StudySessionScreen() {
   const [frameAreaHeight, setFrameAreaHeight] = React.useState(0);
   const [stats, setStats] = React.useState(NO_STATS);
   const mnemonics = useSessionMnemonics();
+  const pronSheetRef = React.useRef<BottomSheetModal>(null);
+  const [pronTarget, setPronTarget] = React.useState<PracticeTarget | null>(null);
 
   // Learn and Home refresh once when the learner leaves, not after every card.
   React.useEffect(() => () => {
@@ -301,6 +376,13 @@ export function StudySessionScreen() {
                 {side === 'BACK'
                   ? (
                       <>
+                        <CardPronounceButton
+                          card={currentCard}
+                          onPractice={(target) => {
+                            setPronTarget(target);
+                            pronSheetRef.current?.present();
+                          }}
+                        />
                         <CardMnemonic card={currentCard} mnemonics={mnemonics} />
                         <StudyRatingControls
                           isPending={submitRating.isPending}
@@ -330,33 +412,20 @@ export function StudySessionScreen() {
                 onDone={() => router.back()}
               />
             )
-          : noLibrary
-            ? (
-                // "Done for today" would be false here: nothing was ever studied (learn_ui.md §10.1 empty).
-                <View className="flex-1 items-center justify-center px-7">
-                  <Snapy pose="welcome" animation="none" style={{ width: 112, height: 112 }} />
-                  <Text className="mt-5 text-center font-nunito text-2xl font-black text-mascot-navy dark:text-white">
-                    {translate('learn.today.empty_title')}
-                  </Text>
-                  <Text className="mt-2 max-w-sm text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
-                    {translate('learn.today.empty_desc')}
-                  </Text>
-                  <Button className="mt-6 px-8" label={translate('learn.today.cta_explore')} variant="primary" onPress={() => router.replace(EXPLORE_HREF)} />
-                </View>
-              )
-            : (
-                <View className="flex-1 items-center justify-center px-7">
-                  <Snapy pose="happy" animation="none" style={{ width: 112, height: 112 }} />
-                  <Text className="mt-5 text-center font-nunito text-2xl font-black text-mascot-navy dark:text-white">
-                    {translate('learn.session.empty_title')}
-                  </Text>
-                  <Text className="mt-2 max-w-sm text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
-                    {translate(isToday ? 'learn.session.empty_today_desc' : 'learn.session.empty_scope_desc')}
-                  </Text>
-                  <Button className="mt-6 px-8" label={translate('learn.session.done')} variant="primary" onPress={() => router.back()} />
-                </View>
-              )}
+          : (
+              <StudyEmptyState
+                noLibrary={noLibrary}
+                isToday={isToday}
+                onExplore={() => router.replace(EXPLORE_HREF)}
+                onDone={() => router.back()}
+              />
+            )}
       <MnemonicSheet {...mnemonics.sheet} />
+      <PronunciationQuickSheet
+        ref={pronSheetRef}
+        target={pronTarget}
+        onDismiss={() => setPronTarget(null)}
+      />
     </SafeAreaView>
   );
 }
