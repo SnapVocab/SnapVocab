@@ -30,9 +30,20 @@ describe('mutations refresh the progress data they change', () => {
     mockedClient.mockResolvedValue({ data: { data: { topicItemId: 21, reps: 1 } } });
     const { wrapper, invalidatedKeys } = setup();
     const { result } = renderHook(() => useSubmitStudyRating(), { wrapper });
-    act(() => result.current.mutate({ collectionId: 3, topicItemId: 21, rating: 'GOOD' }));
+    act(() => result.current.mutate({ collectionId: 3, topicItemId: 21, rating: 'GOOD', idempotencyKey: 'k1' }));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(invalidatedKeys()).toEqual(expect.arrayContaining([['progress'], ['daily-missions']]));
+  });
+
+  it('a rating retried after a lost response sends the same Idempotency-Key', async () => {
+    mockedClient.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({ data: { data: { topicItemId: 21, reps: 1 } } });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useSubmitStudyRating(), { wrapper });
+    act(() => result.current.mutate({ topicItemId: 21, rating: 'GOOD', idempotencyKey: 'stable' }, { onError: () => {} }));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    act(() => result.current.mutate({ topicItemId: 21, rating: 'GOOD', idempotencyKey: 'stable' }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mockedClient.mock.calls.map(args => args[0].headers['Idempotency-Key'])).toEqual(['stable', 'stable']);
   });
 
   it('quiz completion refreshes progress (summary/streak/history/home-widget), XP and the user', async () => {

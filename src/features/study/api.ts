@@ -190,16 +190,19 @@ export function invalidateStudy(queryClient: QueryClient) {
 type SubmitRatingParams = StudyScope & {
   topicItemId: number;
   rating: FsrsRating;
+  /** Same key on every retry of one rating: the server replays instead of rating the card twice. */
+  idempotencyKey: string;
 };
 export function useSubmitStudyRating() {
   const queryClient = useQueryClient();
   return useMutation<ReviewResult, StudyError, SubmitRatingParams>({
-    mutationFn: async ({ topicItemId, rating, ...scope }) =>
+    mutationFn: async ({ topicItemId, rating, idempotencyKey, ...scope }) =>
       (
         await client<ApiResponse<ReviewResult>>({
           url: `${scopePath(scope)}/items/${topicItemId}/reviews`,
           method: 'POST',
           data: { rating },
+          headers: { 'Idempotency-Key': idempotencyKey },
         })
       ).data.data,
     // A rating moves streak, XP and missions (master 2026-10-31).

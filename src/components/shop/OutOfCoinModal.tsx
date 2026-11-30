@@ -12,8 +12,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Coin3D } from '@/components/snapvocab';
-import { useSurface } from '@/components/ui';
+import { Button, useSurface } from '@/components/ui';
 import { translate } from '@/lib/i18n';
+import { ShopButton } from './shop-button';
 
 type OutOfCoinModalProps = {
   visible: boolean;
@@ -29,6 +30,7 @@ export function OutOfCoinModal({
   onClose,
 }: OutOfCoinModalProps) {
   const s = useSurface();
+  const isDark = s.isDark;
   const { t, i18n } = useTranslation();
   const scaleValue = useSharedValue(0.85);
   const opacityValue = useSharedValue(0);
@@ -64,9 +66,9 @@ export function OutOfCoinModal({
               backgroundColor: s.surface,
               borderRadius: 36,
               borderWidth: 2,
-              borderColor: '#FED7AA',
+              borderColor: isDark ? '#544220' : '#FED7AA',
               borderBottomWidth: 6,
-              borderBottomColor: '#FDBA74',
+              borderBottomColor: isDark ? '#3D2F17' : '#FDBA74',
               maxWidth: 350,
               width: '100%',
               overflow: 'hidden',
@@ -92,9 +94,9 @@ export function OutOfCoinModal({
               width: 96,
               height: 96,
               borderRadius: 48,
-              backgroundColor: '#FFF7ED',
+              backgroundColor: isDark ? '#24201A' : '#FFF7ED',
               borderWidth: 2,
-              borderColor: '#FFEDD5',
+              borderColor: isDark ? '#544220' : '#FFEDD5',
             }}
             className="mb-3 items-center justify-center shadow-sm"
           >
@@ -119,26 +121,31 @@ export function OutOfCoinModal({
 
           {/* Price & Balance Pill */}
           <View
-            style={{ borderRadius: 18, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FEF3C7' }}
+            style={{
+              borderRadius: 18,
+              backgroundColor: isDark ? '#24201A' : '#FFFBEB',
+              borderWidth: 1,
+              borderColor: isDark ? '#544220' : '#FEF3C7',
+            }}
             className="mb-5 w-full flex-row items-center justify-around py-3"
           >
             <View className="items-center">
-              <Text className="mb-1 font-inter text-[11px] font-bold text-amber-800 uppercase">{t('shopUi.itemPrice')}</Text>
+              <Text className="mb-1 font-inter text-[11px] font-bold text-amber-800 uppercase dark:text-amber-400">{t('shopUi.itemPrice')}</Text>
               <View className="flex-row items-center gap-1.5">
                 <Coin3D size="xs" />
-                <Text className="font-nunito text-[16px] font-extrabold text-amber-900 tabular-nums">
+                <Text className="font-nunito text-[16px] font-extrabold text-amber-900 tabular-nums dark:text-warning-300">
                   {item.price.toLocaleString()}
                 </Text>
               </View>
             </View>
 
-            <View style={{ width: 1, height: 28, backgroundColor: '#FDE68A' }} />
+            <View style={{ width: 1, height: 28, backgroundColor: isDark ? '#544220' : '#FDE68A' }} />
 
             <View className="items-center">
-              <Text className="mb-1 font-inter text-[11px] font-bold text-neutral-400 uppercase">{t('shopUi.youHave')}</Text>
+              <Text className="mb-1 font-inter text-[11px] font-bold text-neutral-400 uppercase dark:text-neutral-400">{t('shopUi.youHave')}</Text>
               <View className="flex-row items-center gap-1.5">
                 <Coin3D size="xs" />
-                <Text className="font-nunito text-[16px] font-extrabold text-neutral-700 tabular-nums">
+                <Text className="font-nunito text-[16px] font-extrabold text-neutral-700 tabular-nums dark:text-neutral-200">
                   {userCoins.toLocaleString(i18n.language)}
                 </Text>
               </View>
@@ -147,37 +154,27 @@ export function OutOfCoinModal({
 
           {/* Earn Coin CTAs */}
           <View className="w-full gap-2.5">
-            <Pressable
+            <ShopButton
+              variant="reward"
+              size="default"
+              label={t('shopUi.earnCoinsMissions')}
+              icon={<TargetIcon size={18} color={isDark ? '#2A2006' : '#4A3300'} />}
               onPress={() => {
                 onClose();
                 router.push('/missions' as any);
               }}
-              style={{
-                borderRadius: 18,
-                borderBottomWidth: 4,
-                borderBottomColor: '#B45309',
-              }}
-              className="h-12 w-full flex-row items-center justify-center gap-2 bg-reward-500 active:translate-y-[2px] active:border-b-2"
-            >
-              <TargetIcon size={18} color="white" />
-              <Text className="font-nunito text-[14px] font-extrabold tracking-wide text-white uppercase">
-                {t('shopUi.earnCoinsMissions')}
-              </Text>
-            </Pressable>
+            />
 
-            <Pressable
+            <Button
+              variant="secondary"
+              size="default"
+              label={t('shopUi.continueLearning')}
+              icon={<BookOpenIcon size={16} color={s.textMuted} />}
               onPress={() => {
                 onClose();
                 router.dismissTo('/learn');
               }}
-              style={{ borderRadius: 16, backgroundColor: s.surfaceMuted }}
-              className="h-11 w-full flex-row items-center justify-center gap-2 active:opacity-70"
-            >
-              <BookOpenIcon size={16} color={s.textMuted} />
-              <Text style={{ color: s.text }} className="font-inter text-[14px] font-bold">
-                {t('shopUi.continueLearning')}
-              </Text>
-            </Pressable>
+            />
           </View>
         </Animated.View>
       </View>

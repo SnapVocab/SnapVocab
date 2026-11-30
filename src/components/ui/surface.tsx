@@ -11,6 +11,7 @@ export type SurfaceTokens = {
   textMuted: string;
   action: string;
   onBrand: string;
+  isDark: boolean;
 };
 
 /** Light/dark are the user's choice and always respected: every palette defines both. */
@@ -27,6 +28,7 @@ export const DEFAULT_SURFACE: SurfacePalette = {
     textMuted: '#565879',
     action: '#326F09',
     onBrand: '#1B2416',
+    isDark: false,
   },
   dark: {
     background: '#181A1F',
@@ -38,6 +40,7 @@ export const DEFAULT_SURFACE: SurfacePalette = {
     textMuted: '#B5BBC5',
     action: '#B5D894',
     onBrand: '#1B2416',
+    isDark: true,
   },
 };
 

@@ -97,6 +97,13 @@ const danger: VariantStyle = {
   indicator: { light: '#ffffff', dark: '#2E0E0E' },
 };
 
+// Disabled keeps the shape but drops the hue for the neutral disabled tokens. The dark: twins override the colored
+// variants' own dark faces; the label gets its own colour instead of fading with the face.
+const DISABLED = {
+  container: 'bg-disabled border-disabled-edge border-b-disabled-edge dark:bg-disabled dark:border-b-disabled-edge',
+  text: 'text-on-disabled dark:text-on-disabled',
+};
+
 const variantStyles: Record<ButtonVariant, VariantStyle> = {
   default: primary,
   brand: primary,
@@ -168,6 +175,9 @@ export function Button({
   const currentVariant = variantStyles[variant] ?? variantStyles.brand;
   const currentSize = sizeStyles[size] ?? sizeStyles.default;
   const isDisabled = disabled || loading;
+  // A ghost button has no face; it keeps its label colour and only dims.
+  const disabledLook = disabled && !loading;
+  const solidDisabled = disabledLook && variant !== 'ghost';
 
   const resolvedText = tx ? translate(tx) : label;
 
@@ -176,7 +186,8 @@ export function Button({
     currentSize.container,
     currentVariant.container,
     shouldFullWidth ? 'w-full' : 'self-center',
-    disabled && !loading && 'opacity-50',
+    solidDisabled && DISABLED.container,
+    disabledLook && !solidDisabled && 'opacity-50',
     loading && 'opacity-95',
     className,
   );
@@ -186,6 +197,7 @@ export function Button({
     currentSize.text,
     'text-center',
     textClassName,
+    solidDisabled && DISABLED.text,
   );
 
   const defaultRipple = LIGHT_SURFACE_VARIANTS.has(variant)

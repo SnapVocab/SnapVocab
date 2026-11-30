@@ -42,22 +42,17 @@ export function StreakStatsCard({ streak, isLoading }: StreakStatsCardProps) {
     );
   }
 
-  // The current streak baseline is 1, but it must not imply a study history.
-  const active = streak.currentStreak > 0 && streak.lastStudiedDate !== null;
-  const broken = !active && streak.longestStreak > 0;
-
-  if (!active) {
+  // The server never sends a streak below 1 (master 2026-10-31), so only a learner who never studied is inactive.
+  if (streak.lastStudiedDate === null) {
     return (
       <View className="mb-3 flex-row items-center gap-3.5 rounded-2xl border border-line bg-surface p-3.5 shadow-2xs">
         <StreakFlame3D size={36} state="inactive" animation="none" />
         <View className="flex-1">
           <Text className="font-nunito text-sm font-bold text-neutral-800 dark:text-neutral-200">
-            {t(broken ? 'progressUx.streakBroken' : 'progressUx.startStreak')}
+            {t('progressUx.startStreak')}
           </Text>
           <Text className="font-inter text-[13px] text-neutral-500 dark:text-neutral-400">
-            {broken
-              ? t('progressUx.streakBrokenSubtitle', { count: streak.longestStreak })
-              : t('progressUx.streakZeroSubtitle')}
+            {t('progressUx.streakZeroSubtitle')}
           </Text>
           <FreezeLines streak={streak} />
         </View>

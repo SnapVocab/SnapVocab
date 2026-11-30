@@ -1,13 +1,14 @@
 import type { BadgeItem, BadgeMetric, BadgeSeries, BadgesView } from './types';
 
 /** Copy/route keys per metric (achievements_ui.md §4). Unknown metrics fall back to `other`. */
-export type MetricKey = 'streak' | 'quiz' | 'perfect' | 'words' | 'other';
+export type MetricKey = 'streak' | 'quiz' | 'perfect' | 'words' | 'pronunciation' | 'other';
 
 const METRIC_KEYS: Record<string, MetricKey> = {
   LONGEST_STREAK_DAYS: 'streak',
   QUIZ_COMPLETED: 'quiz',
   PERFECT_QUIZ: 'perfect',
   DISTINCT_WORDS_ADDED: 'words',
+  PRONUNCIATION_PRACTICED: 'pronunciation',
 };
 
 export function metricKey(metric: BadgeMetric): MetricKey {
@@ -15,10 +16,12 @@ export function metricKey(metric: BadgeMetric): MetricKey {
 }
 
 /** CTA target for a locked badge; `null` for metrics without a known activity. */
-export function metricRoute(metric: BadgeMetric): '/study/quiz-setup' | '/collections' | null {
+export function metricRoute(metric: BadgeMetric): '/study/quiz-setup' | '/collections' | '/pronunciation' | null {
   const key = metricKey(metric);
   if (key === 'words')
     return '/collections';
+  if (key === 'pronunciation')
+    return '/pronunciation';
   return key === 'other' ? null : '/study/quiz-setup';
 }
 

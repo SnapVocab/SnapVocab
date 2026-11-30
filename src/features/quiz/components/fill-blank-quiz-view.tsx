@@ -407,9 +407,9 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
               )}
             >
               {checkState === 'CORRECT' ? (
-                <CheckCircleIcon size={24} className="text-white" />
+                <CheckCircleIcon size={24} color="#FFFFFF" />
               ) : (
-                <XCircleIcon size={24} className="text-white" />
+                <XCircleIcon size={24} color="#FFFFFF" />
               )}
             </View>
 
@@ -438,8 +438,8 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
             className={cn(
               'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 active:translate-y-px active:border-b-2',
               checkState === 'CORRECT'
-                ? 'border-success-700 bg-success-500'
-                : 'border-error-700 bg-error-500',
+                ? 'border-success-800 bg-success-700'
+                : 'border-error-800 bg-error-600',
               finishQuiz.isPending && 'opacity-70',
             )}
           >
@@ -450,7 +450,7 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
                 <Text className="font-nunito text-[16px] font-extrabold text-white uppercase">
                   {nextIndex === -1 ? translate('quiz.completed') : translate('quiz.continue')}
                 </Text>
-                <ArrowRightIcon size={18} className="text-white" />
+                <ArrowRightIcon size={18} color="#FFFFFF" />
               </>
             )}
           </Pressable>

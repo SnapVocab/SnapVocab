@@ -6,11 +6,13 @@ import { useSurface } from '@/components/ui';
 import { shopItemDescription, shopItemTitle } from '@/features/shop/utils/item-presentation';
 import { CardAction, ItemArtwork } from './ShopItemCard';
 
-export function ShopItemDetailModal({ item, onClose, onBuy, purchaseDisabled = false }: {
+export function ShopItemDetailModal({ item, onClose, onBuy, purchaseDisabled = false, purchaseHint }: {
   item: ShopItemDTO | null;
   onClose: () => void;
   onBuy: (item: ShopItemDTO) => void;
   purchaseDisabled?: boolean;
+  /** Why the buy button is disabled (wallet loading or failed); shown right above it. */
+  purchaseHint?: string;
 }) {
   const s = useSurface();
   const { t } = useTranslation();
@@ -43,6 +45,9 @@ export function ShopItemDetailModal({ item, onClose, onBuy, purchaseDisabled = f
             {description && <Text style={{ color: s.textMuted }} className="w-full font-inter text-sm/relaxed">{description}</Text>}
             {item.quantity > 0 && <Text style={{ color: s.textMuted }} className="font-inter text-sm">{t('shopUi.ownedQuantity', { count: item.quantity })}</Text>}
           </ScrollView>
+          {purchaseDisabled && purchaseHint && !maxed && (
+            <Text accessibilityRole="alert" style={{ color: s.textMuted }} className="mb-2 text-center font-inter text-[13px]">{purchaseHint}</Text>
+          )}
           <CardAction
             tone={maxed ? 'disabled' : 'primary'}
             label={maxed ? t('shopUi.actionMaxed') : undefined}

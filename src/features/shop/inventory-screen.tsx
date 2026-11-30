@@ -71,7 +71,7 @@ function BoosterCountdownText({ expiresAt, serverOffset }: { expiresAt: string; 
   }, [expiresAt, serverOffset, running]);
 
   return (
-    <Text className="font-nunito text-[14px] font-extrabold text-amber-700 tabular-nums">
+    <Text className="font-nunito text-[13px] font-extrabold text-amber-800 tabular-nums dark:text-warning-300">
       {formatRemainingTime(remainingMs)}
     </Text>
   );
@@ -79,6 +79,7 @@ function BoosterCountdownText({ expiresAt, serverOffset }: { expiresAt: string; 
 
 export default function InventoryScreen() {
   const s = useSurface();
+  const isDark = s.isDark;
   const { t } = useTranslation();
 
   const [activeCategory, setActiveCategory] = useState<ShopCategory>('all');
@@ -230,12 +231,23 @@ export default function InventoryScreen() {
       />
 
       {feedbackMessage && (
-        <View accessibilityRole="alert" className="flex-row items-center justify-between bg-amber-500 px-4 py-2">
-          <Text className="flex-1 font-inter text-[13px] font-bold text-white">
+        <View
+          accessibilityRole="alert"
+          className="mx-4 mt-2 flex-row items-center justify-between rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 shadow-sm dark:border-[#684617] dark:bg-[#2D2114]"
+        >
+          <Text className="flex-1 font-inter text-[13px] font-semibold text-amber-900 dark:text-[#FDE68A]">
             {feedbackMessage}
           </Text>
-          <Pressable onPress={() => setFeedbackMessage(null)} className="ml-2 px-2 py-0.5">
-            <Text className="font-nunito text-[13px] font-bold text-white">{t('shopUi.close')}</Text>
+          <Pressable
+            onPress={() => setFeedbackMessage(null)}
+            accessibilityRole="button"
+            accessibilityLabel={t('shopUi.close')}
+            hitSlop={8}
+            className="ml-2 rounded-lg bg-amber-200/60 px-2.5 py-1 active:opacity-70 dark:bg-amber-900/40"
+          >
+            <Text className="font-nunito text-[12px] font-extrabold text-amber-900 dark:text-[#FDE68A]">
+              {t('shopUi.close')}
+            </Text>
           </Pressable>
         </View>
       )}
@@ -258,25 +270,37 @@ export default function InventoryScreen() {
       >
         {/* ACTIVE BOOSTER BANNER (if active) */}
         {activeBooster && (
-          <View className="mb-5 flex-row items-center justify-between rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 shadow-sm">
-            <View className="flex-row items-center gap-3">
-              <View className="size-11 items-center justify-center rounded-xl bg-amber-400">
-                <ZapIcon size={24} color="white" />
-              </View>
-              <View>
-                <Text className="font-nunito text-[16px] font-extrabold text-amber-950">
+          <View className="mb-5 rounded-2xl border-2 border-amber-200 bg-amber-50/90 p-4 shadow-sm dark:border-[#544220] dark:bg-[#24201A]">
+            {/* Tier 1: Header Row with Icon, Title and Countdown Pill */}
+            <View className="flex-row flex-wrap items-center justify-between gap-y-2">
+              <View className="min-w-[140px] flex-1 flex-row items-center gap-2.5 pr-2">
+                <View className="size-9 shrink-0 items-center justify-center rounded-xl bg-amber-400 dark:border dark:border-amber-400/30 dark:bg-amber-500/20">
+                  <ZapIcon size={20} color={isDark ? '#FCD34D' : '#FFFFFF'} />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  className="flex-1 font-nunito text-[16px] font-extrabold text-amber-950 dark:text-warning-300"
+                >
                   {t('shopUi.boosterActiveTitle', { multiplier: activeBooster.multiplier })}
                 </Text>
-                <Text className="font-inter text-[12px] font-medium text-amber-800">
-                  {t('shopUi.boosterActiveBody')}
-                </Text>
+              </View>
+
+              <View
+                style={{ backgroundColor: isDark ? '#1A150D' : s.surface }}
+                className="shrink-0 flex-row items-center gap-1.5 rounded-full border border-amber-200/80 px-3 py-1 shadow-sm dark:border-[#544220]"
+              >
+                <ClockIcon size={13} color={isDark ? '#FCD34D' : '#D97706'} />
+                <BoosterCountdownText expiresAt={activeBooster.expiresAt} serverOffset={serverOffset} />
               </View>
             </View>
 
-            <View style={{ backgroundColor: s.surface }} className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5 shadow-sm">
-              <ClockIcon size={14} color="#D97706" />
-              <BoosterCountdownText expiresAt={activeBooster.expiresAt} serverOffset={serverOffset} />
-            </View>
+            {/* Tier 2: Dedicated Full-Width Body Text */}
+            <Text
+              numberOfLines={2}
+              className="mt-2.5 font-inter text-[12px] leading-relaxed font-medium text-amber-800 dark:text-[#D6C29E]"
+            >
+              {t('shopUi.boosterActiveBody')}
+            </Text>
           </View>
         )}
 
