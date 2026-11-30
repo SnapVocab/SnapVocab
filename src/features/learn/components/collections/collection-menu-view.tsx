@@ -2,18 +2,19 @@ import type { CollectionRef } from '../../types';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, useSurface } from '@/components/ui';
-import { CloseIcon, EditIcon, FolderIcon, SettingsIcon } from '@/components/ui/icons';
+import { CloseIcon, EditIcon, FolderIcon, SettingsIcon, ShareIcon } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 
 type Props = {
   collection: CollectionRef;
   onOpenEdit: () => void;
   onOpenDelete: () => void;
+  onOpenShare: () => void;
   onStudy?: () => void;
   onStudySettings: () => void;
 };
 
-export function CollectionMenuView({ collection, onOpenEdit, onOpenDelete, onStudy, onStudySettings }: Props) {
+export function CollectionMenuView({ collection, onOpenEdit, onOpenDelete, onOpenShare, onStudy, onStudySettings }: Props) {
   const surface = useSurface();
   const isUserCollection = collection.type === 'USER';
 
@@ -80,6 +81,23 @@ export function CollectionMenuView({ collection, onOpenEdit, onOpenDelete, onStu
             </View>
             <Text className="font-nunito text-[15px] font-bold text-mascot-navy dark:text-white">
               {translate('learn.collections.options_edit')}
+            </Text>
+          </Pressable>
+        )}
+
+        {/* Action: Share (User collections only: system ones are open to everyone already) */}
+        {isUserCollection && (
+          <Pressable
+            testID="collection-menu-share"
+            onPress={onOpenShare}
+            android_ripple={{ color: 'transparent' }}
+            className="flex-row items-center rounded-2xl bg-sky-50/60 p-3.5 active:opacity-70 dark:bg-sky-950/30"
+          >
+            <View className="mr-3 size-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/50">
+              <ShareIcon width={18} height={18} color="#0284C7" />
+            </View>
+            <Text className="font-nunito text-[15px] font-bold text-mascot-navy dark:text-white">
+              {translate('share.menu')}
             </Text>
           </Pressable>
         )}

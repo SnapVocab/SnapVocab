@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUniwind } from 'uniwind';
 import { AppBottomSheetModal } from '@/components/ui/app-bottom-sheet-modal';
 import colors from '@/components/ui/colors';
+import { CollectionShareView } from '@/features/share/components/collection-share-view';
 import { CollectionCreateForm } from './collection-create-form';
 import { CollectionDeleteConfirm } from './collection-delete-confirm';
 import { CollectionEditForm } from './collection-edit-form';
@@ -35,7 +36,7 @@ export function CollectionOptionsBottomSheet({
   const insets = useSafeAreaInsets();
   const { theme } = useUniwind();
   const isDark = theme === 'dark';
-  const [currentView, setCurrentView] = React.useState<'MENU' | 'EDIT' | 'DELETE'>('MENU');
+  const [currentView, setCurrentView] = React.useState<'MENU' | 'EDIT' | 'DELETE' | 'SHARE'>('MENU');
 
   const handleDismiss = () => {
     setCurrentView('MENU');
@@ -122,6 +123,7 @@ export function CollectionOptionsBottomSheet({
                 }}
                 onOpenEdit={() => setCurrentView('EDIT')}
                 onOpenDelete={() => setCurrentView('DELETE')}
+                onOpenShare={() => setCurrentView('SHARE')}
                 onStudy={
                   onStudy
                     ? () => {
@@ -139,6 +141,10 @@ export function CollectionOptionsBottomSheet({
                 onSuccess={handleSaveEdit}
                 onCancel={() => setCurrentView('MENU')}
               />
+            )}
+
+            {currentView === 'SHARE' && (
+              <CollectionShareView collection={collection} onBack={() => setCurrentView('MENU')} />
             )}
 
             {currentView === 'DELETE' && (
