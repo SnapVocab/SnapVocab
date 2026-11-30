@@ -2,6 +2,7 @@
   "badges": {
     "collection_a11y": "{{earned}} of {{total}} badges earned",
     "cta": {
+      "pronunciation": "Practice pronunciation ›",
       "quiz": "Take a quiz ›",
       "words": "Add new words ›"
     },
@@ -29,6 +30,11 @@
       "perfect": {
         "note": "Repeating a topic still counts.",
         "title": "Perfect scores",
+        "unit": "times"
+      },
+      "pronunciation": {
+        "note": "Each pronunciation attempt scoring 75% or higher counts once.",
+        "title": "Pronunciation mastery",
         "unit": "times"
       },
       "quiz": {
@@ -657,6 +663,7 @@
     "action": {
       "add_word": "Add words",
       "booster": "Activate booster",
+      "pronunciation": "Pronounce",
       "quiz": "Take a quiz",
       "scan": "Scan a word",
       "shop": "Go to shop",
@@ -669,6 +676,7 @@
     "cached_error": "Connection failed. Showing saved missions; reconnect to refresh.",
     "category": {
       "FLASHCARD": "Review",
+      "PRONUNCIATION": "Speaking",
       "QUIZ": "Quiz",
       "RETENTION": "Streak",
       "SCAN": "Scan",
@@ -1004,6 +1012,52 @@
     "xpSourceReview": "Flashcard review (SRS)",
     "xpSourceSaveWord": "New word saved",
     "xpSourceWeeklyChest": "Weekly reward chest"
+  },
+  "pronunciation": {
+    "accuracy": "Accuracy",
+    "analyzing": "AI is scoring each phoneme...",
+    "attempts_count": "{{count}} passed",
+    "best_score": "Best {{score}}%",
+    "completeness": "Completeness",
+    "daily_cta": "Practice today's 5 words",
+    "daily_done_all": "You've completed all 5 suggested words today!",
+    "daily_empty": "No suggestions yet. Try one of the IPA lessons below.",
+    "daily_progress": "{{done}}/{{total}} today",
+    "daily_subtitle": "Words you mispronounced or lapsed in SRS review",
+    "daily_title": "Today's focus words",
+    "error_assess": "Could not score your recording. Try speaking louder and clearer.",
+    "error_load": "Couldn't load pronunciation lessons. Check your connection.",
+    "error_permission": "Microphone permission is required to record your voice.",
+    "fluency": "Fluency",
+    "hub_action": "Open speaking studio",
+    "hub_badge": "AI Speech",
+    "hub_lessons_done": "{{done}}/{{total}} lessons passed",
+    "hub_subtitle": "7 IPA units · 36 guided lessons & daily personalized picks",
+    "hub_title": "Pronunciation Lab",
+    "item_progress": "Item {{current}}/{{total}}",
+    "listen_sample": "Listen",
+    "load_more": "Load more practice words",
+    "loading_more": "Loading more words...",
+    "next_item": "Next",
+    "passed_badge": "Passed",
+    "phoneme_breakdown": "IPA phoneme breakdown",
+    "phoneme_legend_good": "Great (≥85%)",
+    "phoneme_legend_ok": "Close (70-84%)",
+    "phoneme_legend_weak": "Needs work (<70%)",
+    "practice_button": "Speak",
+    "prev_item": "Prev",
+    "quick_sheet_title": "AI Pronunciation Check",
+    "recording_hint": "Listening... Tap to stop & score ({{sec}}s)",
+    "retry": "Try again",
+    "sentence_badge": "Practice sentence",
+    "session_done_cta": "Back to curriculum",
+    "session_done_desc": "You practiced every item in this set. Daily speaking builds lasting muscle memory!",
+    "session_done_title": "Pronunciation set complete!",
+    "tap_to_record": "Tap the mic and read aloud",
+    "tip_label": "Articulation tip",
+    "units_title": "7 International IPA Units",
+    "weak_phonemes_title": "Phonemes to sharpen",
+    "xp_earned": "+{{xp}} XP"
   },
   "quiz": {
     "accuracy": "Accuracy",
@@ -2016,6 +2070,7 @@
     "no_meanings_body": "The dictionary has no meaning for this word yet. Try a related word or another form of it.",
     "no_meanings_title": "No meanings for this word yet",
     "not_found": "Word details not found",
+    "practice_pronunciation": "Practice",
     "pronounce": "Pronounce",
     "related_words": "Related words",
     "retry": "Try again",

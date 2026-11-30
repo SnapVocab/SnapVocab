@@ -32,6 +32,7 @@ export const actions: Partial<Record<MissionTriggerEvent, { href: Href; tx: TxKe
   BOOSTER_USED: { href: '/profile/inventory', tx: 'missions.action.booster' },
   SRS_REVIEW_COMPLETED: { href: '/study/session', tx: 'missions.action.srs_review' },
   SCAN_WORD_SAVED: { href: '/camera', tx: 'missions.action.scan' },
+  PRONUNCIATION_PRACTICED: { href: '/pronunciation' as Href, tx: 'missions.action.pronunciation' },
 };
 
 /**

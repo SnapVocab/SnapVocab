@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Button, Mascot, Text } from '@/components/ui';
-import { RotateCcwIcon, SparklesIcon } from '@/components/ui/icons';
+import { RotateCcwIcon } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 
 type Props = {
@@ -46,15 +46,8 @@ export function StoryGeneratingView({
   }
 
   return (
-    <View className="my-6 items-center rounded-3xl border-2 border-b-4 border-amber-200 border-b-amber-300 bg-amber-50/70 px-6 py-9 dark:border-amber-500/30 dark:border-b-amber-500/50 dark:bg-amber-500/10">
+    <View className="my-6 items-center rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface px-6 py-8">
       <Mascot pose="read" className="mb-4 size-28" />
-
-      <View className="mb-2 flex-row items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 dark:bg-amber-500/20">
-        <SparklesIcon width={14} height={14} color="#D97706" />
-        <Text className="font-nunito text-xs font-black tracking-wide text-amber-800 uppercase dark:text-amber-300">
-          {translate('story.weaving_badge')}
-        </Text>
-      </View>
 
       <Text className="mt-1 text-center font-nunito text-xl font-black text-mascot-navy dark:text-white">
         {topicName
@@ -62,7 +55,7 @@ export function StoryGeneratingView({
           : translate('story.weaving_words_title')}
       </Text>
 
-      <Text className="mt-1.5 text-center font-inter text-sm/5 text-neutral-600 dark:text-neutral-300">
+      <Text className="mt-1.5 text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-300">
         {translate('story.weaving_subtitle')}
       </Text>
 
@@ -71,15 +64,15 @@ export function StoryGeneratingView({
           {words.slice(0, 10).map(word => (
             <View
               key={word}
-              className="rounded-xl border border-amber-300/80 bg-white px-3 py-1.5 dark:border-amber-500/40 dark:bg-neutral-900"
+              className="rounded-xl border border-line bg-surface-raised px-3 py-1.5 dark:bg-neutral-800/70"
             >
-              <Text className="font-nunito text-xs font-black text-amber-800 dark:text-amber-300">
+              <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-neutral-100">
                 {word}
               </Text>
             </View>
           ))}
           {words.length > 10 && (
-            <View className="rounded-xl border border-amber-300/80 bg-white px-2.5 py-1.5 dark:border-amber-500/40 dark:bg-neutral-900">
+            <View className="rounded-xl border border-line bg-surface-raised px-2.5 py-1.5 dark:bg-neutral-800/70">
               <Text className="font-nunito text-xs font-extrabold text-neutral-500 dark:text-neutral-300">
                 {`+${words.length - 10}`}
               </Text>
@@ -88,7 +81,7 @@ export function StoryGeneratingView({
         </View>
       )}
 
-      <ActivityIndicator size="small" color="#D97706" className="mt-6" />
+      <ActivityIndicator size="small" color="#58CC02" className="mt-6" />
     </View>
   );
 }

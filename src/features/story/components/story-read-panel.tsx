@@ -2,7 +2,7 @@ import type { StoryDTO, TargetWordDTO } from '../types';
 import * as React from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button, Pressable, Text } from '@/components/ui';
-import { EyeIcon, SparklesIcon, VolumeIcon } from '@/components/ui/icons';
+import { EyeIcon, VolumeIcon } from '@/components/ui/icons';
 import { useTts } from '@/lib/hooks/use-tts';
 import { translate } from '@/lib/i18n';
 import { buildStoryParagraphs } from '../utils';
@@ -67,8 +67,8 @@ export function StoryReadPanel({ story, onStartCloze }: Props) {
                         onPress={() => handleTapWord(seg.text)}
                         className={
                           isFocused
-                            ? 'rounded-md bg-primary-100 font-nunito font-black text-primary-800 underline decoration-primary-500 dark:bg-primary-500/30 dark:text-primary-200'
-                            : 'rounded-md bg-amber-100/90 font-nunito font-black text-amber-900 underline decoration-amber-400 dark:bg-amber-500/25 dark:text-amber-200'
+                            ? 'rounded-md bg-primary-100 font-nunito font-black text-primary-800 dark:bg-primary-500/30 dark:text-primary-200'
+                            : 'rounded-md bg-amber-100/80 font-nunito font-black text-amber-900 dark:bg-amber-400/20 dark:text-amber-200'
                         }
                       >
                         {`\u00A0${seg.text}\u00A0`}
@@ -82,17 +82,17 @@ export function StoryReadPanel({ story, onStartCloze }: Props) {
         ))}
       </View>
 
-      {/* Interactive Word Inspector */}
-      <View className="rounded-2xl border-2 border-amber-300/80 bg-amber-50/90 p-4 dark:border-amber-500/40 dark:bg-amber-500/10">
-        {selectedWord ? (
+      {/* Word Inspector (quiet single-line caption until a word is tapped) */}
+      {selectedWord ? (
+        <View className="rounded-2xl border-2 border-line bg-surface p-4">
           <View className="gap-2.5">
             <View className="flex-row items-center justify-between gap-2">
               <View className="flex-1">
-                <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-amber-200">
+                <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white">
                   {selectedWord.word}
                 </Text>
                 {(!!selectedWord.phonetic || !!selectedWord.partOfSpeech) && (
-                  <Text className="font-inter text-xs font-medium text-neutral-600 dark:text-neutral-300">
+                  <Text className="font-inter text-xs font-medium text-neutral-500 dark:text-neutral-400">
                     {[selectedWord.phonetic, selectedWord.partOfSpeech].filter(Boolean).join(' · ')}
                   </Text>
                 )}
@@ -110,33 +110,28 @@ export function StoryReadPanel({ story, onStartCloze }: Props) {
 
             {!!selectedWord.meaning && (
               revealMeaning ? (
-                <View className="rounded-xl bg-white/80 px-3 py-2 dark:bg-neutral-900/70">
-                  <Text className="font-inter text-sm font-bold text-primary-700 dark:text-primary-300">
-                    {selectedWord.meaning}
-                  </Text>
-                </View>
+                <Text className="font-inter text-sm/5 font-bold text-primary-700 dark:text-primary-300">
+                  {selectedWord.meaning}
+                </Text>
               ) : (
                 <Pressable
                   onPress={() => setRevealMeaning(true)}
-                  className="min-h-9 flex-row items-center gap-1.5 self-start rounded-lg bg-white/70 px-3 py-1.5 dark:bg-neutral-900/60"
+                  className="min-h-11 flex-row items-center gap-1.5 self-start rounded-xl bg-surface-raised px-3.5 py-2 dark:bg-neutral-800"
                 >
-                  <EyeIcon width={14} height={14} color="#92400E" />
-                  <Text className="font-nunito text-xs font-extrabold text-amber-900 dark:text-amber-200">
+                  <EyeIcon width={14} height={14} color="#D97706" />
+                  <Text className="font-nunito text-xs font-extrabold text-amber-800 dark:text-amber-300">
                     {translate('story.reveal_meaning')}
                   </Text>
                 </Pressable>
               )
             )}
           </View>
-        ) : (
-          <View className="flex-row items-center gap-2.5">
-            <SparklesIcon width={18} height={18} color="#D97706" />
-            <Text className="flex-1 font-inter text-xs/5 font-medium text-amber-900 dark:text-amber-200">
-              {translate('story.tap_word_hint')}
-            </Text>
-          </View>
-        )}
-      </View>
+        </View>
+      ) : (
+        <Text className="px-1 font-inter text-xs/5 font-medium text-neutral-500 dark:text-neutral-400">
+          {translate('story.tap_word_hint')}
+        </Text>
+      )}
 
       {/* Quick Target Word Strip */}
       {story.targetWords.length > 0 && (
