@@ -141,13 +141,13 @@ function StoryHeroStage({
   const canStart = selectedWords.length >= MIN_STORY_WORDS && !isLoadingWords;
 
   return (
-    <View className="mb-4 overflow-hidden rounded-3xl border-2 border-b-4 border-amber-300/90 border-b-amber-400 bg-amber-50/85 p-5 dark:border-amber-500/35 dark:border-b-amber-600/50 dark:bg-amber-500/10">
+    <View className="mb-5 overflow-hidden rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
           <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
             {selectedTopic ? selectedTopic.name : translate('story.hero_ready_title')}
           </Text>
-          <Text className="mt-1 font-inter text-xs/5 text-neutral-600 dark:text-neutral-300">
+          <Text className="mt-1 font-inter text-xs/5 text-neutral-500 dark:text-neutral-400">
             {selectedTopic
               ? translate('story.hero_topic_subtitle')
               : translate('story.hero_words_subtitle')}
@@ -157,29 +157,29 @@ function StoryHeroStage({
         <ExpoImage
           accessible={false}
           source={require('../../assets/images/snapy-reading.png')}
-          style={{ width: 70, height: 70 }}
+          style={{ width: 68, height: 68 }}
           contentFit="contain"
           cachePolicy="memory-disk"
         />
       </View>
 
-      {/* 1-tap Story Setting (Genre) Pills — Zero extra modal */}
-      <View className="mt-3 flex-row flex-wrap gap-1.5">
+      {/* Genre Pills */}
+      <View className="mt-3.5 flex-row flex-wrap gap-2">
         {GENRES.map((g) => {
           const active = genre === g.id;
           return (
             <Pressable
               key={g.id}
               onPress={() => onChangeGenre(g.id)}
-              className={`min-h-8 items-center justify-center rounded-full border px-3 py-1 ${
+              className={`min-h-10 items-center justify-center rounded-full border px-3.5 py-1.5 ${
                 active
                   ? 'border-amber-600 bg-amber-500 dark:border-amber-400 dark:bg-amber-500'
-                  : 'border-amber-300/80 bg-white/80 dark:border-amber-500/30 dark:bg-neutral-900/70'
+                  : 'border-line bg-surface-raised dark:bg-neutral-800/70'
               }`}
             >
               <Text
                 className={`font-nunito text-xs font-extrabold ${
-                  active ? 'text-white' : 'text-amber-900 dark:text-amber-200'
+                  active ? 'text-white' : 'text-neutral-700 dark:text-neutral-200'
                 }`}
               >
                 {translate(g.labelKey as any)}
@@ -189,30 +189,30 @@ function StoryHeroStage({
         })}
       </View>
 
-      {/* Active Source Bar */}
+      {/* Inline Source Selector Row */}
       <Pressable
         onPress={onSwitchTopic}
-        className="mt-3 min-h-10 flex-row items-center justify-between rounded-2xl border border-amber-300/70 bg-white/85 px-3.5 py-2 dark:border-amber-500/30 dark:bg-neutral-900/70"
+        className="mt-3.5 min-h-11 flex-row items-center justify-between rounded-2xl bg-surface-raised px-3.5 py-2 active:bg-pressed dark:bg-neutral-800/70"
       >
         <View className="flex-1 flex-row items-center gap-2 pr-2">
-          <FolderIcon width={15} height={15} color="#D97706" />
+          <FolderIcon width={16} height={16} color="#D97706" />
           <Text className="flex-1 font-nunito text-xs font-extrabold text-mascot-navy dark:text-white" numberOfLines={1}>
             {sourceBadgeLabel}
           </Text>
         </View>
         <View className="flex-row items-center gap-1">
-          <Text className="font-nunito text-xs font-extrabold text-amber-800 dark:text-amber-300">
+          <Text className="font-nunito text-xs font-extrabold text-amber-700 dark:text-amber-300">
             {translate('story.change_topic')}
           </Text>
-          <ChevronRightIcon width={14} height={14} color="#B45309" />
+          <ChevronRightIcon width={14} height={14} color="#D97706" />
         </View>
       </Pressable>
 
-      {/* Visible Word Chips + Direct Pick / Shuffle Controls */}
+      {/* Word Chips & Direct Pick / Shuffle Controls */}
       {isLoadingWords ? (
         <View className="mt-3.5 flex-row items-center gap-2.5 py-3">
           <ActivityIndicator size="small" color="#D97706" />
-          <Text className="font-inter text-xs text-neutral-600 dark:text-neutral-300">
+          <Text className="font-inter text-xs text-neutral-500 dark:text-neutral-400">
             {translate('story.topic_loading_words')}
           </Text>
         </View>
@@ -226,9 +226,9 @@ function StoryHeroStage({
                   <Pressable
                     key={w}
                     onPress={onOpenWords}
-                    className="flex-row items-center gap-1 rounded-xl border border-amber-300/80 bg-white/95 px-2.5 py-1.5 dark:border-amber-500/35 dark:bg-neutral-900/85"
+                    className="flex-row items-center gap-1 rounded-xl bg-surface-raised px-2.5 py-1.5 dark:bg-neutral-800/70"
                   >
-                    <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-amber-200">
+                    <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-neutral-100">
                       {w}
                     </Text>
                     {Boolean(meaning) && (
@@ -248,10 +248,10 @@ function StoryHeroStage({
           <View className="flex-row flex-wrap items-center gap-2">
             <Pressable
               onPress={onOpenWords}
-              className="min-h-10 flex-row items-center gap-1.5 rounded-xl border border-amber-400/80 bg-white px-3.5 py-2 dark:border-amber-500/40 dark:bg-neutral-900"
+              className="min-h-10 flex-row items-center gap-1.5 rounded-xl border border-line bg-surface-raised px-3.5 py-2 active:bg-pressed dark:bg-neutral-800/70"
             >
-              <EditIcon width={13} height={13} color="#B45309" />
-              <Text className="font-nunito text-xs font-black text-amber-950 dark:text-amber-200">
+              <EditIcon width={13} height={13} color="#D97706" />
+              <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-neutral-100">
                 {selectedTopic && topicPoolTotal > 0
                   ? translate('story.customize_in_topic', {
                       selected: selectedWords.length,
@@ -264,10 +264,10 @@ function StoryHeroStage({
             {canShuffle && (
               <Pressable
                 onPress={onShuffle}
-                className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-white/75 px-3 py-2 dark:bg-neutral-900/70"
+                className="min-h-10 flex-row items-center gap-1.5 rounded-xl bg-surface-raised px-3 py-2 active:bg-pressed dark:bg-neutral-800/70"
               >
-                <RepeatIcon width={13} height={13} color="#B45309" />
-                <Text className="font-nunito text-xs font-extrabold text-amber-900 dark:text-amber-200">
+                <RepeatIcon width={13} height={13} color="#D97706" />
+                <Text className="font-nunito text-xs font-extrabold text-neutral-700 dark:text-neutral-200">
                   {translate('story.shuffle_words')}
                 </Text>
               </Pressable>
@@ -286,59 +286,6 @@ function StoryHeroStage({
         onPress={onStart}
         className="mt-4"
       />
-    </View>
-  );
-}
-
-function StorySourceActions({
-  onOpenTopicSheet,
-  onOpenWordSheet,
-}: {
-  onOpenTopicSheet: () => void;
-  onOpenWordSheet: () => void;
-}) {
-  const surface = useSurface();
-  return (
-    <View className="mb-6 gap-2.5">
-      <Pressable
-        onPress={onOpenTopicSheet}
-        className="flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-3.5 active:bg-pressed"
-      >
-        <View className="flex-1 flex-row items-center gap-3 pr-2">
-          <View className="size-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-500/20">
-            <FolderIcon width={20} height={20} color="#0284C7" />
-          </View>
-          <View className="flex-1">
-            <Text className="font-nunito text-sm font-black text-mascot-navy dark:text-white">
-              {translate('story.pick_from_topic_title')}
-            </Text>
-            <Text className="font-inter text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-              {translate('story.pick_from_topic_desc')}
-            </Text>
-          </View>
-        </View>
-        <ChevronRightIcon width={18} height={18} color={surface.action} />
-      </Pressable>
-
-      <Pressable
-        onPress={onOpenWordSheet}
-        className="flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-3.5 active:bg-pressed"
-      >
-        <View className="flex-1 flex-row items-center gap-3 pr-2">
-          <View className="size-10 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-500/20">
-            <EditIcon width={18} height={18} color="#58CC02" />
-          </View>
-          <View className="flex-1">
-            <Text className="font-nunito text-sm font-black text-mascot-navy dark:text-white">
-              {translate('story.pick_custom_words_title')}
-            </Text>
-            <Text className="font-inter text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-              {translate('story.pick_custom_words_desc', { max: MAX_STORY_WORDS })}
-            </Text>
-          </View>
-        </View>
-        <ChevronRightIcon width={18} height={18} color={surface.action} />
-      </Pressable>
     </View>
   );
 }
@@ -564,11 +511,6 @@ function StoryHubContent({ params }: { params: HubParams }) {
           onShuffle={handleShuffleWords}
           onOpenWords={() => requestAnimationFrame(() => wordSheetRef.current?.present())}
           onStart={handleStartStory}
-        />
-
-        <StorySourceActions
-          onOpenTopicSheet={() => requestAnimationFrame(() => topicSheetRef.current?.present())}
-          onOpenWordSheet={() => requestAnimationFrame(() => wordSheetRef.current?.present())}
         />
 
         {/* Story Shelf */}
