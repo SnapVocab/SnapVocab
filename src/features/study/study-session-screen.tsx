@@ -12,6 +12,7 @@ import { useColorMode } from '@/components/ui/surface';
 import { useEquippedCardFrame } from '@/features/card-renderer/card-frame';
 import { DynamicCardRenderer } from '@/features/card-renderer/dynamic-card-renderer';
 import { invalidateProgress, useStreak } from '@/features/progress';
+import { generateIdempotencyKey } from '@/features/quiz/utils/idempotency';
 import { useSchema, useTopicSchema } from '@/features/template-builder/api';
 import { translate } from '@/lib/i18n';
 import { invalidateStudy, useStudyQueue, useStudyToday, useSubmitStudyRating } from './api';
@@ -88,6 +89,7 @@ export function StudySessionScreen() {
   // A framed card is 3:4 and shrinks to the height left between the header and the answer button.
   const [frameAreaHeight, setFrameAreaHeight] = React.useState(0);
   const [stats, setStats] = React.useState(NO_STATS);
+  const ratingKey = React.useRef<{ topicItemId: number; key: string } | null>(null);
   const mnemonics = useSessionMnemonics();
 
   // Learn and Home refresh once when the learner leaves, not after every card.
@@ -126,8 +128,11 @@ export function StudySessionScreen() {
     if (!currentCard || submitRating.isPending)
       return;
     const topicItemId = currentCard.item.topicItemId;
+    // One key per card on screen: tapping again after a lost response replays the rating the server already took.
+    if (ratingKey.current?.topicItemId !== topicItemId)
+      ratingKey.current = { topicItemId, key: generateIdempotencyKey() };
     try {
-      const result = await submitRating.mutateAsync({ ...scope, topicItemId, rating });
+      const result = await submitRating.mutateAsync({ ...scope, topicItemId, rating, idempotencyKey: ratingKey.current.key });
       mnemonics.onRated(currentCard, result);
       setStats(s => ({
         reviewed: s.reviewed + 1,
