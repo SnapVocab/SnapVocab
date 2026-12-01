@@ -165,46 +165,34 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       </View>
 
       {/* Tactile Microphone Action Stage */}
-      <View className="mt-4 items-center">
+      <View className="mt-5 items-center">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={translate('pronunciation.tap_to_record')}
+          accessibilityLabel={recorder.isRecording
+            ? translate('pronunciation.recording_hint', { sec: recorder.durationSec })
+            : translate('pronunciation.tap_to_record')}
           onPress={() => void handleToggleMic()}
           disabled={assess.isPending}
-          className={`min-h-[64px] w-full flex-row items-center justify-center gap-3 rounded-2xl border-2 border-b-4 px-6 py-4 active:translate-y-[2px] ${
+          className={`items-center justify-center rounded-full border-2 border-b-4 active:translate-y-[2px] ${
             recorder.isRecording
-              ? 'border-danger-700 bg-danger-500 dark:border-[#8A3F3F] dark:bg-[#E07B7B]'
+              ? 'h-16 min-w-28 flex-row gap-2.5 border-danger-700 bg-danger-500 px-6 dark:border-[#8A3F3F] dark:bg-[#E07B7B]'
               : assess.isPending
-                ? 'border-disabled-edge bg-disabled'
-                : 'border-brand-edge bg-brand active:bg-brand-pressed'
+                ? 'size-16 border-disabled-edge bg-disabled'
+                : 'size-16 border-brand-edge bg-brand active:bg-brand-pressed'
           }`}
         >
           {assess.isPending
-            ? (
-                <>
-                  <ActivityIndicator color={surface.text} />
-                  <Text className="font-nunito text-base font-extrabold tracking-wide text-on-disabled uppercase">
-                    {translate('pronunciation.analyzing')}
-                  </Text>
-                </>
-              )
+            ? <ActivityIndicator color={surface.text} />
             : recorder.isRecording
               ? (
                   <>
-                    <View className="size-3 rounded-full bg-white dark:bg-[#2E0E0E]" />
-                    <Text className="font-nunito text-base font-extrabold tracking-wide text-white uppercase dark:text-[#2E0E0E]">
-                      {translate('pronunciation.recording_hint', { sec: recorder.durationSec })}
+                    <View className="size-3.5 rounded-[3px] bg-white dark:bg-[#2E0E0E]" />
+                    <Text className="font-nunito text-base font-extrabold text-white tabular-nums dark:text-[#2E0E0E]">
+                      {`${recorder.durationSec}s`}
                     </Text>
                   </>
                 )
-              : (
-                  <>
-                    <MicIcon width={20} height={20} color={surface.onBrand} />
-                    <Text className="font-nunito text-base font-extrabold tracking-wide text-on-brand uppercase">
-                      {result ? translate('pronunciation.retry') : translate('pronunciation.tap_to_record')}
-                    </Text>
-                  </>
-                )}
+              : <MicIcon width={26} height={26} color={surface.onBrand} />}
         </Pressable>
 
         {(recorder.error || assessError) && (
@@ -220,21 +208,19 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       {result && tone && (
         <View className="mt-4 rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
           <View className="flex-row items-center justify-between gap-3">
-            <View className="flex-1 flex-row items-center gap-3">
-              <View className={`min-h-[52px] min-w-[68px] items-center justify-center rounded-2xl border px-3 py-1.5 ${tone.chip}`}>
-                <Text className={`font-nunito text-2xl font-black ${tone.scoreText}`}>
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <View className={`min-h-[48px] min-w-[64px] items-center justify-center rounded-2xl border px-3 py-1 ${tone.chip}`}>
+                <Text className={`font-nunito text-2xl font-black tabular-nums ${tone.scoreText}`}>
                   {`${result.displayScore}%`}
                 </Text>
               </View>
-              <View className="flex-1">
-                <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
-                  {localizeFeedback(result.displayScore, result.feedbackVi)}
-                </Text>
-              </View>
+              <Text numberOfLines={1} className="shrink font-nunito text-base font-black text-mascot-navy dark:text-white">
+                {localizeFeedback(result.displayScore, result.feedbackVi)}
+              </Text>
             </View>
 
             {result.xpAwarded > 0 && (
-              <View className="flex-row items-center gap-1 rounded-full bg-amber-100/90 px-2.5 py-1 dark:bg-amber-500/20">
+              <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-amber-100/90 px-2.5 py-1 dark:bg-amber-500/20">
                 <SparklesIcon width={13} height={13} color={surface.isDark ? '#FBBF24' : '#B45309'} />
                 <Text className="font-nunito text-xs font-black text-amber-800 dark:text-amber-200">
                   {translate('pronunciation.xp_earned', { xp: result.xpAwarded })}
@@ -251,7 +237,7 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
             </View>
           )}
 
-          <PhonemeScoreStrip phonemes={result.phonemes} showLegend={false} />
+          <PhonemeScoreStrip phonemes={result.phonemes} words={result.words} />
         </View>
       )}
     </View>

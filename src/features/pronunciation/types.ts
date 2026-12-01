@@ -83,6 +83,27 @@ export type LessonItemsPageResponse = {
   items: LessonItemDto[];
 };
 
+export type LessonSetDto = {
+  setIndex: number;
+  curated: boolean;
+  totalItems: number;
+  completedItems: number;
+  passed: boolean;
+  previewWords: string[];
+};
+
+export type LessonSetsResponse = {
+  lessonId: number;
+  lessonCode: string;
+  lessonTitle: string;
+  unitTitle: string;
+  targetPhonemes: string[];
+  tipVi: string;
+  completedSets: number;
+  totalSets: number;
+  sets: LessonSetDto[];
+};
+
 export type WeakPhonemeDto = {
   phoneme: string;
   avgScore: number;

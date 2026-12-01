@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { ChevronRightIcon, FolderIcon, PlayIcon } from '@/components/ui/icons';
+import { useSurface } from '@/components/ui/surface';
 import { StudyCountLabels } from '@/features/study/study-count-labels';
 import { translate } from '@/lib/i18n';
 
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function SubtopicSection({ subtopics, onSelectTopic, onStudyTopic, studyCounts }: Props) {
+  const surface = useSurface();
   if (subtopics.length === 0) {
     return null;
   }
@@ -86,12 +88,16 @@ export function SubtopicSection({ subtopics, onSelectTopic, onStudyTopic, studyC
               <Pressable
                 onPress={() => onSelectTopic(topic)}
                 accessibilityRole="button"
-                className="min-h-12 flex-1 flex-row items-center justify-center gap-1 rounded-xl border-2 border-b-[3px] border-amber-200/90 border-b-amber-300 bg-white/90 p-2 dark:border-line dark:border-b-edge dark:bg-surface-raised"
+                style={{
+                  borderColor: surface.isDark ? '#424A56' : '#FDE68A',
+                  borderBottomColor: surface.isDark ? '#5B6676' : '#FCD34D',
+                }}
+                className="min-h-12 flex-1 flex-row items-center justify-center gap-1 rounded-xl border-2 border-b-[3px] bg-white/90 p-2 dark:bg-surface-raised"
               >
                 <Text className="font-nunito text-[11px] font-extrabold text-amber-800 dark:text-white">
                   {translate('learn.topic.open_topic')}
                 </Text>
-                <ChevronRightIcon width={12} height={12} color="#D97706" />
+                <ChevronRightIcon width={12} height={12} color={surface.isDark ? '#FCD34D' : '#D97706'} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"

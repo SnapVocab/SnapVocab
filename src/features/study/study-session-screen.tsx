@@ -10,7 +10,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { BackButton, BouncingDots, Button, Pressable, SafeAreaView, showDialog, Text } from '@/components/ui';
 import { FlameIcon, MicIcon, RotateCwIcon } from '@/components/ui/icons';
 import { Snapy } from '@/components/ui/snapy';
-import { useColorMode } from '@/components/ui/surface';
+import { useColorMode, useSurface } from '@/components/ui/surface';
 import { useEquippedCardFrame } from '@/features/card-renderer/card-frame';
 import { DynamicCardRenderer } from '@/features/card-renderer/dynamic-card-renderer';
 import { extractTopicItemDisplay } from '@/features/learn/components/collection-detail/topic-item-utils';
@@ -72,6 +72,7 @@ function CardPronounceButton({
   card: StudyCard;
   onPractice: (target: PracticeTarget) => void;
 }) {
+  const surface = useSurface();
   const display = extractTopicItemDisplay(card.item);
   if (!display.word || display.word === '—')
     return null;
@@ -85,10 +86,10 @@ function CardPronounceButton({
         meaningVi: display.translation,
         itemType: display.word.includes(' ') ? 'SENTENCE' : 'WORD',
       })}
-      className="mt-3 min-h-[44px] flex-row items-center justify-center gap-2 self-center rounded-full border border-teal-300 bg-teal-50 px-4 py-2 active:bg-teal-100 dark:border-teal-600/60 dark:bg-teal-950/40"
+      className="mt-1 mb-4 min-h-11 flex-row items-center justify-center gap-2 self-center rounded-full border border-line bg-surface-raised px-4 py-2 active:bg-pressed"
     >
-      <MicIcon width={16} height={16} color="#0D9488" />
-      <Text className="font-inter text-xs font-bold text-teal-700 dark:text-teal-300">
+      <MicIcon width={16} height={16} color={surface.action} />
+      <Text className="font-inter text-xs font-bold text-mascot-navy dark:text-white">
         {translate('pronunciation.practice_button')}
       </Text>
     </Pressable>

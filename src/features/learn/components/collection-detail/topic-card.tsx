@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { Pressable, Text } from '@/components/ui';
 import { BookIcon, ChevronRightIcon, FolderIcon, PlayIcon } from '@/components/ui/icons';
+import { useSurface } from '@/components/ui/surface';
 import { StudyCountLabels } from '@/features/study/study-count-labels';
 import { translate } from '@/lib/i18n';
 
@@ -15,6 +16,7 @@ type Props = {
 
 export default function TopicCard({ item, onPress, onStudyPress, counts }: Props) {
   const isFolder = item.hasChildren;
+  const surface = useSurface();
   const { theme } = useUniwind();
   const cardSurfaceClasses = theme === 'dark'
     ? 'border-line border-b-edge bg-surface'
@@ -84,9 +86,13 @@ export default function TopicCard({ item, onPress, onStudyPress, counts }: Props
           accessibilityRole="button"
           accessibilityLabel={translate('learn.topic.open_topic')}
           onPress={onPress}
-          className="size-12 items-center justify-center rounded-xl border-2 border-b-[3px] border-line border-b-edge bg-surface-raised"
+          style={{
+            borderColor: surface.isDark ? '#424A56' : surface.border,
+            borderBottomColor: surface.isDark ? '#5B6676' : '#CDD0DA',
+          }}
+          className="size-12 items-center justify-center rounded-xl border-2 border-b-[3px] bg-surface-raised"
         >
-          <ChevronRightIcon width={16} height={16} color="#71717A" />
+          <ChevronRightIcon width={16} height={16} color={surface.textMuted} />
         </Pressable>
       </View>
     </View>

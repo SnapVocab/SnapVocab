@@ -1019,19 +1019,20 @@
     "attempts_count": "{{count}} passed",
     "best_score": "Best {{score}}%",
     "completeness": "Completeness",
-    "daily_cta": "Practice today's 5 words",
-    "daily_done_all": "You've completed all 5 suggested words today!",
+    "daily_cta": "Practice",
+    "daily_done_all": "Practice again",
     "daily_empty": "No suggestions yet. Try one of the IPA lessons below.",
     "daily_progress": "{{done}}/{{total}} today",
     "daily_subtitle": "Words you mispronounced or lapsed in SRS review",
-    "daily_title": "Today's focus words",
+    "daily_title": "Today",
     "error_assess": "Could not score your recording. Try speaking louder and clearer.",
     "error_load": "Couldn't load pronunciation lessons. Check your connection.",
     "error_permission": "Microphone permission is required to record your voice.",
-    "feedback_excellent": "Clear, natural pronunciation!",
-    "feedback_fair": "Pretty close! Watch the highlighted phonemes.",
-    "feedback_good": "Good pronunciation! Just a slight polish on red phonemes.",
-    "feedback_retry": "Listen to the sample again and focus on the red phonemes.",
+    "exercise_title": "Exercise {{index}}",
+    "feedback_excellent": "Excellent",
+    "feedback_fair": "Almost",
+    "feedback_good": "Good",
+    "feedback_retry": "Try again",
     "fluency": "Fluency",
     "hub_action": "Open speaking studio",
     "hub_badge": "AI Speech",
@@ -1188,6 +1189,7 @@
     "listen_sample": "Listen",
     "load_more": "Load more practice words",
     "loading_more": "Loading more words...",
+    "next_exercise": "Next exercise",
     "next_item": "Next",
     "passed_badge": "Passed",
     "phoneme_breakdown": "IPA phoneme breakdown",
@@ -1196,7 +1198,7 @@
     "phoneme_legend_weak": "Needs work (<70%)",
     "practice_button": "Speak",
     "prev_item": "Prev",
-    "quick_sheet_title": "AI Pronunciation Check",
+    "quick_sheet_title": "Pronunciation",
     "recording_hint": "Listening... Tap to stop & score ({{sec}}s)",
     "retry": "Try again",
     "sentence_badge": "Practice sentence",
@@ -1208,15 +1210,15 @@
     "units": {
       "affricates_nasals_liquids": {
         "description": "Separate /r/ and /l/, punch /tʃ/ and /dʒ/, and pronounce final nasal /ŋ/ clearly.",
-        "title": "Affricates, Nasals & Liquids (7 sounds)"
+        "title": "Nasals & Liquids"
       },
       "clusters_silent": {
         "description": "Blend initial/final clusters smoothly without extra vowels and recognize common silent letters.",
-        "title": "Consonant Clusters & Silent Letters"
+        "title": "Clusters & Silent"
       },
       "diphthongs": {
         "description": "Practice smooth mouth glides from the starting vowel to the ending target for natural flow.",
-        "title": "Diphthongs (8 sounds)"
+        "title": "Diphthongs"
       },
       "ending_sounds": {
         "description": "Stop dropping word endings and master the -ed and -s/-es pronunciation rules.",
@@ -1224,18 +1226,18 @@
       },
       "monophthongs": {
         "description": "Master tension, jaw openness, and vowel length across the 12 core English vowels.",
-        "title": "Monophthongs (12 sounds)"
+        "title": "Vowels"
       },
       "stops_fricatives": {
         "description": "Distinguish crisp voiceless bursts and airflow from voiced vocal cord vibration.",
-        "title": "Stops & Fricatives (14 sounds)"
+        "title": "Stops & Fricatives"
       },
       "stress_linking_fluency": {
         "description": "Build natural rhythm, word stress, and smooth linking across phrases and sentences.",
-        "title": "Stress, Linking & Fluency"
+        "title": "Stress & Linking"
       }
     },
-    "units_title": "7 International IPA Units",
+    "units_title": "IPA Units",
     "weak_phonemes_title": "Phonemes to sharpen",
     "xp_earned": "+{{xp}} XP"
   },
@@ -1944,7 +1946,7 @@
     "mode_english_desc": "Read entirely in English",
     "mode_label": "Reading Mode",
     "my_words_1tap_subtitle": "Weave a short story from your recently saved words",
-    "my_words_1tap_title": "Read a Story with My Words",
+    "my_words_1tap_title": "Read a story",
     "no_matching_words": "No matching words found.",
     "open_lab": "Read Story",
     "pick_custom_words_desc": "View meanings and tick the exact words to weave into your story (up to {{max}})",
@@ -1979,7 +1981,7 @@
     "tab_system_topic": "System Topic",
     "tap_word_hint": "Tap any highlighted English word to hear pronunciation. Try guessing its meaning from context before revealing the hint!",
     "topic_1tap_subtitle": "Review and pick words from this topic for a context story",
-    "topic_1tap_title": "Read a Story for This Topic",
+    "topic_1tap_title": "Read a story",
     "topic_empty_hint": "No collections yet. Create one or switch to Custom.",
     "topic_loading_words": "Loading curated topic vocabulary...",
     "topic_open_hint": "Open Collections to pick a topic or type words directly.",

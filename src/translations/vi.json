@@ -1019,19 +1019,20 @@
     "attempts_count": "{{count}} lượt đạt chuẩn",
     "best_score": "Cao nhất {{score}}%",
     "completeness": "Đủ từ",
-    "daily_cta": "Luyện 5 từ hôm nay",
-    "daily_done_all": "Bạn đã hoàn thành 5 từ gợi ý hôm nay!",
+    "daily_cta": "Luyện ngay",
+    "daily_done_all": "Luyện lại",
     "daily_empty": "Chưa có từ gợi ý. Hãy thử luyện một bài học IPA bên dưới.",
     "daily_progress": "{{done}}/{{total}} từ hôm nay",
     "daily_subtitle": "Từ bạn dễ nhầm khi phát âm hoặc ôn tập SRS",
-    "daily_title": "Từ gợi ý hôm nay",
+    "daily_title": "Hôm nay",
     "error_assess": "Không chấm được phát âm. Vui lòng thử thu âm lại to và rõ hơn.",
     "error_load": "Không tải được dữ liệu phát âm. Kiểm tra mạng và thử lại.",
     "error_permission": "Cần cấp quyền Micro để ghi âm và chấm phát âm.",
-    "feedback_excellent": "Phát âm rất chuẩn và tự nhiên!",
-    "feedback_fair": "Khá tốt rồi! Chỉnh thêm các âm màu vàng/đỏ nhé.",
-    "feedback_good": "Phát âm tốt! Tinh chỉnh nhẹ các âm còn đỏ nữa là hoàn hảo.",
-    "feedback_retry": "Nghe lại mẫu và chú ý các âm vị được đánh dấu đỏ bên dưới nhé.",
+    "exercise_title": "Bài tập {{index}}",
+    "feedback_excellent": "Xuất sắc",
+    "feedback_fair": "Khá",
+    "feedback_good": "Tốt",
+    "feedback_retry": "Cần sửa",
     "fluency": "Trôi chảy",
     "hub_action": "Mở phòng luyện nói",
     "hub_badge": "AI Phát âm",
@@ -1188,6 +1189,7 @@
     "listen_sample": "Nghe mẫu",
     "load_more": "Tải thêm từ luyện tập",
     "loading_more": "Đang tải thêm từ...",
+    "next_exercise": "Bài tiếp theo",
     "next_item": "Từ tiếp theo",
     "passed_badge": "Đạt chuẩn",
     "phoneme_breakdown": "Chi tiết từng âm IPA",
@@ -1196,7 +1198,7 @@
     "phoneme_legend_weak": "Cần sửa (<70%)",
     "practice_button": "Luyện đọc",
     "prev_item": "Trước",
-    "quick_sheet_title": "Luyện phát âm với AI",
+    "quick_sheet_title": "Luyện phát âm",
     "recording_hint": "Đang ghi âm... Chạm để dừng & chấm điểm ({{sec}}s)",
     "retry": "Đọc lại",
     "sentence_badge": "Câu ứng dụng",
@@ -1208,34 +1210,34 @@
     "units": {
       "affricates_nasals_liquids": {
         "description": "Khắc phục triệt để lỗi lẫn /r/ - /l/, bật căng /tʃ/ - /dʒ/ và đọc rõ âm mũi cuối /ŋ/.",
-        "title": "Tắc xát, Âm mũi & Âm lỏng (7 âm)"
+        "title": "Âm mũi & Lỏng"
       },
       "clusters_silent": {
         "description": "Nối liền các cụm phụ âm đầu/cuối không chêm âm thừa và nhận diện âm câm quen thuộc.",
-        "title": "Cụm phụ âm & Âm câm"
+        "title": "Cụm phụ âm"
       },
       "diphthongs": {
         "description": "Luyện chuyển khẩu hình mượt mà từ âm gốc sang âm trượt để nói có độ vang bản xứ.",
-        "title": "Nguyên âm đôi (8 âm)"
+        "title": "Nguyên âm đôi"
       },
       "ending_sounds": {
         "description": "Khắc phục hoàn toàn thói quen nuốt âm cuối, bao gồm quy tắc phát âm đuôi -ed và -s/-es.",
-        "title": "Âm cuối (Ending Sounds)"
+        "title": "Âm cuối"
       },
       "monophthongs": {
         "description": "Làm chủ độ căng, độ mở hàm và trường độ của 12 nguyên âm đơn tiếng Anh.",
-        "title": "Nguyên âm đơn (12 âm)"
+        "title": "Nguyên âm đơn"
       },
       "stops_fricatives": {
         "description": "Phân biệt chuẩn xác cặp phụ âm vô thanh (bật gió/xì hơi) và hữu thanh (rung cổ họng).",
-        "title": "Phụ âm bật & xát (14 âm)"
+        "title": "Âm bật & Xát"
       },
       "stress_linking_fluency": {
         "description": "Tạo nhịp điệu lên xuống tự nhiên, nối âm mượt mà khi nói nguyên cụm và câu giao tiếp.",
-        "title": "Trọng âm, Nối âm & Giao tiếp"
+        "title": "Trọng âm & Nối âm"
       }
     },
-    "units_title": "Lộ trình 7 chủ đề chuẩn IPA",
+    "units_title": "Chủ đề IPA",
     "weak_phonemes_title": "Âm IPA bạn cần cải thiện",
     "xp_earned": "+{{xp}} XP"
   },
@@ -1944,7 +1946,7 @@
     "mode_english_desc": "Đọc trọn vẹn tiếng Anh",
     "mode_label": "Hình thức đọc",
     "my_words_1tap_subtitle": "Dệt câu chuyện ngắn từ các từ mới lưu gần đây",
-    "my_words_1tap_title": "Đọc truyện chêm với Từ của tôi",
+    "my_words_1tap_title": "Đọc truyện ngắn",
     "no_matching_words": "Không tìm thấy từ khớp từ khóa.",
     "open_lab": "Đọc truyện ngay",
     "pick_custom_words_desc": "Xem nghĩa tiếng Việt & tick đúng các từ muốn đưa vào truyện (tối đa {{max}} từ)",
@@ -1979,7 +1981,7 @@
     "tab_system_topic": "Chủ đề hệ thống",
     "tap_word_hint": "Chạm vào bất kỳ từ tiếng Anh nổi bật nào trong truyện để nghe phát âm. Hãy thử đoán nghĩa qua mạch truyện trước khi mở gợi ý!",
     "topic_1tap_subtitle": "Xem & chọn từ vựng trong chủ đề này để dệt truyện nhớ lâu",
-    "topic_1tap_title": "Đọc truyện chêm chủ đề này",
+    "topic_1tap_title": "Đọc truyện ngắn",
     "topic_empty_hint": "Chưa có bộ từ nào. Tạo bộ từ hoặc chuyển sang Tự nhập.",
     "topic_loading_words": "Đang tải bộ từ chuẩn của chủ đề...",
     "topic_open_hint": "Mở Bộ từ vựng để chọn chủ đề hoặc nhập từ trực tiếp.",

@@ -8,7 +8,7 @@ import { CheckCircleIcon, ChevronRightIcon, MicIcon } from '@/components/ui/icon
 import { useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationCurriculum, usePronunciationDailyFocus } from './api';
-import { localizeLessonTitle, localizeUnitDescription, localizeUnitTitle } from './i18n';
+import { localizeLessonTitle, localizeUnitTitle } from './i18n';
 
 export function PronunciationHubScreen() {
   const router = useRouter();
@@ -115,7 +115,7 @@ export function PronunciationHubScreen() {
           <DailyFocusHero
             daily={daily}
             onStartDaily={() => router.push('/pronunciation/daily' as Href)}
-            onOpenLesson={id => router.push(`/pronunciation/${id}` as Href)}
+            onOpenLesson={id => router.push(`/pronunciation/lesson/${id}` as Href)}
           />
         )}
 
@@ -130,7 +130,7 @@ export function PronunciationHubScreen() {
               unit={unit}
               expanded={expandedUnitId === unit.id}
               onToggle={() => setExpandedUnitId(prev => (prev === unit.id ? null : unit.id))}
-              onSelectLesson={id => router.push(`/pronunciation/${id}` as Href)}
+              onSelectLesson={id => router.push(`/pronunciation/lesson/${id}` as Href)}
             />
           ))}
         </View>
@@ -154,15 +154,10 @@ function DailyFocusHero({
 
   return (
     <View className="rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1">
-          <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
-            {translate('pronunciation.daily_title')}
-          </Text>
-          <Text className="mt-1 font-inter text-xs/5 text-neutral-500 dark:text-neutral-400">
-            {translate('pronunciation.daily_subtitle')}
-          </Text>
-        </View>
+      <View className="flex-row items-center justify-between gap-3">
+        <Text className="flex-1 font-nunito text-xl font-black text-mascot-navy dark:text-white" numberOfLines={1}>
+          {translate('pronunciation.daily_title')}
+        </Text>
 
         <View className="rounded-full bg-surface-raised px-3 py-1">
           <Text
@@ -273,16 +268,11 @@ function UnitSection({
       <Pressable
         accessibilityRole="button"
         onPress={onToggle}
-        className="min-h-[64px] flex-row items-center justify-between gap-3 px-4 py-3.5 active:bg-pressed"
+        className="min-h-[58px] flex-row items-center justify-between gap-3 px-4 py-3.5 active:bg-pressed"
       >
-        <View className="min-w-0 flex-1">
-          <Text className="font-nunito text-[15px] font-black text-mascot-navy dark:text-white" numberOfLines={1}>
-            {`${unit.sortOrder}. ${localizeUnitTitle(unit.code, unit.title)}`}
-          </Text>
-          <Text className="mt-0.5 font-inter text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-            {localizeUnitDescription(unit.code, unit.description)}
-          </Text>
-        </View>
+        <Text className="min-w-0 flex-1 font-nunito text-[15px] font-black text-mascot-navy dark:text-white" numberOfLines={1}>
+          {`${unit.sortOrder}. ${localizeUnitTitle(unit.code, unit.title)}`}
+        </Text>
 
         <View className="flex-row items-center gap-2">
           <View className="rounded-full bg-surface-raised px-2.5 py-1">
@@ -306,12 +296,13 @@ function UnitSection({
 function LessonRow({ lesson, onPress }: { lesson: LessonSummaryDto; onPress: () => void }) {
   const surface = useSurface();
   const phonemeSummary = lesson.targetPhonemes.slice(0, 2).join(' · ');
+  const pct = lesson.totalItems > 0 ? Math.round((lesson.completedItems / lesson.totalItems) * 100) : 0;
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="min-h-[60px] flex-row items-center justify-between gap-3 border-t border-line px-4 py-3 active:bg-pressed"
+      className="min-h-[64px] flex-row items-center justify-between gap-3 border-t border-line px-4 py-3 active:bg-pressed"
     >
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-2">
@@ -324,9 +315,18 @@ function LessonRow({ lesson, onPress }: { lesson: LessonSummaryDto; onPress: () 
             {localizeLessonTitle(lesson.code, lesson.title)}
           </Text>
         </View>
-        <Text className="mt-0.5 font-inter text-xs text-neutral-500 dark:text-neutral-400">
-          {`${lesson.completedItems}/${lesson.totalItems}${lesson.bestScore !== null ? ` · ${lesson.bestScore}%` : ''}`}
-        </Text>
+
+        <View className="mt-2 flex-row items-center gap-2.5">
+          <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-raised">
+            <View
+              className="h-full rounded-full bg-brand"
+              style={{ width: `${pct}%` }}
+            />
+          </View>
+          <Text className="font-inter text-[11px] font-semibold text-neutral-500 tabular-nums dark:text-neutral-400">
+            {`${lesson.completedItems}/${lesson.totalItems}`}
+          </Text>
+        </View>
       </View>
 
       {lesson.passed
