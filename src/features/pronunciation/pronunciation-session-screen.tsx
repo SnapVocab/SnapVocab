@@ -2,16 +2,15 @@ import type { PracticeTarget } from './components/pronunciation-practice-panel';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { BackButton, Button, FocusAwareStatusBar, Pressable, SafeAreaView, Text } from '@/components/ui';
+import { Button, FocusAwareStatusBar, SafeAreaView, ScreenHeader, Text } from '@/components/ui';
 import { Snapy } from '@/components/ui/snapy';
-import { useColorMode, useSurface } from '@/components/ui/surface';
+import { useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationDailyFocus, usePronunciationLessonItems } from './api';
 import { PronunciationPracticePanel } from './components/pronunciation-practice-panel';
 
 export function PronunciationSessionScreen() {
   const router = useRouter();
-  const isDark = useColorMode() === 'dark';
   const surface = useSurface();
   const { id: rawParam } = useLocalSearchParams<{ id: string }>();
 
@@ -72,8 +71,9 @@ export function PronunciationSessionScreen() {
         className="flex-1 bg-background"
       >
         <FocusAwareStatusBar />
+        <ScreenHeader title={title} onBack={() => router.back()} />
         <View className="flex-1 items-center justify-center px-6">
-          <ActivityIndicator size="large" color={isDark ? '#2DD4BF' : '#0D9488'} />
+          <ActivityIndicator size="large" color={surface.action} />
         </View>
       </SafeAreaView>
     );
@@ -84,11 +84,11 @@ export function PronunciationSessionScreen() {
       <SafeAreaView
         edges={['top', 'bottom', 'left', 'right']}
         style={{ flex: 1, backgroundColor: surface.background }}
-        className="flex-1 bg-background p-6"
+        className="flex-1 bg-background"
       >
         <FocusAwareStatusBar />
-        <BackButton onPress={() => router.back()} />
-        <View className="flex-1 items-center justify-center">
+        <ScreenHeader title={title} onBack={() => router.back()} />
+        <View className="flex-1 items-center justify-center px-6">
           <Text className="text-center font-nunito text-lg font-black text-mascot-navy dark:text-white">
             {translate('pronunciation.error_load')}
           </Text>
@@ -108,6 +108,7 @@ export function PronunciationSessionScreen() {
   }
 
   const allCompletedInSet = targets.length > 0 && practicedKeys.size >= targets.length;
+  const progressRatio = targets.length > 0 ? Math.round(((index + 1) / targets.length) * 100) : 0;
 
   return (
     <SafeAreaView
@@ -117,33 +118,25 @@ export function PronunciationSessionScreen() {
     >
       <FocusAwareStatusBar />
 
-      {/* Header */}
-      <View className="flex-row items-center justify-between gap-2 px-4 py-2">
-        <BackButton onPress={() => router.back()} />
-        <View className="flex-1">
-          <Text
-            numberOfLines={1}
-            className="font-nunito text-lg font-black text-mascot-navy dark:text-white"
-          >
-            {title}
-          </Text>
-          {targets.length > 0 && (
-            <Text className="font-inter text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {translate('pronunciation.item_progress', {
-                current: Math.min(index + 1, targets.length),
-                total: targets.length,
-              })}
-            </Text>
-          )}
-        </View>
-      </View>
+      <ScreenHeader
+        title={title}
+        onBack={() => router.back()}
+        right={targets.length > 0
+          ? (
+              <View className="rounded-full bg-surface-raised px-3 py-1">
+                <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-white">
+                  {`${Math.min(index + 1, targets.length)}/${targets.length}`}
+                </Text>
+              </View>
+            )
+          : undefined}
+      />
 
-      {/* Progress Strip */}
       {targets.length > 0 && (
-        <View className="mx-5 mt-1 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+        <View className="mx-5 mt-3 h-1.5 overflow-hidden rounded-full bg-surface-raised">
           <View
-            className="h-full rounded-full bg-teal-600 dark:bg-[#2DD4BF]"
-            style={{ width: `${Math.round(((index + 1) / targets.length) * 100)}%` }}
+            className="h-full rounded-full bg-brand"
+            style={{ width: `${progressRatio}%` }}
           />
         </View>
       )}
@@ -155,54 +148,11 @@ export function PronunciationSessionScreen() {
         showsVerticalScrollIndicator={false}
       >
         {Boolean(tipVi) && (
-          <View className="mb-4 rounded-2xl border border-teal-200 bg-teal-50/70 px-4 py-3 dark:border-teal-500/30 dark:bg-teal-950/30">
-            <Text className="font-inter text-[11px] font-bold tracking-wide text-teal-800 uppercase dark:text-teal-300">
-              {translate('pronunciation.tip_label')}
-            </Text>
-            <Text className="mt-1 font-inter text-xs/5 font-medium text-slate-700 dark:text-slate-200">
+          <View className="mb-4 rounded-2xl bg-surface-raised px-4 py-3">
+            <Text className="font-inter text-xs/5 text-neutral-600 dark:text-neutral-300">
               {tipVi}
             </Text>
           </View>
-        )}
-
-        {targets.length > 1 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="mb-4"
-            contentContainerStyle={{ gap: 8 }}
-          >
-            {targets.map((item, idx) => {
-              const active = idx === index;
-              const done = practicedKeys.has(item.text) || (item.bestScore ?? 0) >= 75;
-              return (
-                <Pressable
-                  key={`${item.text}-${idx}`}
-                  accessibilityRole="button"
-                  onPress={() => setIndex(idx)}
-                  className={`min-h-[40px] flex-row items-center gap-1.5 rounded-full border px-3.5 py-1.5 ${
-                    active
-                      ? 'border-teal-600 bg-teal-600 dark:border-[#2DD4BF] dark:bg-[#2DD4BF]'
-                      : done
-                        ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-500/15'
-                        : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-[#131D31]'
-                  }`}
-                >
-                  <Text
-                    className={`font-inter text-xs font-bold ${
-                      active
-                        ? isDark ? 'text-[#0B2B27]' : 'text-white'
-                        : done
-                          ? 'text-emerald-800 dark:text-emerald-200'
-                          : 'text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {item.text.length > 16 ? `${item.text.slice(0, 14)}…` : item.text}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
         )}
 
         {currentTarget
@@ -227,7 +177,6 @@ export function PronunciationSessionScreen() {
               </View>
             )}
 
-        {/* Item Navigation */}
         {targets.length > 0 && (
           <View className="mt-5 flex-row gap-3">
             <Button
@@ -269,12 +218,12 @@ export function PronunciationSessionScreen() {
         )}
 
         {allCompletedInSet && (
-          <View className="mt-5 items-center rounded-3xl border-2 border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-500/30 dark:bg-emerald-950/30">
+          <View className="mt-5 items-center rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
             <Snapy pose="proud" animation="bounce_in" style={{ width: 88, height: 88 }} />
             <Text className="mt-3 text-center font-nunito text-lg font-black text-mascot-navy dark:text-white">
               {translate('pronunciation.session_done_title')}
             </Text>
-            <Text className="mt-1 text-center font-inter text-xs/5 text-slate-600 dark:text-slate-300">
+            <Text className="mt-1 text-center font-inter text-xs/5 text-neutral-500 dark:text-neutral-400">
               {translate('pronunciation.session_done_desc')}
             </Text>
           </View>

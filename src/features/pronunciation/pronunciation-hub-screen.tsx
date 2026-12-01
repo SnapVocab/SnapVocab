@@ -3,18 +3,31 @@ import type { DailyFocusResponse, LessonSummaryDto, UnitDto } from './types';
 import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
-import { BackButton, Button, FocusAwareStatusBar, Pressable, SafeAreaView, Text } from '@/components/ui';
-import { CheckCircleIcon, ChevronRightIcon, MicIcon, TargetIcon } from '@/components/ui/icons';
-import { useColorMode, useSurface } from '@/components/ui/surface';
+import { Button, FocusAwareStatusBar, Pressable, SafeAreaView, ScreenHeader, Text } from '@/components/ui';
+import { CheckCircleIcon, ChevronRightIcon, MicIcon } from '@/components/ui/icons';
+import { useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationCurriculum, usePronunciationDailyFocus } from './api';
 
 export function PronunciationHubScreen() {
   const router = useRouter();
-  const isDark = useColorMode() === 'dark';
   const surface = useSurface();
   const curriculumQuery = usePronunciationCurriculum();
   const dailyQuery = usePronunciationDailyFocus();
+
+  const [expandedUnitId, setExpandedUnitId] = React.useState<number | null>(null);
+  const hasInitializedUnit = React.useRef(false);
+
+  const curriculum = curriculumQuery.data;
+  const daily = dailyQuery.data;
+
+  React.useEffect(() => {
+    if (hasInitializedUnit.current || !curriculum?.units.length)
+      return;
+    hasInitializedUnit.current = true;
+    const firstPending = curriculum.units.find(u => u.lessons.some(l => !l.passed)) ?? curriculum.units[0];
+    setExpandedUnitId(firstPending.id);
+  }, [curriculum]);
 
   const refreshing = curriculumQuery.isRefetching || dailyQuery.isRefetching;
   const onRefresh = () => {
@@ -22,7 +35,7 @@ export function PronunciationHubScreen() {
     void dailyQuery.refetch();
   };
 
-  if (curriculumQuery.isLoading && !curriculumQuery.data) {
+  if (curriculumQuery.isLoading && !curriculum) {
     return (
       <SafeAreaView
         edges={['top', 'bottom', 'left', 'right']}
@@ -30,23 +43,24 @@ export function PronunciationHubScreen() {
         className="flex-1 bg-background"
       >
         <FocusAwareStatusBar />
+        <ScreenHeader title={translate('pronunciation.hub_title')} onBack={() => router.back()} />
         <View className="flex-1 items-center justify-center px-6">
-          <ActivityIndicator size="large" color={isDark ? '#2DD4BF' : '#0D9488'} />
+          <ActivityIndicator size="large" color={surface.action} />
         </View>
       </SafeAreaView>
     );
   }
 
-  if (curriculumQuery.isError && !curriculumQuery.data) {
+  if (curriculumQuery.isError && !curriculum) {
     return (
       <SafeAreaView
         edges={['top', 'bottom', 'left', 'right']}
         style={{ flex: 1, backgroundColor: surface.background }}
-        className="flex-1 bg-background p-6"
+        className="flex-1 bg-background"
       >
         <FocusAwareStatusBar />
-        <BackButton onPress={() => router.back()} />
-        <View className="flex-1 items-center justify-center">
+        <ScreenHeader title={translate('pronunciation.hub_title')} onBack={() => router.back()} />
+        <View className="flex-1 items-center justify-center px-6">
           <Text className="text-center font-nunito text-lg font-black text-mascot-navy dark:text-white">
             {translate('pronunciation.error_load')}
           </Text>
@@ -61,9 +75,6 @@ export function PronunciationHubScreen() {
     );
   }
 
-  const curriculum = curriculumQuery.data;
-  const daily = dailyQuery.data;
-
   return (
     <SafeAreaView
       edges={['top', 'bottom', 'left', 'right']}
@@ -72,45 +83,30 @@ export function PronunciationHubScreen() {
     >
       <FocusAwareStatusBar />
 
-      {/* Top Bar */}
-      <View className="flex-row items-center justify-between px-4 py-2">
-        <View className="flex-1 flex-row items-center gap-2">
-          <BackButton onPress={() => router.back()} />
-          <View className="flex-1">
-            <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
-              {translate('pronunciation.hub_title')}
-            </Text>
-            {curriculum && (
-              <Text className="font-inter text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {translate('pronunciation.hub_lessons_done', {
-                  done: curriculum.completedLessons,
-                  total: curriculum.totalLessons,
-                })}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        {curriculum && (
-          <View className="flex-row items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 dark:bg-teal-500/20">
-            <CheckCircleIcon width={14} height={14} color={isDark ? '#2DD4BF' : '#0D9488'} />
-            <Text className="font-inter text-xs font-bold text-teal-800 dark:text-teal-200">
-              {translate('pronunciation.attempts_count', { count: curriculum.totalPassedAttempts })}
-            </Text>
-          </View>
-        )}
-      </View>
+      <ScreenHeader
+        title={translate('pronunciation.hub_title')}
+        onBack={() => router.back()}
+        right={curriculum
+          ? (
+              <View className="rounded-full bg-surface-raised px-3 py-1">
+                <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-white">
+                  {`${curriculum.completedLessons}/${curriculum.totalLessons}`}
+                </Text>
+              </View>
+            )
+          : undefined}
+      />
 
       <ScrollView
         style={{ flex: 1 }}
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 32, paddingTop: 10 }}
+        contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 32, paddingTop: 14 }}
         showsVerticalScrollIndicator={false}
         refreshControl={(
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={isDark ? '#2DD4BF' : '#0D9488'}
+            tintColor={surface.action}
           />
         )}
       >
@@ -122,15 +118,17 @@ export function PronunciationHubScreen() {
           />
         )}
 
-        <Text className="mt-7 mb-3 font-nunito text-lg font-black text-mascot-navy dark:text-white">
+        <Text className="mt-6 mb-3 font-nunito text-base font-black text-mascot-navy dark:text-white">
           {translate('pronunciation.units_title')}
         </Text>
 
-        <View className="gap-5">
+        <View className="gap-3">
           {curriculum?.units.map(unit => (
             <UnitSection
               key={unit.id}
               unit={unit}
+              expanded={expandedUnitId === unit.id}
+              onToggle={() => setExpandedUnitId(prev => (prev === unit.id ? null : unit.id))}
               onSelectLesson={id => router.push(`/pronunciation/${id}` as Href)}
             />
           ))}
@@ -149,90 +147,72 @@ function DailyFocusHero({
   onStartDaily: () => void;
   onOpenLesson: (id: number) => void;
 }) {
-  const isDark = useColorMode() === 'dark';
+  const surface = useSurface();
   const hasWords = daily.words.length > 0;
+  const completedAll = daily.totalCount > 0 && daily.doneCount >= daily.totalCount;
 
   return (
-    <View className="rounded-3xl border-2 border-teal-200 bg-teal-50/70 p-5 dark:border-teal-500/30 dark:bg-teal-950/30">
+    <View className="rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
-          <View className="flex-row items-center gap-2">
-            <TargetIcon width={18} height={18} color={isDark ? '#2DD4BF' : '#0D9488'} />
-            <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white">
-              {translate('pronunciation.daily_title')}
-            </Text>
-          </View>
-          <Text className="mt-1 font-inter text-xs/5 font-medium text-slate-600 dark:text-slate-300">
+          <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
+            {translate('pronunciation.daily_title')}
+          </Text>
+          <Text className="mt-1 font-inter text-xs/5 text-neutral-500 dark:text-neutral-400">
             {translate('pronunciation.daily_subtitle')}
           </Text>
         </View>
 
-        <View className="rounded-full bg-white px-3 py-1 dark:bg-[#131D31]">
-          <Text className="font-nunito text-xs font-black text-teal-700 dark:text-teal-300">
-            {translate('pronunciation.daily_progress', {
-              done: daily.doneCount,
-              total: daily.totalCount,
-            })}
+        <View className="rounded-full bg-surface-raised px-3 py-1">
+          <Text
+            className={`font-nunito text-xs font-black ${
+              completedAll
+                ? 'text-primary-700 dark:text-primary-300'
+                : 'text-mascot-navy dark:text-white'
+            }`}
+          >
+            {`${daily.doneCount}/${daily.totalCount}`}
           </Text>
         </View>
       </View>
 
       {hasWords
         ? (
-            <View className="mt-3.5 gap-2">
-              {daily.words.map((item) => {
-                return (
-                  <Pressable
-                    key={item.text}
-                    accessibilityRole="button"
-                    onPress={onStartDaily}
-                    className="min-h-[48px] flex-row items-center justify-between gap-2 rounded-2xl bg-white/95 px-3.5 py-2.5 active:bg-white dark:bg-[#131D31]"
-                  >
-                    <View className="flex-1 flex-row items-center gap-2.5">
-                      <CheckCircleIcon
-                        width={17}
-                        height={17}
-                        color={item.doneToday ? '#10B981' : isDark ? '#475569' : '#CBD5E1'}
-                      />
-                      <View className="flex-1">
-                        <View className="flex-row items-center gap-2">
-                          <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
-                            {item.text}
-                          </Text>
-                          {Boolean(item.ipa) && (
-                            <Text className="font-inter text-xs font-semibold text-teal-700 dark:text-teal-300">
-                              {item.ipa}
-                            </Text>
-                          )}
-                        </View>
-                        <Text className="font-inter text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                          {item.reason}
-                        </Text>
-                      </View>
-                    </View>
-
-                    {item.bestScore !== null && (
-                      <Text className="font-nunito text-xs font-black text-slate-600 dark:text-slate-300">
-                        {`${item.bestScore}%`}
-                      </Text>
-                    )}
-                  </Pressable>
-                );
-              })}
+            <View className="mt-3.5 flex-row flex-wrap gap-1.5">
+              {daily.words.map(item => (
+                <Pressable
+                  key={item.text}
+                  accessibilityRole="button"
+                  onPress={onStartDaily}
+                  className="min-h-[38px] flex-row items-center gap-1.5 rounded-xl bg-surface-raised px-2.5 py-1.5 active:bg-pressed"
+                >
+                  {item.doneToday && (
+                    <CheckCircleIcon width={13} height={13} color="#58CC02" />
+                  )}
+                  <Text className="font-nunito text-xs font-black text-mascot-navy dark:text-neutral-100">
+                    {item.text}
+                  </Text>
+                  {item.bestScore !== null && (
+                    <Text className="font-inter text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                      {`${item.bestScore}%`}
+                    </Text>
+                  )}
+                </Pressable>
+              ))}
             </View>
           )
         : (
-            <Text className="mt-3 font-inter text-xs font-medium text-slate-600 dark:text-slate-300">
+            <Text className="mt-3 font-inter text-xs text-neutral-500 dark:text-neutral-400">
               {translate('pronunciation.daily_empty')}
             </Text>
           )}
 
       {daily.weakPhonemes.length > 0 && (
         <View className="mt-4">
-          <Text className="mb-2 font-inter text-[11px] font-bold tracking-wide text-slate-600 uppercase dark:text-slate-300">
+          <Text className="mb-2 font-inter text-[11px] font-bold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
             {translate('pronunciation.weak_phonemes_title')}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap gap-1.5">
             {daily.weakPhonemes.map(wp => (
               <Pressable
                 key={wp.phoneme}
@@ -242,12 +222,12 @@ function DailyFocusHero({
                   if (wp.suggestedLessonId)
                     onOpenLesson(wp.suggestedLessonId);
                 }}
-                className="min-h-[38px] flex-row items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3 py-1.5 active:bg-rose-50 dark:border-rose-500/40 dark:bg-[#131D31]"
+                className="min-h-[36px] flex-row items-center gap-1.5 rounded-xl border border-rose-300/80 bg-rose-50/70 px-2.5 py-1 active:bg-rose-100/70 dark:border-rose-500/30 dark:bg-rose-500/15"
               >
-                <Text className="font-nunito text-sm font-black text-rose-700 dark:text-rose-300">
+                <Text className="font-nunito text-xs font-black text-rose-700 dark:text-rose-300">
                   {`/${wp.phoneme}/`}
                 </Text>
-                <Text className="font-inter text-xs font-bold text-slate-600 dark:text-slate-300">
+                <Text className="font-inter text-[11px] font-bold text-neutral-600 dark:text-neutral-300">
                   {`${wp.avgScore}%`}
                 </Text>
               </Pressable>
@@ -257,18 +237,17 @@ function DailyFocusHero({
       )}
 
       {hasWords && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          className="mt-4"
+          variant="primary"
+          size="lg"
+          fullWidth
+          icon={<MicIcon width={18} height={18} color={surface.onBrand} />}
+          label={completedAll
+            ? translate('pronunciation.daily_done_all')
+            : translate('pronunciation.daily_cta')}
           onPress={onStartDaily}
-          className="mt-4 min-h-[52px] flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-teal-800 bg-teal-600 px-5 py-3 active:translate-y-[2px] dark:border-teal-600 dark:bg-[#2DD4BF]"
-        >
-          <MicIcon width={18} height={18} color={isDark ? '#0B2B27' : '#FFFFFF'} />
-          <Text className={`font-nunito text-base font-black ${isDark ? 'text-[#0B2B27]' : 'text-white'}`}>
-            {daily.doneCount >= daily.totalCount
-              ? translate('pronunciation.daily_done_all')
-              : translate('pronunciation.daily_cta')}
-          </Text>
-        </Pressable>
+        />
       )}
     </View>
   );
@@ -276,80 +255,82 @@ function DailyFocusHero({
 
 function UnitSection({
   unit,
+  expanded,
+  onToggle,
   onSelectLesson,
 }: {
   unit: UnitDto;
+  expanded: boolean;
+  onToggle: () => void;
   onSelectLesson: (id: number) => void;
 }) {
+  const surface = useSurface();
   const doneCount = unit.lessons.filter(l => l.passed).length;
 
   return (
-    <View>
-      <View className="mb-2 flex-row items-center justify-between gap-2 px-1">
-        <View className="flex-1">
-          <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
+    <View className="overflow-hidden rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface">
+      <Pressable
+        accessibilityRole="button"
+        onPress={onToggle}
+        className="min-h-[64px] flex-row items-center justify-between gap-3 px-4 py-3.5 active:bg-pressed"
+      >
+        <View className="min-w-0 flex-1">
+          <Text className="font-nunito text-[15px] font-black text-mascot-navy dark:text-white" numberOfLines={1}>
             {`${unit.sortOrder}. ${unit.title}`}
           </Text>
-          <Text className="font-inter text-xs/4 text-slate-500 dark:text-slate-400">
+          <Text className="mt-0.5 font-inter text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
             {unit.description}
           </Text>
         </View>
-        <View className="rounded-full bg-slate-100 px-2.5 py-1 dark:bg-slate-800">
-          <Text className="font-inter text-xs font-bold text-slate-700 dark:text-slate-300">
-            {`${doneCount}/${unit.lessons.length}`}
-          </Text>
-        </View>
-      </View>
 
-      <View className="gap-2.5">
-        {unit.lessons.map(lesson => (
-          <LessonRow key={lesson.id} lesson={lesson} onPress={() => onSelectLesson(lesson.id)} />
-        ))}
-      </View>
+        <View className="flex-row items-center gap-2">
+          <View className="rounded-full bg-surface-raised px-2.5 py-1">
+            <Text className="font-inter text-xs font-bold text-neutral-600 dark:text-neutral-300">
+              {`${doneCount}/${unit.lessons.length}`}
+            </Text>
+          </View>
+          <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}>
+            <ChevronRightIcon width={18} height={18} color={surface.textMuted} />
+          </View>
+        </View>
+      </Pressable>
+
+      {expanded && unit.lessons.map(lesson => (
+        <LessonRow key={lesson.id} lesson={lesson} onPress={() => onSelectLesson(lesson.id)} />
+      ))}
     </View>
   );
 }
 
 function LessonRow({ lesson, onPress }: { lesson: LessonSummaryDto; onPress: () => void }) {
-  const isDark = useColorMode() === 'dark';
+  const surface = useSurface();
+  const phonemeSummary = lesson.targetPhonemes.slice(0, 2).join(' · ');
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="min-h-[64px] flex-row items-center justify-between gap-3 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-4 py-3 active:translate-y-px dark:border-[#24324B] dark:bg-[#131D31]"
+      className="min-h-[60px] flex-row items-center justify-between gap-3 border-t border-line px-4 py-3 active:bg-pressed"
     >
-      <View className="flex-1">
-        <View className="flex-row flex-wrap items-center gap-1.5">
-          {lesson.targetPhonemes.slice(0, 3).map(ph => (
-            <View
-              key={ph}
-              className="rounded-lg bg-teal-50 px-2 py-0.5 dark:bg-teal-500/20"
-            >
-              <Text className="font-nunito text-xs font-black text-teal-800 dark:text-teal-200">
-                {`/${ph}/`}
-              </Text>
-            </View>
-          ))}
-          {lesson.passed && (
-            <View className="flex-row items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 dark:bg-emerald-500/20">
-              <CheckCircleIcon width={12} height={12} color={isDark ? '#34D399' : '#059669'} />
-              <Text className="font-inter text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                {translate('pronunciation.passed_badge')}
-              </Text>
-            </View>
+      <View className="min-w-0 flex-1">
+        <View className="flex-row items-center gap-2">
+          {Boolean(phonemeSummary) && (
+            <Text className="font-inter text-xs font-bold text-info-600 dark:text-sky-300">
+              {`/${phonemeSummary}/`}
+            </Text>
           )}
+          <Text className="shrink font-nunito text-[15px] font-black text-mascot-navy dark:text-white" numberOfLines={1}>
+            {lesson.title}
+          </Text>
         </View>
-
-        <Text className="mt-1 font-nunito text-base font-black text-mascot-navy dark:text-white">
-          {lesson.title}
-        </Text>
-        <Text className="font-inter text-xs font-medium text-slate-500 dark:text-slate-400">
+        <Text className="mt-0.5 font-inter text-xs text-neutral-500 dark:text-neutral-400">
           {`${lesson.completedItems}/${lesson.totalItems}${lesson.bestScore !== null ? ` · ${lesson.bestScore}%` : ''}`}
         </Text>
       </View>
 
-      <ChevronRightIcon width={20} height={20} color={isDark ? '#94A3B8' : '#64748B'} />
+      {lesson.passed
+        ? <CheckCircleIcon width={18} height={18} color="#58CC02" />
+        : <ChevronRightIcon width={18} height={18} color={surface.textMuted} />}
     </Pressable>
   );
 }
