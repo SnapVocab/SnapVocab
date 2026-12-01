@@ -3,6 +3,7 @@ import type {
   CurriculumResponse,
   DailyFocusResponse,
   LessonItemsPageResponse,
+  LessonSetsResponse,
   PronunciationAssessResponse,
 } from './types';
 import type { ApiResponse } from '@/features/auth/api';
@@ -14,6 +15,8 @@ export const pronunciationKeys = {
   all: ['pronunciation'] as const,
   curriculum: ['pronunciation', 'curriculum'] as const,
   dailyFocus: ['pronunciation', 'daily-focus'] as const,
+  lessonSets: (lessonId: number) =>
+    ['pronunciation', 'lesson-sets', lessonId] as const,
   lessonItems: (lessonId: number, page: number, size: number) =>
     ['pronunciation', 'lesson', lessonId, page, size] as const,
 };
@@ -41,6 +44,20 @@ export function usePronunciationDailyFocus() {
       });
       return response.data.data;
     },
+  });
+}
+
+export function usePronunciationLessonSets(lessonId: number | null) {
+  return useQuery<LessonSetsResponse, AxiosError>({
+    queryKey: pronunciationKeys.lessonSets(lessonId ?? 0),
+    queryFn: async () => {
+      const response = await client<ApiResponse<LessonSetsResponse>>({
+        url: `/api/pronunciation/lessons/${lessonId}/sets`,
+        method: 'GET',
+      });
+      return response.data.data;
+    },
+    enabled: Boolean(lessonId && lessonId > 0),
   });
 }
 
@@ -105,6 +122,7 @@ export function useAssessPronunciation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: pronunciationKeys.curriculum });
       void queryClient.invalidateQueries({ queryKey: pronunciationKeys.dailyFocus });
+      void queryClient.invalidateQueries({ queryKey: ['pronunciation', 'lesson-sets'] });
       void queryClient.invalidateQueries({ queryKey: ['pronunciation', 'lesson'] });
       void queryClient.invalidateQueries({ queryKey: ['daily-missions'] });
       void queryClient.invalidateQueries({ queryKey: ['badges'] });

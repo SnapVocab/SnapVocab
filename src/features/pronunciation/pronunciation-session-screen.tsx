@@ -10,23 +10,33 @@ import { usePronunciationDailyFocus, usePronunciationLessonItems } from './api';
 import { PronunciationPracticePanel } from './components/pronunciation-practice-panel';
 import { localizeLessonTip, localizeLessonTitle } from './i18n';
 
+const EXERCISE_SET_SIZE = 7;
+
 export function PronunciationSessionScreen() {
   const router = useRouter();
   const surface = useSurface();
-  const { id: rawParam } = useLocalSearchParams<{ id: string }>();
+  const { id: rawParam, page: pageParam } = useLocalSearchParams<{ id: string; page?: string }>();
 
   const isDaily = rawParam === 'daily';
   const numericLessonId = isDaily ? null : Number(rawParam);
+  const initialPage = React.useMemo(() => {
+    const parsed = Number(pageParam ?? 0);
+    return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 0;
+  }, [pageParam]);
 
-  const [page, setPage] = React.useState(0);
+  const [page, setPage] = React.useState(initialPage);
   const [index, setIndex] = React.useState(0);
   const [practicedKeys, setPracticedKeys] = React.useState<Set<string>>(() => new Set());
   const [sessionTargets, setSessionTargets] = React.useState<PracticeTarget[]>([]);
   const [isPracticeBusy, setIsPracticeBusy] = React.useState(false);
   const loadedKeyRef = React.useRef<string | null>(null);
 
+  React.useEffect(() => {
+    setPage(initialPage);
+  }, [initialPage]);
+
   const dailyQuery = usePronunciationDailyFocus();
-  const lessonQuery = usePronunciationLessonItems(numericLessonId, page, 10);
+  const lessonQuery = usePronunciationLessonItems(numericLessonId, page, EXERCISE_SET_SIZE);
 
   const fetchedTargets: PracticeTarget[] = React.useMemo(() => {
     if (isDaily) {
@@ -214,7 +224,7 @@ export function PronunciationSessionScreen() {
           <View className="mt-5 flex-row gap-3">
             <Button
               className="flex-1"
-              variant="outline"
+              variant="secondary"
               label={translate('pronunciation.prev_item')}
               disabled={isPracticeBusy || index <= 0}
               onPress={() => setIndex(i => Math.max(0, i - 1))}
@@ -236,7 +246,7 @@ export function PronunciationSessionScreen() {
                       variant="primary"
                       label={lessonQuery.isFetching
                         ? translate('pronunciation.loading_more')
-                        : translate('pronunciation.load_more')}
+                        : translate('pronunciation.next_exercise')}
                       disabled={isPracticeBusy || lessonQuery.isFetching}
                       onPress={handleLoadMore}
                     />
