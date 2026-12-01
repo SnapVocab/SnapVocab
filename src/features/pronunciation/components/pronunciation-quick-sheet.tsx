@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui';
 import { AppBottomSheetModal } from '@/components/ui/app-bottom-sheet-modal';
 import { CloseIcon, MicIcon } from '@/components/ui/icons';
-import { useColorMode, useSurface } from '@/components/ui/surface';
+import { useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { PronunciationPracticePanel } from './pronunciation-practice-panel';
 
@@ -20,7 +20,6 @@ type Props = {
 export function PronunciationQuickSheet({ ref, target, onDismiss }: Props) {
   const insets = useSafeAreaInsets();
   const surface = useSurface();
-  const isDark = useColorMode() === 'dark';
   const sheetRef = React.useRef<BottomSheetModal>(null);
 
   React.useImperativeHandle(ref, () => sheetRef.current as BottomSheetModal, []);
@@ -60,8 +59,8 @@ export function PronunciationQuickSheet({ ref, target, onDismiss }: Props) {
       >
         <View className="mb-4 flex-row items-center justify-between gap-3">
           <View className="flex-row items-center gap-3">
-            <View className="size-10 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-500/20">
-              <MicIcon width={20} height={20} color={isDark ? '#2DD4BF' : '#0D9488'} />
+            <View className="size-10 items-center justify-center rounded-xl bg-surface-raised">
+              <MicIcon width={20} height={20} color={surface.action} />
             </View>
             <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white">
               {translate('pronunciation.quick_sheet_title')}
@@ -72,7 +71,7 @@ export function PronunciationQuickSheet({ ref, target, onDismiss }: Props) {
             accessibilityRole="button"
             accessibilityLabel={translate('mnemonic.close')}
             onPress={() => sheetRef.current?.dismiss()}
-            className="size-11 items-center justify-center rounded-full active:bg-slate-100 dark:active:bg-slate-800"
+            className="size-11 items-center justify-center rounded-full active:bg-pressed"
           >
             <CloseIcon width={20} height={20} color={surface.textMuted} />
           </Pressable>

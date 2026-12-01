@@ -2,8 +2,8 @@ import type { PronunciationAssessResponse } from '../types';
 import * as React from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { CheckCircleIcon, MicIcon, RotateCwIcon, SparklesIcon, VolumeIcon } from '@/components/ui/icons';
-import { useColorMode } from '@/components/ui/surface';
+import { CheckCircleIcon, MicIcon, SparklesIcon, VolumeIcon } from '@/components/ui/icons';
+import { useSurface } from '@/components/ui/surface';
 import { useTts } from '@/lib/hooks';
 import { translate } from '@/lib/i18n';
 import { useAssessPronunciation } from '../api';
@@ -27,7 +27,7 @@ type Props = {
 };
 
 export function PronunciationPracticePanel({ target, compact = false, onAssessed }: Props) {
-  const isDark = useColorMode() === 'dark';
+  const surface = useSurface();
   const { speak, isPlaying } = useTts({ lang: 'en' });
   const assess = useAssessPronunciation();
   const [result, setResult] = React.useState<PronunciationAssessResponse | null>(null);
@@ -85,22 +85,22 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
   return (
     <View className="w-full">
       {/* Target Word / Sentence Stage */}
-      <View className="rounded-3xl border-2 border-slate-200 bg-white p-5 dark:border-[#24324B] dark:bg-[#131D31]">
+      <View className="rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
         <View className="flex-row items-center justify-between gap-2">
           <View className="flex-row items-center gap-2">
             {isSentence && (
-              <View className="rounded-full bg-teal-100 px-2.5 py-1 dark:bg-teal-500/20">
-                <Text className="font-inter text-[11px] font-bold text-teal-800 dark:text-teal-200">
+              <View className="rounded-full bg-surface-raised px-2.5 py-1">
+                <Text className="font-inter text-[11px] font-bold text-neutral-600 dark:text-neutral-300">
                   {translate('pronunciation.sentence_badge')}
                 </Text>
               </View>
             )}
             {bestToShow !== null && bestToShow !== undefined && bestToShow > 0 && (
-              <View className="flex-row items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 dark:bg-slate-800">
+              <View className="flex-row items-center gap-1 rounded-full bg-surface-raised px-2.5 py-1">
                 {bestToShow >= 75 && (
-                  <CheckCircleIcon width={13} height={13} color={isDark ? '#34D399' : '#059669'} />
+                  <CheckCircleIcon width={13} height={13} color="#58CC02" />
                 )}
-                <Text className="font-inter text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                <Text className="font-inter text-[11px] font-bold text-neutral-700 dark:text-neutral-200">
                   {translate('pronunciation.best_score', { score: bestToShow })}
                 </Text>
               </View>
@@ -111,14 +111,14 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
             accessibilityRole="button"
             accessibilityLabel={translate('pronunciation.listen_sample')}
             onPress={() => speak(target.text, { lang: 'en' })}
-            className={`min-h-[44px] flex-row items-center gap-1.5 rounded-full border-2 border-b-4 px-3.5 py-1.5 active:translate-y-px ${
+            className={`min-h-[44px] flex-row items-center gap-1.5 rounded-full border px-3.5 py-1.5 active:bg-pressed ${
               isPlaying
-                ? 'border-sky-400 bg-sky-100 dark:border-sky-500 dark:bg-sky-500/20'
-                : 'border-sky-200 bg-sky-50 dark:border-sky-700/60 dark:bg-sky-950/50'
+                ? 'border-info-500 bg-info-50 dark:border-sky-400/60 dark:bg-sky-500/15'
+                : 'border-line bg-surface-raised'
             }`}
           >
-            <VolumeIcon width={16} height={16} color={isDark ? '#38BDF8' : '#0284C7'} />
-            <Text className="font-inter text-xs font-bold text-sky-700 dark:text-sky-300">
+            <VolumeIcon width={16} height={16} color={surface.isDark ? '#6DB4DE' : '#0284C7'} />
+            <Text className="font-inter text-xs font-bold text-info-700 dark:text-sky-300">
               {translate('pronunciation.listen_sample')}
             </Text>
           </Pressable>
@@ -133,13 +133,13 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
         </Text>
 
         {Boolean(target.ipa) && (
-          <Text className="mt-1.5 font-inter text-base font-semibold tracking-wide text-teal-700 dark:text-teal-300">
+          <Text className="mt-1.5 font-inter text-base font-semibold tracking-wide text-info-600 dark:text-sky-300">
             {target.ipa}
           </Text>
         )}
 
         {Boolean(target.meaningVi) && (
-          <Text className="mt-2 font-inter text-sm/5 font-medium text-slate-600 dark:text-slate-300">
+          <Text className="mt-2 font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
             {target.meaningVi}
           </Text>
         )}
@@ -152,19 +152,19 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
           accessibilityLabel={translate('pronunciation.tap_to_record')}
           onPress={() => void handleToggleMic()}
           disabled={assess.isPending}
-          className={`min-h-[68px] w-full flex-row items-center justify-center gap-3 rounded-2xl border-2 border-b-4 px-6 py-4 active:translate-y-[2px] ${
+          className={`min-h-[64px] w-full flex-row items-center justify-center gap-3 rounded-2xl border-2 border-b-4 px-6 py-4 active:translate-y-[2px] ${
             recorder.isRecording
-              ? 'border-rose-700 bg-rose-500 dark:border-rose-700 dark:bg-rose-500'
+              ? 'border-danger-700 bg-danger-500 dark:border-[#8A3F3F] dark:bg-[#E07B7B]'
               : assess.isPending
-                ? 'border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-800'
-                : 'border-teal-800 bg-teal-600 dark:border-teal-600 dark:bg-[#2DD4BF]'
+                ? 'border-disabled-edge bg-disabled'
+                : 'border-brand-edge bg-brand active:bg-brand-pressed'
           }`}
         >
           {assess.isPending
             ? (
                 <>
-                  <ActivityIndicator color={isDark ? '#E2E8F0' : '#0F172A'} />
-                  <Text className="font-nunito text-base font-black text-slate-700 dark:text-slate-200">
+                  <ActivityIndicator color={surface.text} />
+                  <Text className="font-nunito text-base font-extrabold tracking-wide text-on-disabled uppercase">
                     {translate('pronunciation.analyzing')}
                   </Text>
                 </>
@@ -172,20 +172,16 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
             : recorder.isRecording
               ? (
                   <>
-                    <View className="size-3 rounded-full bg-white" />
-                    <Text className="font-nunito text-base font-black text-white">
+                    <View className="size-3 rounded-full bg-white dark:bg-[#2E0E0E]" />
+                    <Text className="font-nunito text-base font-extrabold tracking-wide text-white uppercase dark:text-[#2E0E0E]">
                       {translate('pronunciation.recording_hint', { sec: recorder.durationSec })}
                     </Text>
                   </>
                 )
               : (
                   <>
-                    <MicIcon width={22} height={22} color={isDark ? '#0B2B27' : '#FFFFFF'} />
-                    <Text
-                      className={`font-nunito text-base font-black ${
-                        isDark ? 'text-[#0B2B27]' : 'text-white'
-                      }`}
-                    >
+                    <MicIcon width={20} height={20} color={surface.onBrand} />
+                    <Text className="font-nunito text-base font-extrabold tracking-wide text-on-brand uppercase">
                       {result ? translate('pronunciation.retry') : translate('pronunciation.tap_to_record')}
                     </Text>
                   </>
@@ -193,7 +189,7 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
         </Pressable>
 
         {(recorder.error || assessError) && (
-          <View className="mt-3 w-full rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 dark:border-rose-500/40 dark:bg-rose-950/40">
+          <View className="mt-3 w-full rounded-2xl border border-rose-300/80 bg-rose-50/80 px-4 py-3 dark:border-rose-500/30 dark:bg-rose-950/30">
             <Text className="font-inter text-xs/5 font-semibold text-rose-700 dark:text-rose-200">
               {recorder.error || assessError}
             </Text>
@@ -203,10 +199,10 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
 
       {/* Assessment Result */}
       {result && tone && (
-        <View className="mt-4 rounded-3xl border-2 border-slate-200 bg-white px-5 py-4 dark:border-[#24324B] dark:bg-[#131D31]">
+        <View className="mt-4 rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
           <View className="flex-row items-center justify-between gap-3">
-            <View className="flex-row items-center gap-3">
-              <View className={`min-h-[54px] min-w-[68px] items-center justify-center rounded-2xl border px-3 py-1.5 ${tone.chip}`}>
+            <View className="flex-1 flex-row items-center gap-3">
+              <View className={`min-h-[52px] min-w-[68px] items-center justify-center rounded-2xl border px-3 py-1.5 ${tone.chip}`}>
                 <Text className={`font-nunito text-2xl font-black ${tone.scoreText}`}>
                   {`${result.displayScore}%`}
                 </Text>
@@ -217,37 +213,26 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
                 </Text>
               </View>
             </View>
+
+            {result.xpAwarded > 0 && (
+              <View className="flex-row items-center gap-1 rounded-full bg-amber-100/90 px-2.5 py-1 dark:bg-amber-500/20">
+                <SparklesIcon width={13} height={13} color={surface.isDark ? '#FBBF24' : '#B45309'} />
+                <Text className="font-nunito text-xs font-black text-amber-800 dark:text-amber-200">
+                  {translate('pronunciation.xp_earned', { xp: result.xpAwarded })}
+                </Text>
+              </View>
+            )}
           </View>
 
-          {result.xpAwarded > 0 && (
-            <View className="mt-3 flex-row items-center gap-1.5 self-start rounded-full bg-amber-100 px-3 py-1 dark:bg-amber-500/20">
-              <SparklesIcon width={14} height={14} color={isDark ? '#FBBF24' : '#B45309'} />
-              <Text className="font-nunito text-xs font-black text-amber-800 dark:text-amber-200">
-                {translate('pronunciation.xp_earned', { xp: result.xpAwarded })}
-              </Text>
-            </View>
-          )}
-
           {result.isSentence && (
-            <View className="mt-3 flex-row gap-2">
+            <View className="mt-3.5 flex-row gap-2">
               <MiniMetric label={translate('pronunciation.accuracy')} value={result.accuracyScore} />
               <MiniMetric label={translate('pronunciation.fluency')} value={result.fluencyScore} />
               <MiniMetric label={translate('pronunciation.completeness')} value={result.completenessScore} />
             </View>
           )}
 
-          <PhonemeScoreStrip phonemes={result.phonemes} showLegend={!compact} />
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void handleToggleMic()}
-            className="mt-4 min-h-[44px] flex-row items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 active:bg-slate-200 dark:bg-slate-800 dark:active:bg-slate-700"
-          >
-            <RotateCwIcon width={15} height={15} color={isDark ? '#E2E8F0' : '#334155'} />
-            <Text className="font-inter text-xs font-bold text-slate-700 dark:text-slate-200">
-              {translate('pronunciation.retry')}
-            </Text>
-          </Pressable>
+          <PhonemeScoreStrip phonemes={result.phonemes} showLegend={false} />
         </View>
       )}
     </View>
@@ -256,8 +241,8 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
 
 function MiniMetric({ label, value }: { label: string; value: number }) {
   return (
-    <View className="flex-1 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/70">
-      <Text className="font-inter text-[11px] font-medium text-slate-500 dark:text-slate-400">
+    <View className="flex-1 rounded-xl bg-surface-raised px-3 py-2">
+      <Text className="font-inter text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
         {label}
       </Text>
       <Text className="mt-0.5 font-nunito text-sm font-black text-mascot-navy dark:text-white">
