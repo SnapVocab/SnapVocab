@@ -1,28 +1,51 @@
 import type { Href } from 'expo-router';
 import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ArrowRightIcon } from 'lucide-react-native';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FocusAwareStatusBar, Pressable, Text, useColorMode, useSurface, View } from '@/components/ui';
+import { FocusAwareStatusBar, Pressable, Text, useSurface, View } from '@/components/ui';
+import { BookIcon, ChevronRightIcon, MicIcon, ZapIcon } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 
 export function LearnScreen() {
   const surface = useSurface();
-  const colorMode = useColorMode();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const options = [
-    { id: 'collections', title: translate('home.collections'), description: translate('learn.collections.subtitle'), action: translate('learn.open_collections'), art: require('../../assets/images/snapy-reading.png'), route: '/collections', tone: 'bg-primary-50 dark:bg-primary-400/10', button: 'bg-brand', buttonText: 'text-[#17330B] dark:text-[#17330B]' },
-    { id: 'quiz', title: translate('home.quiz'), description: translate('learn.quiz_subtitle'), action: translate('learn.play_quiz'), art: require('../../assets/images/mascot/actions/snapy-nhay-len.png'), route: '/study/quiz-setup', tone: 'bg-violet-50 dark:bg-violet-400/10', button: 'bg-purple-500 dark:bg-[#A48BE6]', buttonText: 'text-white dark:text-[#1C1430]' },
-    { id: 'story', title: translate('story.lab_title'), description: translate('story.lab_subtitle'), action: translate('story.open_lab'), art: require('../../assets/images/snapy-welcome.png'), route: '/story', tone: 'bg-amber-50 dark:bg-amber-400/10', button: 'bg-amber-500 dark:bg-[#E6C25E]', buttonText: 'text-white dark:text-[#2A2006]' },
-    { id: 'pronunciation', title: translate('pronunciation.hub_title'), description: translate('pronunciation.hub_subtitle'), action: translate('pronunciation.hub_action'), art: require('../../assets/images/snapy-reading.png'), route: '/pronunciation', tone: 'bg-teal-50 dark:bg-teal-400/10', button: 'bg-teal-600 dark:bg-[#3FD0C0]', buttonText: 'text-white dark:text-[#0B2B27]' },
+
+  const practiceActivities = [
+    {
+      id: 'quiz',
+      title: translate('home.quiz'),
+      description: translate('learn.quiz_subtitle'),
+      route: '/study/quiz-setup',
+      iconBg: 'bg-purple-500/12 dark:bg-purple-400/15',
+      icon: <ZapIcon width={20} height={20} color={surface.isDark ? '#C4B5FD' : '#7C3AED'} />,
+    },
+    {
+      id: 'story',
+      title: translate('story.lab_title'),
+      description: translate('story.lab_subtitle'),
+      route: '/story',
+      iconBg: 'bg-amber-500/12 dark:bg-amber-400/15',
+      icon: <BookIcon width={20} height={20} color={surface.isDark ? '#FCD34D' : '#D97706'} />,
+    },
+    {
+      id: 'pronunciation',
+      title: translate('pronunciation.hub_title'),
+      description: translate('pronunciation.hub_subtitle'),
+      route: '/pronunciation',
+      iconBg: 'bg-sky-500/12 dark:bg-sky-400/15',
+      icon: <MicIcon width={20} height={20} color={surface.isDark ? '#7DD3FC' : '#0284C7'} />,
+    },
   ] as const;
 
   return (
     <View style={{ flex: 1, backgroundColor: surface.background }}>
       <FocusAwareStatusBar />
-      <View style={{ paddingTop: insets.top + 16, backgroundColor: surface.headerBg }} className="px-5 pb-3">
+      <View
+        style={{ paddingTop: insets.top + 14, backgroundColor: surface.headerBg, borderColor: surface.border }}
+        className="border-b px-5 pb-3.5"
+      >
         <Text className="font-nunito text-2xl font-black text-mascot-navy dark:text-white">
           {translate('learn.tab_label')}
         </Text>
@@ -30,33 +53,72 @@ export function LearnScreen() {
           {translate('learn.choose_activity')}
         </Text>
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerClassName="gap-4 px-4 pt-5 pb-8">
-        {options.map(({ id, title, description, action, art, route, tone, button, buttonText }) => (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            accessibilityLabel={title}
-            accessibilityHint={description}
-            onPress={() => router.push(route as Href)}
-            className={`min-h-44 flex-row items-center gap-2 overflow-hidden rounded-2xl border-2 border-b-4 border-line border-b-edge p-5 active:translate-y-[2px] ${tone}`}
-          >
-            <View className="flex-1 items-start gap-2">
-              <Text className="font-nunito text-[22px] font-black text-mascot-navy dark:text-white">{title}</Text>
-              <Text className="font-inter text-sm/5 text-neutral-600 dark:text-neutral-300">{description}</Text>
-              <View className={`mt-2 min-h-12 flex-row items-center gap-2 rounded-xl border-b-4 px-4 py-2 ${id === 'quiz' ? 'border-purple-700 dark:border-b-[#5D4A8E]' : id === 'story' ? 'border-amber-700 dark:border-b-[#8A6E22]' : id === 'pronunciation' ? 'border-teal-800 dark:border-b-[#227D73]' : 'border-brand-edge'} ${button}`}>
-                <Text className={`shrink font-nunito text-[13px] font-black ${buttonText}`}>{action}</Text>
-                <ArrowRightIcon size={16} color={id === 'quiz' ? (colorMode === 'dark' ? '#1C1430' : '#FFFFFF') : id === 'story' ? (colorMode === 'dark' ? '#2A2006' : '#FFFFFF') : id === 'pronunciation' ? (colorMode === 'dark' ? '#0B2B27' : '#FFFFFF') : '#17330B'} />
-              </View>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 32, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Featured Primary Hub: Collections */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={translate('home.collections')}
+          accessibilityHint={translate('learn.collections.subtitle')}
+          onPress={() => router.push('/collections' as Href)}
+          className="flex-row items-center gap-3 overflow-hidden rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5 active:bg-pressed"
+        >
+          <View className="flex-1">
+            <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
+              {translate('home.collections')}
+            </Text>
+            <Text className="mt-1 font-inter text-xs/5 text-neutral-500 dark:text-neutral-400" numberOfLines={2}>
+              {translate('learn.collections.subtitle')}
+            </Text>
+            <View className="mt-3 flex-row items-center gap-1">
+              <Text style={{ color: surface.action }} className="font-nunito text-xs font-extrabold">
+                {translate('learn.open_collections')}
+              </Text>
+              <ChevronRightIcon width={15} height={15} color={surface.action} />
             </View>
-            <ExpoImage
-              accessible={false}
-              source={art}
-              style={{ width: 112, height: 112 }}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-            />
-          </Pressable>
-        ))}
+          </View>
+
+          <ExpoImage
+            accessible={false}
+            source={require('../../assets/images/snapy-reading.png')}
+            style={{ width: 84, height: 84 }}
+            contentFit="contain"
+            cachePolicy="memory-disk"
+          />
+        </Pressable>
+
+        {/* Grouped Practice Modes */}
+        <View className="overflow-hidden rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface">
+          {practiceActivities.map((item, idx) => (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              accessibilityHint={item.description}
+              onPress={() => router.push(item.route as Href)}
+              className={`min-h-[72px] flex-row items-center gap-3.5 px-4 py-3.5 active:bg-pressed ${
+                idx > 0 ? 'border-t border-line' : ''
+              }`}
+            >
+              <View className={`size-11 items-center justify-center rounded-2xl ${item.iconBg}`}>
+                {item.icon}
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
+                  {item.title}
+                </Text>
+                <Text className="mt-0.5 font-inter text-xs/4 text-neutral-500 dark:text-neutral-400" numberOfLines={2}>
+                  {item.description}
+                </Text>
+              </View>
+              <ChevronRightIcon width={18} height={18} color={surface.textMuted} />
+            </Pressable>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
