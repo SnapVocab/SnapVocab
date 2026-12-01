@@ -1028,6 +1028,10 @@
     "error_assess": "Could not score your recording. Try speaking louder and clearer.",
     "error_load": "Couldn't load pronunciation lessons. Check your connection.",
     "error_permission": "Microphone permission is required to record your voice.",
+    "feedback_excellent": "Clear, natural pronunciation!",
+    "feedback_fair": "Pretty close! Watch the highlighted phonemes.",
+    "feedback_good": "Good pronunciation! Just a slight polish on red phonemes.",
+    "feedback_retry": "Listen to the sample again and focus on the red phonemes.",
     "fluency": "Fluency",
     "hub_action": "Open speaking studio",
     "hub_badge": "AI Speech",
@@ -1035,6 +1039,152 @@
     "hub_subtitle": "7 IPA units · 36 guided lessons & daily personalized picks",
     "hub_title": "Pronunciation Lab",
     "item_progress": "Item {{current}}/{{total}}",
+    "lessons": {
+      "ae_vs_e": {
+        "tip": "For /æ/, drop your jaw wide and press your tongue behind your lower teeth. For /e/, keep a medium opening and release sharply.",
+        "title": "/æ/ vs /e/"
+      },
+      "ch_vs_j": {
+        "tip": "Round your lips and press the blade of your tongue against the roof of your mouth, then release sharply: /tʃ/ is unvoiced; /dʒ/ vibrates your throat.",
+        "title": "Affricates /tʃ/ & /dʒ/"
+      },
+      "diphthong_ai": {
+        "tip": "Open wide on /ɑ/ then glide smoothly up toward /ɪ/. Keep any ending consonant (/t/, /m/, /v/) crisp.",
+        "title": "Diphthong /aɪ/"
+      },
+      "diphthong_au": {
+        "tip": "Drop your jaw for /a/, then round your lips quickly into /ʊ/. Keep final /s/, /d/, or /n/ clearly audible.",
+        "title": "Diphthong /aʊ/"
+      },
+      "diphthong_ei": {
+        "tip": "Start in the /e/ shape and glide upward to /ɪ/ by raising your tongue slightly. Avoid holding a flat single vowel.",
+        "title": "Diphthong /eɪ/"
+      },
+      "diphthong_oi": {
+        "tip": "Round your lips on /ɔː/, then quickly spread them to glide into /ɪ/. Finish any trailing consonant cleanly.",
+        "title": "Diphthong /ɔɪ/"
+      },
+      "diphthong_ou": {
+        "tip": "Start with a relaxed /o/, then gradually close your lips into a small circle toward /ʊ/ at the end.",
+        "title": "Diphthong /oʊ/"
+      },
+      "ending_ed": {
+        "tip": "Say /ɪd/ after /t, d/ (wanted, needed); /t/ after voiceless sounds (worked, watched); /d/ after voiced sounds (played, lived).",
+        "title": "-ed Endings (/t, d, ɪd/)"
+      },
+      "ending_fricatives": {
+        "tip": "Hold the ending airflow or vibration for a split second so both listeners and AI hear /s, z, ʃ, f, v/ clearly.",
+        "title": "Final Fricatives /s, z, ʃ, f, v/"
+      },
+      "ending_s_es": {
+        "tip": "Say /s/ after voiceless stops (books, cups); /z/ after voiced sounds (dogs, bags); /ɪz/ after hissing or ch sounds (watches, boxes).",
+        "title": "-s/-es Endings (/s, z, ɪz/)"
+      },
+      "ending_stops": {
+        "tip": "Release the final stop lightly right after the vowel without adding an extra vowel sound at the end.",
+        "title": "Final Stops /t, d, k, p/"
+      },
+      "er_and_schwa": {
+        "tip": "Stressed /ɜːr/: lightly round lips and curl tongue tip slightly back. Unstressed /ə/ (schwa): stay totally relaxed and whisper-short.",
+        "title": "/ɜːr/ & Schwa /ə/"
+      },
+      "f_vs_v": {
+        "tip": "Rest your upper teeth gently on your lower lip and blow air through: /f/ is pure air; /v/ adds strong throat vibration.",
+        "title": "Labiodental /f/ & /v/"
+      },
+      "final_clusters": {
+        "tip": "Don't drop the last consonant in 2-consonant endings. Touch the first consonant lightly (/n, s, k/) then snap cleanly onto the final (/t, d, s/).",
+        "title": "Final Clusters (/ks, kt, nt, nd, st/)"
+      },
+      "h_and_silent_h": {
+        "tip": "/h/ is a light breath from the throat without harsh friction. Remember silent 'h' words like hour, honest, and honor.",
+        "title": "/h/ & Silent 'h'"
+      },
+      "i_long_short": {
+        "tip": "For /iː/, spread your lips into a gentle smile and hold the sound longer. For /ɪ/, relax your lips and keep it short and crisp.",
+        "title": "/iː/ vs /ɪ/"
+      },
+      "initial_2_clusters": {
+        "tip": "Avoid inserting a vowel between consonants. Slide straight from /s/ into the next consonant in a single smooth breath.",
+        "title": "2-Consonant Starts (/st, sp, tr, pr/)"
+      },
+      "initial_3_clusters": {
+        "tip": "Glance quickly through the leading /s/, punch the middle stop (/t, p, k/), and glide smoothly into /r/ or /l/.",
+        "title": "3-Consonant Starts (/str, spr, scr, spl/)"
+      },
+      "k_vs_g": {
+        "tip": "Raise the back of your tongue to the soft palate and release: /k/ pushes a puff of unvoiced air; /ɡ/ vibrates your vocal cords.",
+        "title": "Velar Stops /k/ & /ɡ/"
+      },
+      "linking_everyday": {
+        "tip": "When a word ends with a consonant and the next starts with a vowel (pick it up, check it out), link them smoothly like one continuous phrase.",
+        "title": "Linking & Everyday Fluency"
+      },
+      "multi_syllable_stress": {
+        "tip": "Spot the primary stress mark (ˈ) as your vocal peak and soften other syllables. Endings like -tion, -ic, and -graphy pull stress right before them.",
+        "title": "3+ Syllable Word Stress"
+      },
+      "nasals_m_n_ng": {
+        "tip": "Resonate through your nose: /m/ closes both lips; /n/ touches tongue tip to the ridge; /ŋ/ lifts the back of the tongue with an open jaw.",
+        "title": "Nasals /m, n, ŋ/"
+      },
+      "open_o_vs_open_a": {
+        "tip": "For /ɔː/, round your lips moderately forward. For /ɑː/, drop your jaw vertically without rounding your lips.",
+        "title": "/ɔː/ vs /ɑː/"
+      },
+      "p_vs_b": {
+        "tip": "Press both lips together and burst open: /p/ sends a strong puff of unvoiced air; /b/ is softer with vocal cord vibration.",
+        "title": "Bilabial Stops /p/ & /b/"
+      },
+      "r_colored_diphthongs": {
+        "tip": "Right after the main vowel (/ɪ/, /e/, /ʊ/), curl your tongue tip slightly back for a smooth American R resonance.",
+        "title": "R-Colored /ɪr, er, ʊr/"
+      },
+      "r_vs_l_dark_l": {
+        "tip": "For /r/, curl your tongue back without touching the roof of your mouth. For /l/, press your tongue tip firmly against the upper ridge (even at word ends).",
+        "title": "/r/, /l/ & Dark /l/"
+      },
+      "s_vs_z": {
+        "tip": "Flatten your lips and send a thin stream of air between your teeth: /s/ has no throat buzz; /z/ vibrates strongly like a bee.",
+        "title": "Sibilants /s/ & /z/"
+      },
+      "sh_vs_zh": {
+        "tip": "Pucker your lips forward as if saying 'shh' and push broad airflow: /ʃ/ is unvoiced air; /ʒ/ vibrates clearly in your throat.",
+        "title": "/ʃ/ & /ʒ/"
+      },
+      "silent_letters": {
+        "tip": "Many English letters are written but never spoken: 'k' in know, 's' in island, 't' in listen, and 'b' in climb or doubt.",
+        "title": "Classic Silent Letters"
+      },
+      "t_vs_d_flap": {
+        "tip": "Tap your tongue tip behind your upper teeth: /t/ pops with air, /d/ vibrates. Between vowels (water, better), soften /t/ into a quick flap.",
+        "title": "/t/, /d/ & Flap T (/ɾ/)"
+      },
+      "th_voiced": {
+        "tip": "Keep your tongue tip between your front teeth just like /θ/, but push voiced vibration through your throat.",
+        "title": "Voiced 'th' /ð/"
+      },
+      "th_voiceless": {
+        "tip": "Place your tongue tip gently between your front teeth and blow air outward with no vocal cord vibration.",
+        "title": "Voiceless 'th' /θ/"
+      },
+      "two_syllable_stress": {
+        "tip": "Make the stressed syllable (ˈ) slightly higher, louder, and longer while relaxing the unstressed one. Nouns often stress syllable 1, verbs syllable 2.",
+        "title": "2-Syllable Word Stress"
+      },
+      "u_long_short": {
+        "tip": "For /uː/, round your lips clearly forward and hold longer. For /ʊ/, keep lips relaxed, only slightly rounded, and release quickly.",
+        "title": "/uː/ vs /ʊ/"
+      },
+      "w_vs_j": {
+        "tip": "For /w/, round your lips tight like whistling then open quickly. For /j/, raise the middle of your tongue near the hard palate.",
+        "title": "Glides /w/ & /j/"
+      },
+      "wedge_vs_open_a": {
+        "tip": "For /ʌ/, keep your tongue centered and snap quickly. For /ɑː/, drop your lower jaw and open your throat wide.",
+        "title": "/ʌ/ vs /ɑː/"
+      }
+    },
     "listen_sample": "Listen",
     "load_more": "Load more practice words",
     "loading_more": "Loading more words...",
@@ -1055,6 +1205,36 @@
     "session_done_title": "Pronunciation set complete!",
     "tap_to_record": "Tap the mic and read aloud",
     "tip_label": "Articulation tip",
+    "units": {
+      "affricates_nasals_liquids": {
+        "description": "Separate /r/ and /l/, punch /tʃ/ and /dʒ/, and pronounce final nasal /ŋ/ clearly.",
+        "title": "Affricates, Nasals & Liquids (7 sounds)"
+      },
+      "clusters_silent": {
+        "description": "Blend initial/final clusters smoothly without extra vowels and recognize common silent letters.",
+        "title": "Consonant Clusters & Silent Letters"
+      },
+      "diphthongs": {
+        "description": "Practice smooth mouth glides from the starting vowel to the ending target for natural flow.",
+        "title": "Diphthongs (8 sounds)"
+      },
+      "ending_sounds": {
+        "description": "Stop dropping word endings and master the -ed and -s/-es pronunciation rules.",
+        "title": "Ending Sounds"
+      },
+      "monophthongs": {
+        "description": "Master tension, jaw openness, and vowel length across the 12 core English vowels.",
+        "title": "Monophthongs (12 sounds)"
+      },
+      "stops_fricatives": {
+        "description": "Distinguish crisp voiceless bursts and airflow from voiced vocal cord vibration.",
+        "title": "Stops & Fricatives (14 sounds)"
+      },
+      "stress_linking_fluency": {
+        "description": "Build natural rhythm, word stress, and smooth linking across phrases and sentences.",
+        "title": "Stress, Linking & Fluency"
+      }
+    },
     "units_title": "7 International IPA Units",
     "weak_phonemes_title": "Phonemes to sharpen",
     "xp_earned": "+{{xp}} XP"

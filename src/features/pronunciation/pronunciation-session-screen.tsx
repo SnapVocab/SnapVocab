@@ -8,6 +8,7 @@ import { useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationDailyFocus, usePronunciationLessonItems } from './api';
 import { PronunciationPracticePanel } from './components/pronunciation-practice-panel';
+import { localizeLessonTip, localizeLessonTitle } from './i18n';
 
 export function PronunciationSessionScreen() {
   const router = useRouter();
@@ -20,11 +21,14 @@ export function PronunciationSessionScreen() {
   const [page, setPage] = React.useState(0);
   const [index, setIndex] = React.useState(0);
   const [practicedKeys, setPracticedKeys] = React.useState<Set<string>>(() => new Set());
+  const [sessionTargets, setSessionTargets] = React.useState<PracticeTarget[]>([]);
+  const [isPracticeBusy, setIsPracticeBusy] = React.useState(false);
+  const loadedKeyRef = React.useRef<string | null>(null);
 
   const dailyQuery = usePronunciationDailyFocus();
   const lessonQuery = usePronunciationLessonItems(numericLessonId, page, 10);
 
-  const targets: PracticeTarget[] = React.useMemo(() => {
+  const fetchedTargets: PracticeTarget[] = React.useMemo(() => {
     if (isDaily) {
       return (dailyQuery.data?.words ?? []).map(w => ({
         text: w.text,
@@ -47,20 +51,42 @@ export function PronunciationSessionScreen() {
     }));
   }, [isDaily, dailyQuery.data, lessonQuery.data]);
 
+  const sessionKey = `${rawParam ?? ''}:${page}`;
+
+  React.useEffect(() => {
+    loadedKeyRef.current = null;
+    setSessionTargets([]);
+    setIndex(0);
+  }, [sessionKey]);
+
+  React.useEffect(() => {
+    if (fetchedTargets.length > 0 && loadedKeyRef.current !== sessionKey) {
+      loadedKeyRef.current = sessionKey;
+      setSessionTargets(fetchedTargets);
+    }
+  }, [fetchedTargets, sessionKey]);
+
+  const targets = sessionTargets.length > 0 ? sessionTargets : fetchedTargets;
   const loading = isDaily ? dailyQuery.isLoading : lessonQuery.isLoading;
   const hasError = isDaily ? dailyQuery.isError : lessonQuery.isError;
   const currentTarget = targets[index];
 
   const handleLoadMore = () => {
+    if (isPracticeBusy)
+      return;
     setPage(p => p + 1);
-    setIndex(0);
   };
 
   const title = isDaily
     ? translate('pronunciation.daily_title')
-    : (lessonQuery.data?.lessonTitle ?? translate('pronunciation.hub_title'));
+    : localizeLessonTitle(
+        lessonQuery.data?.lessonCode,
+        lessonQuery.data?.lessonTitle ?? translate('pronunciation.hub_title'),
+      );
 
-  const tipVi = isDaily ? null : lessonQuery.data?.tipVi;
+  const tip = isDaily
+    ? null
+    : localizeLessonTip(lessonQuery.data?.lessonCode, lessonQuery.data?.tipVi);
   const hasMore = !isDaily && Boolean(lessonQuery.data?.hasMore);
 
   if (loading && targets.length === 0) {
@@ -147,10 +173,10 @@ export function PronunciationSessionScreen() {
         contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
-        {Boolean(tipVi) && (
+        {Boolean(tip) && (
           <View className="mb-4 rounded-2xl bg-surface-raised px-4 py-3">
             <Text className="font-inter text-xs/5 text-neutral-600 dark:text-neutral-300">
-              {tipVi}
+              {tip}
             </Text>
           </View>
         )}
@@ -159,12 +185,19 @@ export function PronunciationSessionScreen() {
           ? (
               <PronunciationPracticePanel
                 target={currentTarget}
-                onAssessed={() => {
+                onBusyChange={setIsPracticeBusy}
+                onAssessed={(res) => {
+                  const targetKey = currentTarget.text;
                   setPracticedKeys((prev) => {
                     const next = new Set(prev);
-                    next.add(currentTarget.text);
+                    next.add(targetKey);
                     return next;
                   });
+                  setSessionTargets(prev => prev.map((item, idx) => (
+                    idx === index
+                      ? { ...item, bestScore: Math.max(item.bestScore ?? 0, res.displayScore) }
+                      : item
+                  )));
                 }}
               />
             )
@@ -183,7 +216,7 @@ export function PronunciationSessionScreen() {
               className="flex-1"
               variant="outline"
               label={translate('pronunciation.prev_item')}
-              disabled={index <= 0}
+              disabled={isPracticeBusy || index <= 0}
               onPress={() => setIndex(i => Math.max(0, i - 1))}
             />
             {index < targets.length - 1
@@ -192,6 +225,7 @@ export function PronunciationSessionScreen() {
                     className="flex-1"
                     variant="primary"
                     label={translate('pronunciation.next_item')}
+                    disabled={isPracticeBusy}
                     onPress={() => setIndex(i => Math.min(targets.length - 1, i + 1))}
                   />
                 )
@@ -203,6 +237,7 @@ export function PronunciationSessionScreen() {
                       label={lessonQuery.isFetching
                         ? translate('pronunciation.loading_more')
                         : translate('pronunciation.load_more')}
+                      disabled={isPracticeBusy || lessonQuery.isFetching}
                       onPress={handleLoadMore}
                     />
                   )
@@ -211,6 +246,7 @@ export function PronunciationSessionScreen() {
                       className="flex-1"
                       variant="primary"
                       label={translate('pronunciation.session_done_cta')}
+                      disabled={isPracticeBusy}
                       onPress={() => router.back()}
                     />
                   )}

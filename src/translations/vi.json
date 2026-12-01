@@ -1028,13 +1028,163 @@
     "error_assess": "Không chấm được phát âm. Vui lòng thử thu âm lại to và rõ hơn.",
     "error_load": "Không tải được dữ liệu phát âm. Kiểm tra mạng và thử lại.",
     "error_permission": "Cần cấp quyền Micro để ghi âm và chấm phát âm.",
+    "feedback_excellent": "Phát âm rất chuẩn và tự nhiên!",
+    "feedback_fair": "Khá tốt rồi! Chỉnh thêm các âm màu vàng/đỏ nhé.",
+    "feedback_good": "Phát âm tốt! Tinh chỉnh nhẹ các âm còn đỏ nữa là hoàn hảo.",
+    "feedback_retry": "Nghe lại mẫu và chú ý các âm vị được đánh dấu đỏ bên dưới nhé.",
     "fluency": "Trôi chảy",
     "hub_action": "Mở phòng luyện nói",
-    "hub_badge": "AI Speech",
+    "hub_badge": "AI Phát âm",
     "hub_lessons_done": "{{done}}/{{total}} bài hoàn thành",
     "hub_subtitle": "7 chủ đề · 36 bài học IPA chuẩn & gợi ý cá nhân mỗi ngày",
     "hub_title": "Luyện phát âm",
     "item_progress": "Câu {{current}}/{{total}}",
+    "lessons": {
+      "ae_vs_e": {
+        "tip": "Âm /æ/ (e bẹt) cần hạ hàm dưới mở rộng và ép nhẹ đầu lưỡi sau răng dưới. Âm /e/ mở miệng vừa phải như 'e' và đọc dứt khoát.",
+        "title": "Cặp âm /æ/ và /e/"
+      },
+      "ch_vs_j": {
+        "tip": "Chu tròn môi và ép mặt lưỡi lên vòm miệng trên rồi bật dứt khoát: /tʃ/ bật gió mạnh không rung cổ, /dʒ/ bật kèm rung thanh quản.",
+        "title": "Cặp âm tắc xát /tʃ/ và /dʒ/"
+      },
+      "diphthong_ai": {
+        "tip": "Mở miệng rộng ở âm /ɑ/ rồi khép dần lên /ɪ/. Chú ý giữ đầy đủ âm cuối sau /aɪ/ như /t/, /m/, /v/ để không bị cụt.",
+        "title": "Nguyên âm đôi /aɪ/"
+      },
+      "diphthong_au": {
+        "tip": "Hạ hàm mở rộng như chữ /a/ rồi nhanh chóng chu tròn môi khép về /ʊ/. Giữ rõ âm cuối /s/, /d/, /n/ sau âm trượt.",
+        "title": "Nguyên âm đôi /aʊ/"
+      },
+      "diphthong_ei": {
+        "tip": "Bắt đầu ở khẩu hình /e/ rồi lướt nhanh lên /ɪ/ bằng cách hơi nâng lưỡi và kéo nhẹ khóe miệng. Tránh đọc phẳng thành 'ê' tiếng Việt.",
+        "title": "Nguyên âm đôi /eɪ/"
+      },
+      "diphthong_oi": {
+        "tip": "Chu tròn môi ở âm /ɔː/ rồi giãn nhanh sang hai bên để trượt lên /ɪ/. Luôn kết thúc rõ phụ âm đi sau nếu có.",
+        "title": "Nguyên âm đôi /ɔɪ/"
+      },
+      "diphthong_ou": {
+        "tip": "Không đọc cứng thành 'ô'. Hãy bắt đầu từ /o/ hơi thả lỏng rồi khép dần môi tròn nhỏ lại sang âm /ʊ/ ở cuối.",
+        "title": "Nguyên âm đôi /oʊ/"
+      },
+      "ending_ed": {
+        "tip": "Đọc /ɪd/ sau /t, d/ (wanted, needed); đọc /t/ sau âm vô thanh (worked, watched); đọc /d/ sau âm hữu thanh (played, lived).",
+        "title": "Quy tắc đuôi -ed (/t, d, ɪd/)"
+      },
+      "ending_fricatives": {
+        "tip": "Kéo dài nhẹ luồng gió hoặc độ rung ở cuối từ khoảng nửa nhịp để AI và người nghe nhận ra chính xác âm cuối.",
+        "title": "Âm xát cuối /s, z, ʃ, f, v/"
+      },
+      "ending_s_es": {
+        "tip": "Đọc /s/ sau âm bật vô thanh (books, cups); đọc /z/ sau âm hữu thanh (dogs, bags); thêm vần /ɪz/ sau nhóm âm xì/chờ (watches, boxes).",
+        "title": "Quy tắc đuôi -s/-es (/s, z, ɪz/)"
+      },
+      "ending_stops": {
+        "tip": "Phát âm đủ phụ âm cuối bằng một nhịp bật hơi nhẹ ngay sau nguyên âm; tránh thêm nguyên âm thừa kiểu 'cát-tờ' hay bỏ hẳn âm cuối.",
+        "title": "Âm bật cuối /t, d, k, p/"
+      },
+      "er_and_schwa": {
+        "tip": "Âm /ɜːr/ nhấn trọng âm: hơi chu môi và cong nhẹ đầu lưỡi vào trong. Âm /ə/ không bao giờ mang trọng âm: thả lỏng hoàn toàn, đọc lướt nhẹ như 'ơ' ngắn.",
+        "title": "Âm /ɜːr/ và Âm giảm /ə/ (Schwa)"
+      },
+      "f_vs_v": {
+        "tip": "Đặt nhẹ hàng răng cửa trên chạm vào lòng môi dưới rồi đẩy hơi qua khe: /f/ chỉ có gió; /v/ rung rõ ở môi dưới và cổ họng.",
+        "title": "Cặp âm răng môi /f/ và /v/"
+      },
+      "final_clusters": {
+        "tip": "Đừng bỏ rơi phụ âm cuối cùng trong cụm 2 phụ âm cuối. Hãy giữ nhẹ âm đầu cụm (/n/, /s/, /k/) rồi kết bằng cú bật gọn (/t/, /d/, /s/).",
+        "title": "Cụm phụ âm cuối (/ks, kt, nt, nd, st/)"
+      },
+      "h_and_silent_h": {
+        "tip": "Âm /h/ chỉ là luồng hơi nhẹ bật từ cổ họng, không chà xát thành 'khờ'. Ghi nhớ một số từ quen thuộc có chữ 'h' câm (hour, honest, honor).",
+        "title": "Âm hơi /h/ và Chữ 'h' câm"
+      },
+      "i_long_short": {
+        "tip": "Với /iː/, kéo nhẹ khóe miệng sang hai bên như mỉm cười và giữ hơi dài. Với /ɪ/, thả lỏng môi, miệng hơi hé và phát âm ngắn gọn.",
+        "title": "Cặp âm /iː/ và /ɪ/"
+      },
+      "initial_2_clusters": {
+        "tip": "Không chêm âm 'ờ' hay 'ơ' vào giữa hai phụ âm (tránh 'sờ-tát'). Hãy xì nhẹ /s/ rồi nối thẳng sang phụ âm kế tiếp trong một hơi.",
+        "title": "Cụm 2 phụ âm đầu (/st, sp, tr, pr.../)"
+      },
+      "initial_3_clusters": {
+        "tip": "Lướt thật nhanh phụ âm /s/ dẫn đầu, dồn lực bật vào âm giữa (/t, p, k/) rồi uốn lưỡi sang /r/ hoặc chạm lợi /l/ mượt mà.",
+        "title": "Cụm 3 phụ âm đầu (/str, spr, scr, spl/)"
+      },
+      "k_vs_g": {
+        "tip": "Nâng phần cuống lưỡi chạm vòm mềm phía sau rồi bật hơi xuống: /k/ bật mạnh vô thanh, /ɡ/ giữ rung ở thanh quản.",
+        "title": "Cặp âm cuống lưỡi /k/ và /ɡ/"
+      },
+      "linking_everyday": {
+        "tip": "Khi từ trước kết thúc bằng phụ âm và từ sau bắt đầu bằng nguyên âm (pick_it_up, check_it_out), hãy nối liền chúng như một từ liên tục.",
+        "title": "Nối âm & Câu giao tiếp thực tế"
+      },
+      "multi_syllable_stress": {
+        "tip": "Tìm đúng trọng âm chính (ˈ) làm đỉnh cao giọng trong cả từ, các âm còn lại lướt nhẹ nhàng; đuôi -tion, -ic, -graphy thường kéo trọng âm về ngay trước nó.",
+        "title": "Trọng âm từ 3+ âm tiết"
+      },
+      "nasals_m_n_ng": {
+        "tip": "Cả 3 âm đều đẩy hơi lên khoang mũi: /m/ khép hai môi; /n/ đầu lưỡi chạm lợi; /ŋ/ nâng cuống lưỡi ra sau và mở hàm (không nuốt thành 'n').",
+        "title": "Nhóm âm mũi /m, n, ŋ/"
+      },
+      "open_o_vs_open_a": {
+        "tip": "Âm /ɔː/ thu tròn môi vừa phải và hơi đẩy ra trước. Âm /ɑː/ mở rộng hàm theo chiều dọc và không chu môi.",
+        "title": "Cặp âm /ɔː/ và /ɑː/"
+      },
+      "p_vs_b": {
+        "tip": "Mím hai môi rồi bật mở đột ngột: /p/ đẩy một luồng gió mạnh và không rung cổ; /b/ bật nhẹ hơn kèm rung cổ họng.",
+        "title": "Cặp âm bật môi /p/ và /b/"
+      },
+      "r_colored_diphthongs": {
+        "tip": "Sau nguyên âm chính (/ɪ/, /e/, /ʊ/), hãy uốn nhẹ đầu lưỡi về phía sau để tạo độ vang /r/ mượt mà (đặc trưng Anh-Mỹ).",
+        "title": "Nhóm nguyên âm lướt /ɪr, er, ʊr/"
+      },
+      "r_vs_l_dark_l": {
+        "tip": "Đọc /r/: uốn lưỡi vào trong, KHÔNG chạm vòm miệng, môi hơi chu. Đọc /l/: đầu lưỡi phải chạm chắc gờ lợi sau răng trên (kể cả khi /l/ đứng cuối).",
+        "title": "Cặp âm /r/, /l/ và Dark /l/"
+      },
+      "s_vs_z": {
+        "tip": "Kéo dẹt khóe miệng và thổi luồng hơi mảnh qua kẽ răng: /s/ không rung cổ (tiếng rắn xì), /z/ rung mạnh ở cổ họng (tiếng ong vo ve).",
+        "title": "Cặp âm xì /s/ và /z/"
+      },
+      "sh_vs_zh": {
+        "tip": "Chu tròn môi về phía trước như đang ra dấu 'suỵt' và thổi hơi dày qua vòm miệng: /ʃ/ vô thanh không rung, /ʒ/ hữu thanh rung rõ cổ họng.",
+        "title": "Cặp âm cong môi /ʃ/ và /ʒ/"
+      },
+      "silent_letters": {
+        "tip": "Nhiều chữ cái xuất hiện trên mặt chữ nhưng hoàn toàn KHÔNG phát âm: 'k' trong know, 's' trong island, 't' trong listen, 'b' trong climb & doubt.",
+        "title": "Âm câm kinh điển (Silent Letters)"
+      },
+      "t_vs_d_flap": {
+        "tip": "Đặt đầu lưỡi chạm lợi sau răng trên rồi bật xuống: /t/ bật gió không rung, /d/ rung cổ. Trong giọng Mỹ, 't' giữa 2 nguyên âm (water, better) đọc lướt nhẹ như 'đ'.",
+        "title": "Cặp âm /t/, /d/ và Flap T (/ɾ/)"
+      },
+      "th_voiced": {
+        "tip": "Khẩu hình đặt đầu lưỡi giữa hai hàm răng giống hệt /θ/, nhưng đẩy hơi kèm tiếng rung rõ ở cổ họng.",
+        "title": "Âm 'th' hữu thanh /ð/"
+      },
+      "th_voiceless": {
+        "tip": "Đưa nhẹ đầu lưỡi ra giữa hai hàm răng cửa rồi thổi luồng hơi ra ngoài; tuyệt đối không bật thành âm 'th' tiếng Việt và không rung dây thanh.",
+        "title": "Âm 'th' vô thanh /θ/"
+      },
+      "two_syllable_stress": {
+        "tip": "Âm tiết mang trọng âm (ˈ) đọc cao hơn, to hơn và kéo dài hơn; âm không mang trọng âm hạ nhỏ về /ə/. Danh từ thường nhấn âm 1, động từ nhấn âm 2.",
+        "title": "Trọng âm từ 2 âm tiết"
+      },
+      "u_long_short": {
+        "tip": "Với /uː/, chu tròn môi rõ về phía trước và kéo hơi dài. Với /ʊ/, môi chỉ hơi tròn, hàm thả lỏng và bật âm thật ngắn.",
+        "title": "Cặp âm /uː/ và /ʊ/"
+      },
+      "w_vs_j": {
+        "tip": "Với /w/, chu môi tròn nhỏ như sắp huýt sáo rồi mở nhanh sang nguyên âm sau. Với /j/, nâng thân lưỡi sát ngạc cứng như 'dờ' nhẹ.",
+        "title": "Bán nguyên âm /w/ và /j/"
+      },
+      "wedge_vs_open_a": {
+        "tip": "Âm /ʌ/ đặt lưỡi ở giữa miệng, bật ngắn như 'ă' gọn. Âm /ɑː/ hạ sâu hàm dưới, mở rộng cuống họng.",
+        "title": "Cặp âm /ʌ/ và /ɑː/"
+      }
+    },
     "listen_sample": "Nghe mẫu",
     "load_more": "Tải thêm từ luyện tập",
     "loading_more": "Đang tải thêm từ...",
@@ -1055,6 +1205,36 @@
     "session_done_title": "Hoàn thành bài luyện phát âm!",
     "tap_to_record": "Chạm micro để đọc to",
     "tip_label": "Mẹo khẩu hình",
+    "units": {
+      "affricates_nasals_liquids": {
+        "description": "Khắc phục triệt để lỗi lẫn /r/ - /l/, bật căng /tʃ/ - /dʒ/ và đọc rõ âm mũi cuối /ŋ/.",
+        "title": "Tắc xát, Âm mũi & Âm lỏng (7 âm)"
+      },
+      "clusters_silent": {
+        "description": "Nối liền các cụm phụ âm đầu/cuối không chêm âm thừa và nhận diện âm câm quen thuộc.",
+        "title": "Cụm phụ âm & Âm câm"
+      },
+      "diphthongs": {
+        "description": "Luyện chuyển khẩu hình mượt mà từ âm gốc sang âm trượt để nói có độ vang bản xứ.",
+        "title": "Nguyên âm đôi (8 âm)"
+      },
+      "ending_sounds": {
+        "description": "Khắc phục hoàn toàn thói quen nuốt âm cuối, bao gồm quy tắc phát âm đuôi -ed và -s/-es.",
+        "title": "Âm cuối (Ending Sounds)"
+      },
+      "monophthongs": {
+        "description": "Làm chủ độ căng, độ mở hàm và trường độ của 12 nguyên âm đơn tiếng Anh.",
+        "title": "Nguyên âm đơn (12 âm)"
+      },
+      "stops_fricatives": {
+        "description": "Phân biệt chuẩn xác cặp phụ âm vô thanh (bật gió/xì hơi) và hữu thanh (rung cổ họng).",
+        "title": "Phụ âm bật & xát (14 âm)"
+      },
+      "stress_linking_fluency": {
+        "description": "Tạo nhịp điệu lên xuống tự nhiên, nối âm mượt mà khi nói nguyên cụm và câu giao tiếp.",
+        "title": "Trọng âm, Nối âm & Giao tiếp"
+      }
+    },
     "units_title": "Lộ trình 7 chủ đề chuẩn IPA",
     "weak_phonemes_title": "Âm IPA bạn cần cải thiện",
     "xp_earned": "+{{xp}} XP"

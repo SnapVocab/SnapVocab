@@ -8,6 +8,7 @@ import { CheckCircleIcon, ChevronRightIcon, MicIcon } from '@/components/ui/icon
 import { useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationCurriculum, usePronunciationDailyFocus } from './api';
+import { localizeLessonTitle, localizeUnitDescription, localizeUnitTitle } from './i18n';
 
 export function PronunciationHubScreen() {
   const router = useRouter();
@@ -276,10 +277,10 @@ function UnitSection({
       >
         <View className="min-w-0 flex-1">
           <Text className="font-nunito text-[15px] font-black text-mascot-navy dark:text-white" numberOfLines={1}>
-            {`${unit.sortOrder}. ${unit.title}`}
+            {`${unit.sortOrder}. ${localizeUnitTitle(unit.code, unit.title)}`}
           </Text>
           <Text className="mt-0.5 font-inter text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-            {unit.description}
+            {localizeUnitDescription(unit.code, unit.description)}
           </Text>
         </View>
 
@@ -320,7 +321,7 @@ function LessonRow({ lesson, onPress }: { lesson: LessonSummaryDto; onPress: () 
             </Text>
           )}
           <Text className="shrink font-nunito text-[15px] font-black text-mascot-navy dark:text-white" numberOfLines={1}>
-            {lesson.title}
+            {localizeLessonTitle(lesson.code, lesson.title)}
           </Text>
         </View>
         <Text className="mt-0.5 font-inter text-xs text-neutral-500 dark:text-neutral-400">

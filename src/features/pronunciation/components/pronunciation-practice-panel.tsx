@@ -8,6 +8,7 @@ import { useTts } from '@/lib/hooks';
 import { translate } from '@/lib/i18n';
 import { useAssessPronunciation } from '../api';
 import { useVoiceRecorder } from '../hooks/use-voice-recorder';
+import { localizeFeedback } from '../i18n';
 import { PhonemeScoreStrip, scoreTone } from './phoneme-score-strip';
 
 export type PracticeTarget = {
@@ -24,14 +25,16 @@ type Props = {
   target: PracticeTarget;
   compact?: boolean;
   onAssessed?: (result: PronunciationAssessResponse) => void;
+  onBusyChange?: (busy: boolean) => void;
 };
 
-export function PronunciationPracticePanel({ target, compact = false, onAssessed }: Props) {
+export function PronunciationPracticePanel({ target, compact = false, onAssessed, onBusyChange }: Props) {
   const surface = useSurface();
   const { speak, isPlaying } = useTts({ lang: 'en' });
   const assess = useAssessPronunciation();
   const [result, setResult] = React.useState<PronunciationAssessResponse | null>(null);
   const [assessError, setAssessError] = React.useState<string | null>(null);
+  const recordingTargetRef = React.useRef<PracticeTarget | null>(null);
 
   React.useEffect(() => {
     setResult(null);
@@ -39,6 +42,8 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
   }, [target.text, target.lessonItemId]);
 
   const submitAudio = React.useCallback(async (audio: { uri: string; name: string; mimeType: string } | null) => {
+    const activeTarget = recordingTargetRef.current ?? target;
+    recordingTargetRef.current = null;
     if (!audio)
       return;
     setAssessError(null);
@@ -47,9 +52,9 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
         uri: audio.uri,
         name: audio.name,
         mimeType: audio.mimeType,
-        referenceText: target.text,
-        wordId: target.wordId,
-        lessonItemId: target.lessonItemId,
+        referenceText: activeTarget.text,
+        wordId: activeTarget.wordId,
+        lessonItemId: activeTarget.lessonItemId,
       });
       setResult(res);
       onAssessed?.(res);
@@ -58,11 +63,21 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       const serverMsg = err?.response?.data?.message;
       setAssessError(serverMsg || translate('pronunciation.error_assess'));
     }
-  }, [assess, target.text, target.wordId, target.lessonItemId, onAssessed]);
+  }, [assess, target, onAssessed]);
 
   const recorder = useVoiceRecorder((audio) => {
     void submitAudio(audio);
   });
+
+  const isBusy = recorder.isRecording || assess.isPending;
+
+  React.useEffect(() => {
+    onBusyChange?.(isBusy);
+  }, [isBusy, onBusyChange]);
+
+  React.useEffect(() => () => {
+    onBusyChange?.(false);
+  }, [onBusyChange]);
 
   const handleToggleMic = async () => {
     if (assess.isPending)
@@ -75,7 +90,11 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       await submitAudio(audio);
       return;
     }
-    await recorder.startRecording();
+    recordingTargetRef.current = target;
+    const started = await recorder.startRecording();
+    if (!started) {
+      recordingTargetRef.current = null;
+    }
   };
 
   const isSentence = target.itemType === 'SENTENCE' || target.text.includes(' ');
@@ -209,7 +228,7 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
               </View>
               <View className="flex-1">
                 <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
-                  {result.feedbackVi}
+                  {localizeFeedback(result.displayScore, result.feedbackVi)}
                 </Text>
               </View>
             </View>
