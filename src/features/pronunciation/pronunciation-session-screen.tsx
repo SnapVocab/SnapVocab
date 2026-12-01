@@ -4,7 +4,7 @@ import * as React from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { BackButton, Button, FocusAwareStatusBar, Pressable, SafeAreaView, Text } from '@/components/ui';
 import { Snapy } from '@/components/ui/snapy';
-import { useColorMode } from '@/components/ui/surface';
+import { useColorMode, useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationDailyFocus, usePronunciationLessonItems } from './api';
 import { PronunciationPracticePanel } from './components/pronunciation-practice-panel';
@@ -12,6 +12,7 @@ import { PronunciationPracticePanel } from './components/pronunciation-practice-
 export function PronunciationSessionScreen() {
   const router = useRouter();
   const isDark = useColorMode() === 'dark';
+  const surface = useSurface();
   const { id: rawParam } = useLocalSearchParams<{ id: string }>();
 
   const isDaily = rawParam === 'daily';
@@ -65,7 +66,11 @@ export function PronunciationSessionScreen() {
 
   if (loading && targets.length === 0) {
     return (
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} className="flex-1 bg-background">
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={{ flex: 1, backgroundColor: surface.background }}
+        className="flex-1 bg-background"
+      >
         <FocusAwareStatusBar />
         <View className="flex-1 items-center justify-center px-6">
           <ActivityIndicator size="large" color={isDark ? '#2DD4BF' : '#0D9488'} />
@@ -76,7 +81,11 @@ export function PronunciationSessionScreen() {
 
   if (hasError && targets.length === 0) {
     return (
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} className="flex-1 bg-background p-6">
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={{ flex: 1, backgroundColor: surface.background }}
+        className="flex-1 bg-background p-6"
+      >
         <FocusAwareStatusBar />
         <BackButton onPress={() => router.back()} />
         <View className="flex-1 items-center justify-center">
@@ -101,7 +110,11 @@ export function PronunciationSessionScreen() {
   const allCompletedInSet = targets.length > 0 && practicedKeys.size >= targets.length;
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={['top', 'bottom', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: surface.background }}
+      className="flex-1 bg-background"
+    >
       <FocusAwareStatusBar />
 
       {/* Header */}
@@ -136,6 +149,7 @@ export function PronunciationSessionScreen() {
       )}
 
       <ScrollView
+        style={{ flex: 1 }}
         className="flex-1"
         contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}

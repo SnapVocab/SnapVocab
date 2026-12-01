@@ -28,6 +28,8 @@ export default function AppLayout() {
         <Stack.Screen name="leaderboard" />
         <Stack.Screen name="story/index" />
         <Stack.Screen name="story/[id]" />
+        <Stack.Screen name="pronunciation/index" />
+        <Stack.Screen name="pronunciation/[id]" />
       </Stack>
       {/* Badge sync on open/foreground and the unlock modal (achievements_ui.md §7, §9). */}
       <BadgeUnlockHost />

@@ -5,13 +5,14 @@ import * as React from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 import { BackButton, Button, FocusAwareStatusBar, Pressable, SafeAreaView, Text } from '@/components/ui';
 import { CheckCircleIcon, ChevronRightIcon, MicIcon, TargetIcon } from '@/components/ui/icons';
-import { useColorMode } from '@/components/ui/surface';
+import { useColorMode, useSurface } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { usePronunciationCurriculum, usePronunciationDailyFocus } from './api';
 
 export function PronunciationHubScreen() {
   const router = useRouter();
   const isDark = useColorMode() === 'dark';
+  const surface = useSurface();
   const curriculumQuery = usePronunciationCurriculum();
   const dailyQuery = usePronunciationDailyFocus();
 
@@ -23,7 +24,11 @@ export function PronunciationHubScreen() {
 
   if (curriculumQuery.isLoading && !curriculumQuery.data) {
     return (
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} className="flex-1 bg-background">
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={{ flex: 1, backgroundColor: surface.background }}
+        className="flex-1 bg-background"
+      >
         <FocusAwareStatusBar />
         <View className="flex-1 items-center justify-center px-6">
           <ActivityIndicator size="large" color={isDark ? '#2DD4BF' : '#0D9488'} />
@@ -34,7 +39,11 @@ export function PronunciationHubScreen() {
 
   if (curriculumQuery.isError && !curriculumQuery.data) {
     return (
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} className="flex-1 bg-background p-6">
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={{ flex: 1, backgroundColor: surface.background }}
+        className="flex-1 bg-background p-6"
+      >
         <FocusAwareStatusBar />
         <BackButton onPress={() => router.back()} />
         <View className="flex-1 items-center justify-center">
@@ -56,7 +65,11 @@ export function PronunciationHubScreen() {
   const daily = dailyQuery.data;
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={['top', 'bottom', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: surface.background }}
+      className="flex-1 bg-background"
+    >
       <FocusAwareStatusBar />
 
       {/* Top Bar */}
@@ -89,6 +102,7 @@ export function PronunciationHubScreen() {
       </View>
 
       <ScrollView
+        style={{ flex: 1 }}
         className="flex-1"
         contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 32, paddingTop: 10 }}
         showsVerticalScrollIndicator={false}
