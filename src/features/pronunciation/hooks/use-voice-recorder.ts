@@ -32,6 +32,8 @@ export function useVoiceRecorder(onAutoStop?: (audio: RecordedAudio | null) => v
   const state = useAudioRecorderState(recorder, 200);
   const [error, setError] = React.useState<string | null>(null);
   const stoppingRef = React.useRef(false);
+  const isRecordingRef = React.useRef(false);
+  isRecordingRef.current = state.isRecording;
 
   const durationSec = Math.max(0, Math.round(state.durationMillis / 1000));
 
@@ -62,18 +64,24 @@ export function useVoiceRecorder(onAutoStop?: (audio: RecordedAudio | null) => v
 
   const startRecording = React.useCallback(async () => {
     setError(null);
-    const { granted } = await requestRecordingPermissionsAsync();
-    if (!granted) {
-      setError(translate('pronunciation.error_permission'));
+    try {
+      const { granted } = await requestRecordingPermissionsAsync();
+      if (!granted) {
+        setError(translate('pronunciation.error_permission'));
+        return false;
+      }
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      return true;
+    }
+    catch {
+      setError(translate('pronunciation.error_assess'));
       return false;
     }
-    await setAudioModeAsync({
-      allowsRecording: true,
-      playsInSilentMode: true,
-    });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    return true;
   }, [recorder]);
 
   const cancelRecording = React.useCallback(async () => {
@@ -100,11 +108,12 @@ export function useVoiceRecorder(onAutoStop?: (audio: RecordedAudio | null) => v
   }, [state.isRecording, state.durationMillis, stopRecording, onAutoStop]);
 
   React.useEffect(() => () => {
-    if (recorder.isRecording) {
-      void recorder.stop().catch(() => {});
+    // useAudioRecorder's useReleasingSharedObject already releases/stops the native
+    // AudioRecorder before this cleanup runs — never touch `recorder` here.
+    if (isRecordingRef.current) {
       void setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
     }
-  }, [recorder]);
+  }, []);
 
   return {
     isRecording: state.isRecording,
