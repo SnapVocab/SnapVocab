@@ -206,7 +206,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
                     {word}
                   </Text>
                   {total > 1 && (
-                    <Text className="font-nunito text-[11px] font-bold text-neutral-400">
+                    <Text className="font-nunito text-[11px] font-bold text-muted-foreground">
                       {`×${total - used}`}
                     </Text>
                   )}

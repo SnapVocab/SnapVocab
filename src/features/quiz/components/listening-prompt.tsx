@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Easing, Pressable, Animated as RNAnimated, Text, View } from 'react-native';
-import { VolumeIcon } from '@/components/ui/icons';
+import { Easing, Animated as RNAnimated, View } from 'react-native';
+import { Pressable, Text, useSurface } from '@/components/ui';
+import { ClockIcon, VolumeIcon } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ export type ListeningPromptProps = {
 
 /** The question of a listening quiz: a sound to play, and the word itself only after answering. */
 export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPlay, onPlaySlow, onShowWord }: ListeningPromptProps) {
+  const surface = useSurface();
   const pulse = React.useRef(new RNAnimated.Value(1)).current;
 
   React.useEffect(() => {
@@ -34,7 +36,7 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
   }, [playing, pulse]);
 
   return (
-    <View className="mb-1.5 items-center rounded-2xl border-2 border-line bg-surface px-4 py-5" testID="listening-prompt">
+    <View className="mb-1.5 items-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-5" testID="listening-prompt">
       <RNAnimated.View style={{ transform: [{ scale: pulse }] }}>
         <Pressable
           onPress={onPlay}
@@ -44,13 +46,13 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
           accessibilityState={{ busy: playing }}
           hitSlop={8}
           className={cn(
-            'size-24 items-center justify-center rounded-full border-b-4 active:translate-y-px active:border-b-2',
+            'size-24 items-center justify-center rounded-full border-b-4 active:translate-y-px',
             playing
               ? 'border-primary-700 bg-primary-500 dark:border-[#557044] dark:bg-[#7FA35E]'
               : 'border-info-700 bg-info-500 dark:border-[#3B6C89] dark:bg-[#6DB4DE]',
           )}
         >
-          <VolumeIcon size={44} color="#FFFFFF" />
+          <VolumeIcon size={44} color={playing && surface.isDark ? '#1B2416' : '#FFFFFF'} />
         </Pressable>
       </RNAnimated.View>
 
@@ -60,9 +62,9 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
         accessibilityRole="button"
         accessibilityLabel={translate('quiz.listen_slow')}
         hitSlop={6}
-        className="mt-4 h-10 flex-row items-center gap-1.5 rounded-full border-2 border-b-[3px] border-line bg-surface px-4 active:translate-y-px active:border-b-2 active:bg-pressed"
+        className="mt-4 h-11 flex-row items-center gap-1.5 rounded-full border-2 border-b-4 border-line border-b-edge bg-surface px-4 active:translate-y-px active:bg-pressed"
       >
-        <Text className="text-[16px]">🐢</Text>
+        <ClockIcon size={15} color={surface.text} />
         <Text className="font-nunito text-[14px] font-extrabold text-mascot-navy dark:text-neutral-100">
           {translate('quiz.listen_slow')}
         </Text>
@@ -71,14 +73,14 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
       {revealed
         ? (
             <View className="mt-4 items-center" accessibilityLiveRegion="polite">
-              <Text className="font-inter text-[12px] font-bold tracking-wide text-neutral-400 uppercase">
+              <Text className="font-inter text-[12px] font-bold tracking-wide text-muted-foreground uppercase">
                 {translate('quiz.you_heard')}
               </Text>
               <Text testID="listening-word" className="mt-0.5 text-center font-nunito text-[28px] leading-tight font-extrabold text-mascot-navy dark:text-neutral-50">
                 {word}
               </Text>
               {!!meaning && (
-                <Text className="mt-1 text-center font-inter text-[14px] font-medium text-neutral-500 dark:text-neutral-400">
+                <Text className="mt-1 text-center font-inter text-[14px] font-medium text-muted-foreground">
                   {meaning}
                 </Text>
               )}
@@ -94,7 +96,7 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
                   <Pressable
                     onPress={onPlay}
                     accessibilityRole="button"
-                    className="h-10 items-center justify-center rounded-xl border-2 border-b-[3px] border-line bg-surface px-4 active:bg-pressed"
+                    className="h-11 items-center justify-center rounded-xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 active:translate-y-px active:bg-pressed"
                   >
                     <Text className="font-nunito text-[14px] font-extrabold text-mascot-navy dark:text-neutral-100">{translate('quiz.retry_audio')}</Text>
                   </Pressable>
@@ -102,7 +104,7 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
                     onPress={onShowWord}
                     testID="listening-show-word"
                     accessibilityRole="button"
-                    className="h-10 items-center justify-center rounded-xl bg-muted px-4 active:bg-pressed"
+                    className="h-11 items-center justify-center rounded-xl bg-muted px-4 active:bg-pressed"
                   >
                     <Text className="font-nunito text-[14px] font-extrabold text-neutral-600 dark:text-neutral-300">{translate('quiz.show_word')}</Text>
                   </Pressable>
@@ -110,7 +112,7 @@ export function ListeningPrompt({ word, revealed, meaning, playing, failed, onPl
               </View>
             )
           : (
-              <Text className="mt-3 text-center font-inter text-[12px] font-medium text-neutral-400 dark:text-neutral-500">
+              <Text className="mt-3 text-center font-inter text-[12px] font-medium text-muted-foreground">
                 {translate('quiz.listening_volume_hint')}
               </Text>
             )}

@@ -15,7 +15,7 @@ export function LeechWordsScreen() {
   const shown = data?.items.length ?? 0;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background dark:bg-neutral-950">
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background">
       <FocusAwareStatusBar />
       <ScreenHeader title={translate('mnemonic.leeches_title')} onBack={() => router.back()} />
       <ScrollView

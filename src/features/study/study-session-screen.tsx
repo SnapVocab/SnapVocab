@@ -369,7 +369,7 @@ export function StudySessionScreen() {
                 {side === 'FRONT' && !schemaLoading && (
                   <Pressable
                     onPress={() => setSide('BACK')}
-                    className="mt-3 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-emerald-200 border-b-emerald-400 bg-emerald-50 py-3.5 active:translate-y-px active:border-b-2 dark:border-emerald-900 dark:border-b-emerald-950 dark:bg-emerald-950/50"
+                    className="mt-3 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-emerald-200 border-b-emerald-400 bg-emerald-50 py-3.5 active:translate-y-px dark:border-emerald-900 dark:border-b-emerald-950 dark:bg-emerald-950/50"
                   >
                     <RotateCwIcon width={17} height={17} color="#64748B" />
                     <Text className="font-nunito font-black text-emerald-800 dark:text-emerald-200">
@@ -515,7 +515,7 @@ function StudyRatingControls({ isPending, onRate, showGuide, onToggleGuide }: St
             accessibilityRole="button"
             accessibilityLabel={translate(rating.titleKey)}
             accessibilityState={{ disabled: isPending, busy: isPending }}
-            className={`h-12 flex-1 items-center justify-center rounded-xl border-2 border-b-4 border-line border-b-edge active:translate-y-px active:border-b-2 ${rating.background}`}
+            className={`h-12 flex-1 items-center justify-center rounded-xl border-2 border-b-4 border-line border-b-edge active:translate-y-px ${rating.background}`}
           >
             {isPending ? (
               <BouncingDots color={isDark ? rating.darkColor : rating.color} size={6} gap={4} bounceHeight={5} />

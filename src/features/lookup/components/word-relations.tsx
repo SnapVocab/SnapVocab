@@ -1,7 +1,7 @@
 import type { RelationLookup } from '../types';
 import * as React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { Text } from '@/components/ui';
+import { View } from 'react-native';
+import { Pressable, Text } from '@/components/ui';
 import { translate } from '@/lib/i18n/utils';
 
 export type WordRelationsProps = {
@@ -59,16 +59,16 @@ export function WordRelations({
           </Text>
           <View className="flex-row flex-wrap gap-2">
             {synonyms.map((rel, i) => (
-              <TouchableOpacity
+              <Pressable
                 key={`syn-${rel.relatedWord}-${i}`}
                 onPress={() => onSelectRelation?.(rel.relatedWord)}
-                activeOpacity={0.7}
-                className="rounded-2xl border border-line bg-white px-3.5 py-2 active:bg-pressed dark:bg-neutral-800"
+                accessibilityRole="button"
+                className="min-h-11 justify-center rounded-2xl border border-line bg-surface px-3.5 py-2 active:bg-pressed"
               >
-                <Text className="font-inter text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                <Text className="font-inter text-sm font-semibold text-foreground">
                   {rel.relatedWord}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -82,16 +82,16 @@ export function WordRelations({
           </Text>
           <View className="flex-row flex-wrap gap-2">
             {antonyms.map((rel, i) => (
-              <TouchableOpacity
+              <Pressable
                 key={`ant-${rel.relatedWord}-${i}`}
                 onPress={() => onSelectRelation?.(rel.relatedWord)}
-                activeOpacity={0.7}
-                className="rounded-2xl border border-line bg-white px-3.5 py-2 active:bg-pressed dark:bg-neutral-800"
+                accessibilityRole="button"
+                className="min-h-11 justify-center rounded-2xl border border-line bg-surface px-3.5 py-2 active:bg-pressed"
               >
-                <Text className="font-inter text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                <Text className="font-inter text-sm font-semibold text-foreground">
                   {rel.relatedWord}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -105,16 +105,16 @@ export function WordRelations({
           </Text>
           <View className="flex-row flex-wrap gap-2">
             {wordFamily.map((rel, i) => (
-              <TouchableOpacity
+              <Pressable
                 key={`fam-${rel.relatedWord}-${i}`}
                 onPress={() => onSelectRelation?.(rel.relatedWord)}
-                activeOpacity={0.7}
-                className="rounded-2xl border border-line bg-white px-3.5 py-2 active:bg-pressed dark:bg-neutral-800"
+                accessibilityRole="button"
+                className="min-h-11 justify-center rounded-2xl border border-line bg-surface px-3.5 py-2 active:bg-pressed"
               >
-                <Text className="font-inter text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                <Text className="font-inter text-sm font-semibold text-foreground">
                   {rel.relatedWord}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         </View>

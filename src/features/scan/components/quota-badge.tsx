@@ -29,7 +29,9 @@ export function QuotaBadge({ quota }: Props) {
       <Pressable
         onPress={() => setShowInfo(true)}
         testID="scan-quota-badge"
-        className="h-10 flex-row items-center gap-2 rounded-full border border-white/20 bg-black/50 px-4 active:bg-black/70"
+        accessibilityRole="button"
+        accessibilityLabel={translate('scan.quota.badge', values)}
+        className="h-11 flex-row items-center gap-2 rounded-full border border-white/20 bg-black/50 px-4 active:bg-black/70"
       >
         <SparklesIcon color={exhausted ? '#F87171' : '#58CC02'} />
         <Text className={`font-nunito text-sm font-extrabold ${exhausted ? 'text-danger-400' : 'text-white'}`}>
@@ -43,12 +45,12 @@ export function QuotaBadge({ quota }: Props) {
             onPress={() => setShowInfo(false)}
             className="flex-1 items-center justify-center bg-black/60 px-6"
           >
-            <View className="w-full max-w-[320px] items-center rounded-[32px] border-b-[6px] border-neutral-200 bg-white p-6">
-              <View className="mb-3 size-12 items-center justify-center rounded-2xl bg-primary-50">
+            <View className="w-full max-w-[320px] items-center rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-6">
+              <View className="mb-3 size-12 items-center justify-center rounded-2xl bg-primary-50 dark:bg-primary-500/15">
                 <SparklesIcon color="#58CC02" width={24} height={24} />
               </View>
-              <Text className="mb-1 text-center font-nunito text-lg font-extrabold text-mascot-navy" tx="scan.quota.title" />
-              <Text className="mb-4 text-center text-sm text-neutral-500">
+              <Text className="mb-1 text-center font-nunito text-lg font-extrabold text-mascot-navy dark:text-white" tx="scan.quota.title" />
+              <Text className="mb-4 text-center text-sm text-muted-foreground">
                 {translate('scan.quota.info', values)}
               </Text>
               <Button tx="scan.got_it" fullWidth onPress={() => setShowInfo(false)} />

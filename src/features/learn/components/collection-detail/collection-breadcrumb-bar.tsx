@@ -27,7 +27,7 @@ export function CollectionBreadcrumbBar({ parentStack, rootName, onBreadcrumbPre
         <Pressable
           onPress={() => onBreadcrumbPress(-1)}
           hitSlop={6}
-          className="flex-row items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-line border-b-edge bg-surface-raised px-2.5 py-1 active:translate-y-px active:border-b-2"
+          className="flex-row items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-line border-b-edge bg-surface-raised px-2.5 py-1 active:translate-y-px"
         >
           <FolderIcon width={12} height={12} color="#65A30D" />
           <Text className="font-nunito text-xs font-black text-lime-700 dark:text-lime-400">
@@ -49,7 +49,7 @@ export function CollectionBreadcrumbBar({ parentStack, rootName, onBreadcrumbPre
                 className={`flex-row items-center rounded-xl border-2 border-b-[3px] px-2.5 py-1 ${
                   isLast
                     ? 'border-primary-300 border-b-primary-500 bg-primary-50 dark:border-line dark:border-b-[#9BCB72] dark:bg-surface'
-                    : 'border-line border-b-edge bg-white active:translate-y-px active:border-b-2 dark:bg-surface-raised'
+                    : 'border-line border-b-edge bg-surface active:translate-y-px dark:bg-surface-raised'
                 }`}
               >
                 <Text

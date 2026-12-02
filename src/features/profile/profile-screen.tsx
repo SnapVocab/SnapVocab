@@ -171,11 +171,11 @@ export function ProfileScreen() {
         </View>
 
         {boosterLive && !inventory.isError && (
-          <View className="mt-3 rounded-xl border-2 border-reward-200 bg-reward-50 px-4 py-3 dark:border-reward-500/30 dark:bg-reward-500/10">
-            <Text className="text-reward-800 font-nunito text-sm font-extrabold dark:text-reward-200">
+          <View className="mt-3 rounded-xl border-2 border-reward-border bg-reward-surface px-4 py-3">
+            <Text className="font-nunito text-sm font-extrabold text-on-reward-surface">
               {translate('profile.booster_active', { multiplier: inventory.data!.activeBooster!.multiplier })}
             </Text>
-            <Text className="text-reward-800 mt-1 font-inter text-xs dark:text-reward-200">
+            <Text className="mt-1 font-inter text-xs text-on-reward-surface">
               {translate('profile.booster_hint')}
             </Text>
           </View>
@@ -288,6 +288,7 @@ function HeaderButton({
 }
 
 function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; frame?: InventoryItemDTO; onEdit: () => void; locale: string; children?: ReactNode }) {
+  const iconColor = useIconColors();
   const name = fullName(user);
   const joined = formatDate(user.createdAt, locale);
 
@@ -333,7 +334,7 @@ function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; f
         <Text className="text-center text-sm text-neutral-600 dark:text-neutral-300">{user.bio}</Text>
       )}
       {children}
-      <Button size="sm" variant="secondary" tx="profile.edit" testID="profile-edit-button" onPress={onEdit} icon={<EditIcon width={16} height={16} color="#757793" />} />
+      <Button size="sm" variant="secondary" tx="profile.edit" testID="profile-edit-button" onPress={onEdit} icon={<EditIcon width={16} height={16} color={iconColor.muted} />} />
     </View>
   );
 }
@@ -357,7 +358,7 @@ function StatTile({
       <View className={`mb-2 size-9 items-center justify-center rounded-xl border ${tint}`}>
         {icon}
       </View>
-      <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} className="max-w-full font-nunito text-lg font-black text-mascot-navy dark:text-white">{formatted}</Text>
+      <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} className="max-w-full font-nunito text-lg font-black text-mascot-navy tabular-nums dark:text-white">{formatted}</Text>
       <Text
         className="mt-0.5 text-center text-[11px] font-bold text-neutral-500 uppercase dark:text-neutral-300"
         tx={labelTx}

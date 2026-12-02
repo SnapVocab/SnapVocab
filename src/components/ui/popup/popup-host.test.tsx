@@ -19,26 +19,42 @@ afterEach(() => {
 });
 
 describe('message popup', () => {
-  it('shows a success message in the middle and closes it by itself', () => {
+  it('shows a non-blocking banner without "tap to close" filler and closes by itself', () => {
     jest.useFakeTimers();
     render(<PopupHost />);
     act(() => showSuccessMessage('Cập nhật hồ sơ thành công'));
     expect(screen.getByText('Cập nhật hồ sơ thành công')).toBeOnTheScreen();
-    expect(screen.getByText('Chạm để đóng')).toBeOnTheScreen();
+    expect(screen.queryByText('Chạm để đóng')).toBeNull();
 
     act(() => jest.advanceTimersByTime(TOAST_DURATION.success));
     expect(usePopupStore.getState().toast).toBeNull();
     expect(screen.queryByText('Cập nhật hồ sơ thành công')).toBeNull();
   });
 
-  it('closes on a tap anywhere on the screen', () => {
+  it('closes when tapping the banner', () => {
     render(<PopupHost />);
     act(() => showSuccessMessage('Đã lưu'));
-    fireEvent.press(screen.getByTestId('popup-toast-backdrop'));
+    fireEvent.press(screen.getByTestId('popup-toast'));
     expect(usePopupStore.getState().toast).toBeNull();
   });
 
-  it('keeps an error longer, offers "Đóng", and never shows an empty message', () => {
+  it('pauses auto-dismiss while pressed and resumes on release', () => {
+    jest.useFakeTimers();
+    render(<PopupHost />);
+    act(() => showSuccessMessage('Đã lưu'));
+    const banner = screen.getByTestId('popup-toast');
+
+    act(() => jest.advanceTimersByTime(1000));
+    fireEvent(banner, 'pressIn');
+    act(() => jest.advanceTimersByTime(TOAST_DURATION.success));
+    expect(usePopupStore.getState().toast).not.toBeNull();
+
+    fireEvent(banner, 'pressOut');
+    act(() => jest.advanceTimersByTime(TOAST_DURATION.success - 1000));
+    expect(usePopupStore.getState().toast).toBeNull();
+  });
+
+  it('keeps an error longer, offers a close button, and never shows an empty message', () => {
     jest.useFakeTimers();
     render(<PopupHost />);
     act(() => showErrorMessage());
