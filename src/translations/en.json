@@ -629,6 +629,46 @@
     },
     "view_all": "View all"
   },
+  "levels": {
+    "chip": "Lv {{level}}",
+    "earn": {
+      "badges": "Earn a badge",
+      "badges_xp": "+50–300 XP",
+      "boost_note": "An XP Booster from the Shop doubles XP from reviews, quizzes and pronunciation while it lasts.",
+      "boost_tag": "x2 with a Booster",
+      "missions": "Daily missions",
+      "missions_xp": "+10–40 XP",
+      "pronunciation": "Pronunciation practice",
+      "pronunciation_xp": "+2–15 XP",
+      "quiz": "Each correct quiz answer",
+      "quiz_xp": "+10 XP",
+      "review": "Review a card",
+      "review_xp": "+2 XP",
+      "title": "How to earn XP"
+    },
+    "modal": {
+      "a11y": "Level up {{level}}: {{title}}",
+      "continue": "Continue",
+      "pill": "Level up!",
+      "pill_many": "{{count}} levels up!",
+      "rewards": "Rewards",
+      "title": "Level {{level}}",
+      "view": "See level roadmap"
+    },
+    "reward": {
+      "coin": "+{{count}} coins",
+      "owned": "You already own this item",
+      "owned_fallback": "Already owned, turned into +{{count}} coins"
+    },
+    "roadmap": {
+      "collapse": "Show less",
+      "expand": "Show all {{count}} levels",
+      "needs": "{{xp}} XP to go",
+      "reached": "Reached",
+      "subtitle": "Every level-up pays coins; milestones add an item.",
+      "title": "Level roadmap"
+    }
+  },
   "login": {
     "banned": "This account has been locked. Please contact SnapVocab support.",
     "biometric_a11y": "Sign in with fingerprint",
@@ -833,6 +873,7 @@
     "mark_all_read": "Mark all read",
     "mark_all_read_error": "Couldn't mark all as read. Please try again.",
     "mark_read_error": "Couldn't mark as read. Please try again.",
+    "open_level": "View level",
     "open_missions": "View missions",
     "open_scan_result": "View scan result",
     "open_settings": "Open Settings",
@@ -1878,8 +1919,10 @@
     "rewardHeading": "Find your next reward",
     "rewardSubtitle": "Boost your learning. Make it yours.",
     "sourceAdmin": "Account adjustment",
+    "sourceBadge": "Badge reward",
     "sourceDailyChest": "Daily chest",
     "sourceGeneric": "Coin transaction",
+    "sourceLevel": "Level-up reward",
     "sourceMission": "Mission reward",
     "sourcePurchase": "Shop purchase",
     "sourceWeeklyChest": "Weekly chest",

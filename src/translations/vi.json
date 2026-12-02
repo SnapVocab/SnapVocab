@@ -629,6 +629,46 @@
     },
     "view_all": "Xem tất cả"
   },
+  "levels": {
+    "chip": "Lv {{level}}",
+    "earn": {
+      "badges": "Đạt huy hiệu",
+      "badges_xp": "+50–300 XP",
+      "boost_note": "XP Booster trong Cửa hàng nhân đôi XP từ ôn thẻ, Quiz và phát âm trong thời gian hiệu lực.",
+      "boost_tag": "x2 khi bật Booster",
+      "missions": "Nhiệm vụ hằng ngày",
+      "missions_xp": "+10–40 XP",
+      "pronunciation": "Luyện phát âm",
+      "pronunciation_xp": "+2–15 XP",
+      "quiz": "Mỗi câu Quiz đúng",
+      "quiz_xp": "+10 XP",
+      "review": "Ôn một thẻ",
+      "review_xp": "+2 XP",
+      "title": "Cách kiếm XP"
+    },
+    "modal": {
+      "a11y": "Lên cấp {{level}}: {{title}}",
+      "continue": "Tiếp tục",
+      "pill": "Lên cấp!",
+      "pill_many": "Lên {{count}} cấp!",
+      "rewards": "Phần thưởng",
+      "title": "Cấp {{level}}",
+      "view": "Xem lộ trình cấp độ"
+    },
+    "reward": {
+      "coin": "+{{count}} xu",
+      "owned": "Bạn đã có vật phẩm này",
+      "owned_fallback": "Đã có sẵn, đổi thành +{{count}} xu"
+    },
+    "roadmap": {
+      "collapse": "Thu gọn",
+      "expand": "Xem cả {{count}} cấp",
+      "needs": "Còn {{xp}} XP",
+      "reached": "Đã đạt",
+      "subtitle": "Mỗi lần lên cấp nhận xu, các mốc lớn tặng thêm vật phẩm.",
+      "title": "Lộ trình cấp độ"
+    }
+  },
   "login": {
     "banned": "Tài khoản này đã bị khóa. Vui lòng liên hệ hỗ trợ SnapVocab.",
     "biometric_a11y": "Đăng nhập bằng vân tay",
@@ -833,6 +873,7 @@
     "mark_all_read": "Đọc tất cả",
     "mark_all_read_error": "Chưa đánh dấu được tất cả. Vui lòng thử lại.",
     "mark_read_error": "Chưa cập nhật được trạng thái đã đọc. Vui lòng thử lại.",
+    "open_level": "Xem cấp độ",
     "open_missions": "Xem nhiệm vụ",
     "open_scan_result": "Xem kết quả quét",
     "open_settings": "Mở Cài đặt",
@@ -1878,8 +1919,10 @@
     "rewardHeading": "Chọn phần thưởng tiếp theo",
     "rewardSubtitle": "Tiếp sức học tập, thêm chất riêng.",
     "sourceAdmin": "Điều chỉnh tài khoản",
+    "sourceBadge": "Thưởng huy hiệu",
     "sourceDailyChest": "Rương hằng ngày",
     "sourceGeneric": "Giao dịch Coin",
+    "sourceLevel": "Thưởng lên cấp",
     "sourceMission": "Thưởng nhiệm vụ",
     "sourcePurchase": "Mua vật phẩm",
     "sourceWeeklyChest": "Rương hằng tuần",
