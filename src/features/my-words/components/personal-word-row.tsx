@@ -1,7 +1,7 @@
 import type { MyWordResponse } from '@/features/lookup/types';
 import { ActivityIndicator } from 'react-native';
 import { Pressable, showDialog, showErrorMessage, showSuccessMessage, Text, View } from '@/components/ui';
-import { BookIcon, FolderIcon, MoreVerticalIcon } from '@/components/ui/icons';
+import { BookIcon, MoreVerticalIcon, PlusIcon } from '@/components/ui/icons';
 import { useColorMode } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { useSetMyWord } from '../api';
@@ -55,9 +55,10 @@ export function PersonalWordRow({ word, onOpen, onAdd }: Props) {
         accessibilityLabel={translate('my_words.add_word_to_collection', { word: word.word })}
         testID={`my-word-add-${word.id}`}
         onPress={onAdd}
-        className="size-12 items-center justify-center rounded-xl bg-primary-50 active:bg-primary-100 dark:bg-primary-900/40 dark:active:bg-primary-900/50"
+        className="h-10 flex-row items-center gap-1 rounded-xl bg-primary-50 px-3 active:bg-primary-100 dark:bg-primary-900/40 dark:active:bg-primary-900/50"
       >
-        <FolderIcon width={22} height={22} color={dark ? '#B5D894' : '#4E7A25'} />
+        <PlusIcon width={16} height={16} color={dark ? '#B5D894' : '#4E7A25'} />
+        <Text className="text-sm font-bold text-primary-700 dark:text-primary-200" tx="my_words.add_short" />
       </Pressable>
       <Pressable
         accessibilityRole="button"

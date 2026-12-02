@@ -241,6 +241,8 @@ export function invalidateAfterTopicItemAdded(queryClient: QueryClient, topicId:
   queryClient.invalidateQueries({ queryKey: ['collections'] });
   void invalidateStudy(queryClient);
   queryClient.invalidateQueries({ queryKey: ['collection-topics'] });
+  // "Từ của tôi" shows which topics hold each word ("Đã có trong: …").
+  queryClient.invalidateQueries({ queryKey: ['my-words'] });
   invalidateProgress(queryClient);
   // A quiz-ready word may complete a word badge; a credited scan save is a study day (badges.md §9).
   void syncBadges(queryClient);
