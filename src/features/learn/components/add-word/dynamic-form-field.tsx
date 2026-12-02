@@ -6,6 +6,7 @@ import colors from '@/components/ui/colors';
 import { Volume2Icon } from '@/components/ui/icons';
 import { Switch } from '@/components/ui/switch';
 import { translate } from '@/lib/i18n';
+import { TargetWordInput } from './target-word-input';
 
 type Props = {
   attribute: SchemaAttributeDTO;
@@ -13,7 +14,8 @@ type Props = {
   onChange: (value: any) => void;
   error?: string;
   onSpeak?: (text: string) => void;
-  onLookup?: (text: string) => void;
+  /** Given for the card's TARGET_WORD field: suggestions and dictionary fill. */
+  onLookup?: (text: string, wordId?: number) => void;
   isLookupLoading?: boolean;
 };
 
@@ -23,8 +25,8 @@ export function DynamicFormField({
   onChange,
   error,
   onSpeak,
-  onLookup: _onLookup,
-  isLookupLoading: _isLookupLoading,
+  onLookup,
+  isLookupLoading,
 }: Props) {
   const isMultiline = attribute.semanticRole === 'DEFINITION'
     || attribute.semanticRole === 'EXAMPLE_SENTENCE';
@@ -131,6 +133,18 @@ export function DynamicFormField({
 
     case 'TEXT':
     default:
+      if (attribute.semanticRole === 'TARGET_WORD' && onLookup) {
+        return (
+          <TargetWordInput
+            label={`${attribute.label}${attribute.required ? ' *' : ''}`}
+            value={value || ''}
+            onChange={onChange}
+            error={error}
+            onPick={onLookup}
+            isLookupLoading={isLookupLoading}
+          />
+        );
+      }
       return (
         <View className="mb-4">
           <View className="relative">

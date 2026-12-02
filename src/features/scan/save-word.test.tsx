@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import * as React from 'react';
 import { BackHandler } from 'react-native';
 import { useCollections, useInfiniteCollectionTopics } from '@/features/learn/api';
-import { fetchDefaultTopic, rememberSaveDestination } from '@/features/learn/save-destination';
+import { fetchDefaultTopic, rememberSaveDestination, useSaveDestination } from '@/features/learn/save-destination';
+import { client } from '@/lib/api';
 import { SaveWordScreen } from './save-word-screen';
 
 const mockReplace = jest.fn();
@@ -14,7 +15,10 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock('@/features/learn/api', () => ({ useCollections: jest.fn(), useInfiniteCollectionTopics: jest.fn() }));
-jest.mock('@/features/learn/save-destination', () => ({ fetchDefaultTopic: jest.fn(), rememberSaveDestination: jest.fn() }));
+jest.mock('@/features/learn/save-destination', () => ({ fetchDefaultTopic: jest.fn(), rememberSaveDestination: jest.fn(), useSaveDestination: jest.fn(() => null), forgetSaveDestination: jest.fn(), isDestinationGone: () => false }));
+const mockQuickSave = jest.fn();
+jest.mock('@/features/learn/quick-save', () => ({ useQuickSaveWord: () => mockQuickSave }));
+jest.mock('@/lib/api', () => ({ client: jest.fn() }));
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
 jest.mock('@/lib/i18n', () => ({ translate: (key: string) => key }));
 jest.mock('@/components/ui', () => {
@@ -25,6 +29,7 @@ jest.mock('@/components/ui', () => {
     Pressable: RN.Pressable,
     FocusAwareStatusBar: () => null,
     showErrorMessage: jest.fn(),
+    showSuccessMessage: jest.fn(),
     BackButton: () => null,
     Text: ({ tx, children }: { tx?: string; children?: React.ReactNode }) => <RN.Text>{tx ?? children}</RN.Text>,
     Button: ({ tx, label, onPress, testID }: { tx?: string; label?: string; onPress: () => void; testID?: string }) => <RN.Pressable testID={testID} onPress={onPress}><RN.Text>{tx ?? label}</RN.Text></RN.Pressable>,
@@ -129,5 +134,34 @@ describe('saving a scanned word', () => {
     expect(screen.getByText('my_words.choose_collection')).toBeTruthy();
     expect(remove).toHaveBeenCalled();
     listener.mockRestore();
+  });
+
+  it('offers the last topic first and saves a word from Từ của tôi there in one tap', async () => {
+    mockParams = { word: 'mug', wordId: '15' };
+    jest.mocked(useCollections).mockReturnValue({ data: [{ id: 7, name: 'Mine', type: 'USER' }], isPending: false, isError: false } as unknown as ReturnType<typeof useCollections>);
+    jest.mocked(useSaveDestination).mockReturnValue({ collectionId: 7, collectionName: 'Mine', topicId: 42, topicName: 'Kitchen', activeTemplateId: 8 });
+    jest.mocked(client).mockResolvedValue({ data: { data: { wordId: 15, word: 'mug' } } } as never);
+    mockQuickSave.mockResolvedValue('saved');
+    render(<SaveWordScreen />);
+    expect(screen.getByText('my_words.recent_topic')).toBeTruthy();
+    expect(screen.getByText('my_words.or_choose_topic')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('save-recent-confirm'));
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(mockQuickSave.mock.calls[0][0]).toEqual(expect.objectContaining({ destination: expect.objectContaining({ topicId: 42 }) }));
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('opens the form on the last topic when it needs fields the dictionary lacks', async () => {
+    mockParams = { word: 'mug', wordId: '15' };
+    jest.mocked(useCollections).mockReturnValue({ data: [{ id: 7, name: 'Mine', type: 'USER' }], isPending: false, isError: false } as unknown as ReturnType<typeof useCollections>);
+    jest.mocked(useSaveDestination).mockReturnValue({ collectionId: 7, collectionName: 'Mine', topicId: 42, topicName: 'Kitchen', activeTemplateId: null });
+    jest.mocked(client).mockResolvedValue({ data: { data: { wordId: 15, word: 'mug' } } } as never);
+    mockQuickSave.mockResolvedValue('needs_form');
+    render(<SaveWordScreen />);
+    fireEvent.press(screen.getByTestId('save-recent-confirm'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/collections/add-word',
+      params: { topicId: '42', topicName: 'Kitchen', collectionId: '7', collectionName: 'Mine', word: 'mug', wordId: '15' },
+    }));
   });
 });

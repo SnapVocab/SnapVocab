@@ -11,7 +11,7 @@ type Props = {
   onChangeField: (fieldName: string, value: any) => void;
   errors?: Record<string, string>;
   onSpeak?: (text: string) => void;
-  onLookup?: (text: string) => void;
+  onLookup?: (text: string, wordId?: number) => void;
   isLookupLoading?: boolean;
 };
 

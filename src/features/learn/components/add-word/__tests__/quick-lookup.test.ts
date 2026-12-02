@@ -40,7 +40,7 @@ describe('quick Lookup native translation', () => {
     }));
     const boundSchema = { ...schema, groups: schema.groups.map(group => ({ ...group, attributes: group.attributes.map(attr => ({ ...attr, semanticRole: 'NATIVE_TRANSLATION' as const })) })) };
     const { result } = renderHook(() => useAddWordForm(boundSchema));
-    let lookup!: Promise<void>;
+    let lookup!: Promise<unknown>;
     act(() => {
       lookup = result.current.handleQuickLookup('apple');
     });

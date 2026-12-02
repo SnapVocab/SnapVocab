@@ -83,3 +83,72 @@ export function prefillLookup(schema: TopicSchemaDTO, previous: Record<string, a
   }
   return next;
 }
+
+/** Key of one field in the form data: `group::attr` for a single group, `group:row:attr` for a repeating one. */
+function fieldKey(group: string, attribute: string, row?: number) {
+  return row === undefined ? `${group}::${attribute}` : `${group}:${row}:${attribute}`;
+}
+
+function isBlank(value: unknown) {
+  return value === undefined || value === null || value === '' || value === false;
+}
+
+/** What a dictionary fill wrote: the fields that were blank before it and hold a value after it. */
+export function filledFields(schema: TopicSchemaDTO, before: Record<string, any>, after: Record<string, any>): Record<string, string> {
+  const filled: Record<string, string> = {};
+  for (const group of schema.groups) {
+    if (!group.multiple) {
+      for (const attribute of group.attributes) {
+        const value = after[group.name]?.[attribute.name];
+        if (isBlank(before[group.name]?.[attribute.name]) && !isBlank(value))
+          filled[fieldKey(group.name, attribute.name)] = value;
+      }
+      continue;
+    }
+    const rows: Record<string, any>[] = Array.isArray(after[group.name]) ? after[group.name] : [];
+    const previous: Record<string, any>[] = Array.isArray(before[group.name]) ? before[group.name] : [];
+    rows.forEach((row, index) => {
+      for (const attribute of group.attributes) {
+        if (isBlank(previous[index]?.[attribute.name]) && !isBlank(row[attribute.name]))
+          filled[fieldKey(group.name, attribute.name, index)] = row[attribute.name];
+      }
+    });
+  }
+  return filled;
+}
+
+/**
+ * Takes back an earlier dictionary fill before filling for another word: fields still holding exactly what the fill
+ * wrote are emptied (the learner's own edits stay), and repeating rows left empty are dropped. The target word
+ * itself is never cleared: it is what the learner just picked.
+ */
+export function withoutFill(schema: TopicSchemaDTO, data: Record<string, any>, filled: Record<string, string>): Record<string, any> {
+  if (Object.keys(filled).length === 0)
+    return data;
+  const next = { ...data };
+  for (const group of schema.groups) {
+    const clear = (attribute: SchemaAttributeDTO, value: unknown, row?: number) =>
+      attribute.semanticRole !== 'TARGET_WORD' && filled[fieldKey(group.name, attribute.name, row)] === value;
+    if (!group.multiple) {
+      const row = { ...data[group.name] };
+      for (const attribute of group.attributes) {
+        if (clear(attribute, row[attribute.name]))
+          row[attribute.name] = attribute.dataType === 'BOOLEAN' ? false : '';
+      }
+      next[group.name] = row;
+      continue;
+    }
+    const rows: Record<string, any>[] = Array.isArray(data[group.name]) ? data[group.name] : [];
+    next[group.name] = rows
+      .map((row, index) => {
+        const copy = { ...row };
+        for (const attribute of group.attributes) {
+          if (clear(attribute, copy[attribute.name], index))
+            copy[attribute.name] = attribute.dataType === 'BOOLEAN' ? false : '';
+        }
+        return copy;
+      })
+      .filter(row => group.attributes.some(attribute => !isBlank(row[attribute.name])));
+  }
+  return next;
+}

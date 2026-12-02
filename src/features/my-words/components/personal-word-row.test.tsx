@@ -7,7 +7,7 @@ const mockDialog = jest.fn();
 jest.mock('../api', () => ({ useSetMyWord: jest.fn() }));
 jest.mock('@/lib/i18n', () => ({ translate: (key: string) => key }));
 jest.mock('@/components/ui/surface', () => ({ useColorMode: () => 'light' }));
-jest.mock('@/components/ui/icons', () => ({ BookIcon: () => null, FolderIcon: () => null, MoreVerticalIcon: () => null }));
+jest.mock('@/components/ui/icons', () => ({ BookIcon: () => null, MoreVerticalIcon: () => null, PlusIcon: () => null }));
 jest.mock('@/components/ui', () => {
   const RN = require('react-native');
   return { View: RN.View, Pressable: RN.Pressable, Text: RN.Text, showDialog: (...args: unknown[]) => mockDialog(...args), showErrorMessage: jest.fn(), showSuccessMessage: jest.fn() };
