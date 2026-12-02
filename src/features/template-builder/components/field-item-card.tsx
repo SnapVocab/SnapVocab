@@ -1,8 +1,8 @@
 import type { BuilderField, CardSide } from '../types';
 import * as React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import { MoreVerticalIcon, VolumeIcon } from '@/components/ui/icons';
-import { Text } from '@/components/ui/text';
 import { translate } from '@/lib/i18n/utils';
 
 type FieldItemCardProps = {
@@ -20,6 +20,7 @@ export function FieldItemCard({
   onMorePress,
   isCompact = false,
 }: FieldItemCardProps) {
+  const surface = useSurface();
   const getRoleLabel = () => {
     if (!field.semanticRole) {
       return translate('template_builder.unassigned_role');
@@ -45,10 +46,11 @@ export function FieldItemCard({
   };
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
-      activeOpacity={0.7}
-      className={`rounded-xl border border-line bg-neutral-50 shadow-sm dark:bg-neutral-800/80 ${
+      accessibilityRole="button"
+      accessibilityLabel={field.fieldLabel}
+      className={`rounded-xl border border-line bg-surface-raised active:bg-pressed ${
         isCompact ? 'p-2.5' : 'p-3'
       }`}
     >
@@ -73,7 +75,7 @@ export function FieldItemCard({
               )}
             </View>
             <Text
-              className="font-inter text-[11px] font-medium text-neutral-400 dark:text-neutral-400"
+              className="font-inter text-[11px] font-medium text-muted-foreground"
               numberOfLines={1}
             >
               {field.attributeName}
@@ -83,18 +85,20 @@ export function FieldItemCard({
 
         <View className="flex-row items-center">
           {field.audioAction && (
-            <View className="mr-1 rounded-lg bg-blue-100/80 p-1 dark:bg-blue-950/60">
-              <VolumeIcon color="#0284C7" width={14} height={14} />
+            <View className="mr-1 rounded-lg bg-info-50 p-1 dark:bg-info-500/15">
+              <VolumeIcon color={surface.isDark ? '#7CD3F9' : '#0284C7'} width={14} height={14} />
             </View>
           )}
 
-          <TouchableOpacity
+          <Pressable
             onPress={onMorePress ?? onPress}
             hitSlop={8}
-            className="p-1"
+            accessibilityRole="button"
+            accessibilityLabel={field.fieldLabel}
+            className="p-1 active:opacity-70"
           >
-            <MoreVerticalIcon color="#9CA3AF" width={20} height={20} />
-          </TouchableOpacity>
+            <MoreVerticalIcon color={surface.textMuted} width={20} height={20} />
+          </Pressable>
         </View>
       </View>
 
@@ -102,21 +106,21 @@ export function FieldItemCard({
       <View className="mt-2.5 flex-row flex-wrap items-center gap-1.5">
         {/* Role badge */}
         <View className="rounded-md bg-neutral-200/60 px-2 py-0.5 dark:bg-neutral-700">
-          <Text className="font-inter text-[10px] font-bold text-neutral-600 dark:text-neutral-300">
+          <Text className="font-inter text-[11px] font-bold text-neutral-600 dark:text-neutral-300">
             {getRoleLabel()}
           </Text>
         </View>
 
         {/* Font size badge */}
         <View className="rounded-md bg-neutral-200/60 px-1.5 py-0.5 dark:bg-neutral-700">
-          <Text className="font-inter text-[10px] font-extrabold text-neutral-600 dark:text-neutral-300">
+          <Text className="font-inter text-[11px] font-extrabold text-neutral-600 dark:text-neutral-300">
             {translate('template_builder.size_badge', { size: field.fontSize })}
           </Text>
         </View>
 
         {/* Alignment badge */}
         <View className="rounded-md bg-neutral-200/60 px-1.5 py-0.5 dark:bg-neutral-700">
-          <Text className="font-inter text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">
+          <Text className="font-inter text-[11px] font-semibold text-muted-foreground">
             {getAlignmentLabel()}
           </Text>
         </View>
@@ -125,11 +129,11 @@ export function FieldItemCard({
           <View className="rounded-md bg-amber-100/80 px-1.5 py-0.5 dark:bg-amber-950/40">
             <Text
               tx="template_builder.hide_if_empty_badge"
-              className="font-inter text-[10px] font-bold text-amber-700 dark:text-amber-400"
+              className="font-inter text-[11px] font-bold text-amber-700 dark:text-amber-400"
             />
           </View>
         )}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }

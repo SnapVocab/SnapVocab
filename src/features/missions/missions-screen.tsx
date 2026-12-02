@@ -275,7 +275,7 @@ export function MissionsScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        className="bg-background dark:bg-neutral-950"
+        className="bg-background"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 48 }}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={handleRefresh} />}
       >

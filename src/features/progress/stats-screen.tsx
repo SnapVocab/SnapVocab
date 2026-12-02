@@ -40,7 +40,7 @@ export function StatsScreen() {
   }, [queryClient]);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background dark:bg-neutral-950">
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background">
       <FocusAwareStatusBar />
 
       <ScreenHeader title={translate('progressUx.statsTitle')} onBack={() => router.back()} />

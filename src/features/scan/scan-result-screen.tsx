@@ -116,7 +116,7 @@ function ScanResultContent({ params }: { params: Params }) {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background dark:bg-neutral-950" edges={['top']}>
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background" edges={['top']}>
       <FocusAwareStatusBar />
       {header}
 

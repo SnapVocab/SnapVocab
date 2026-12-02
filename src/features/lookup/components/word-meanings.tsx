@@ -42,11 +42,11 @@ export function WordMeanings({ meanings }: WordMeaningsProps) {
       {groupedMeanings.map(group => (
         <View
           key={group.pos}
-          className="mb-3.5 rounded-3xl border border-line bg-white p-4 shadow-xs dark:bg-neutral-800"
+          className="mb-3.5 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface p-4"
         >
           {/* Part of speech badge */}
-          <View className="mb-3.5 items-center justify-center self-start rounded-lg bg-lime-100 px-3 py-1.5 dark:bg-lime-950/50">
-            <Text className="font-nunito text-xs/normal font-black tracking-wider text-lime-700 uppercase dark:text-lime-400">
+          <View className="mb-3.5 items-center justify-center self-start rounded-lg bg-primary-50 px-3 py-1.5 dark:bg-primary-500/15">
+            <Text className="font-nunito text-xs/normal font-black tracking-wider text-primary-700 uppercase dark:text-primary-300">
               {group.pos}
             </Text>
           </View>
@@ -55,12 +55,12 @@ export function WordMeanings({ meanings }: WordMeaningsProps) {
           <View className="gap-3">
             {group.items.map((item, idx) => (
               <View key={`${group.pos}-${item.definition}-${idx}`} className="flex-row items-start">
-                <View className="mt-0.5 size-5 items-center justify-center rounded-full bg-neutral-200/90 dark:bg-neutral-700">
+                <View className="mt-0.5 size-5 items-center justify-center rounded-full bg-surface-raised">
                   <Text className="font-inter text-[11px] font-bold text-neutral-600 dark:text-neutral-300">
                     {idx + 1}
                   </Text>
                 </View>
-                <Text className="ml-2.5 flex-1 font-inter text-sm/relaxed font-semibold text-slate-800 dark:text-neutral-100">
+                <Text className="ml-2.5 flex-1 font-inter text-sm/relaxed font-semibold text-foreground">
                   {item.definition}
                 </Text>
               </View>

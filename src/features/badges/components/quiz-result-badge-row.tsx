@@ -28,14 +28,14 @@ export function QuizResultBadgeRow() {
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={() => requestUnlock(items.map(i => i.id), 'reduced')}
-      className="mt-3 w-full flex-row items-center gap-2.5 rounded-2xl border-[1.5px] border-b-[3px] border-neutral-200 bg-white px-3 py-2.5 active:opacity-80"
+      className="mt-3 w-full flex-row items-center gap-2.5 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-3 py-2.5 active:bg-pressed"
     >
       <BadgeImage item={first} size={40} />
       <View className="flex-1">
-        <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy">{title}</Text>
-        <Text className="font-inter text-[14px] text-neutral-500">{translate('badges.quiz_row.hint')}</Text>
+        <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-white">{title}</Text>
+        <Text className="font-inter text-[13px] text-muted-foreground">{translate('badges.quiz_row.hint')}</Text>
       </View>
-      <Text className="font-nunito text-[14px] font-extrabold text-primary-800">{translate('badges.quiz_row.view')}</Text>
+      <Text className="font-nunito text-[14px] font-extrabold text-action">{translate('badges.quiz_row.view')}</Text>
     </Pressable>
   );
 }

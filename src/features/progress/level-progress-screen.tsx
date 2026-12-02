@@ -22,7 +22,7 @@ export function LevelProgressScreen() {
   const remainingXp = nextXp ? Math.max(0, nextXp - totalXp) : 0;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background dark:bg-neutral-950">
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background">
       <FocusAwareStatusBar />
 
       <ScreenHeader title={translate('progressUx.levelExperienceTitle')} onBack={() => router.back()} />

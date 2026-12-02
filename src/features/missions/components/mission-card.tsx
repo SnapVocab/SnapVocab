@@ -84,7 +84,7 @@ function ClaimableMissionCard({
           accessibilityState={{ busy: claiming, disabled: claimDisabled }}
           disabled={claimDisabled}
           onPress={onClaim}
-          className={`min-h-[42px] items-center justify-center rounded-[13px] border-b-4 border-b-brand-edge bg-brand active:translate-y-[2px] active:border-b-2 ${
+          className={`min-h-[42px] items-center justify-center rounded-[13px] border-b-4 border-b-brand-edge bg-brand active:translate-y-[2px] ${
             compact ? 'min-w-[68px] px-3' : 'min-w-[82px] px-4'
           }`}
         >
