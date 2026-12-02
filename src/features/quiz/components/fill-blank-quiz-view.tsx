@@ -7,15 +7,13 @@ import {
   ActivityIndicator,
   Dimensions,
   Easing,
-  Pressable,
   Animated as RNAnimated,
   ScrollView,
-  Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -44,6 +42,7 @@ export type FillBlankQuizViewProps = {
 };
 
 export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewProps) {
+  const surface = useSurface();
   const { width } = Dimensions.get('window');
   const questions = quiz.questions || [];
 
@@ -222,16 +221,15 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
 
       {/* 1. TOP BAR */}
       <View className="z-10 flex-row items-center justify-between border-b border-line bg-background px-4 py-3">
-        <TouchableOpacity
+        <Pressable
           onPress={() => setShowExitModal(true)}
           accessibilityRole="button"
           accessibilityLabel={translate('quiz.exit')}
           hitSlop={8}
-          activeOpacity={0.7}
-          className="-ml-2 size-10 items-center justify-center rounded-full"
+          className="-ml-2 size-11 items-center justify-center rounded-full active:bg-pressed"
         >
-          <CloseIcon size={24} className="text-neutral-500 dark:text-neutral-400" />
-        </TouchableOpacity>
+          <CloseIcon size={24} color={surface.textMuted} />
+        </Pressable>
 
         <View className="mx-3 flex-1">
           <View className="h-3 w-full overflow-hidden rounded-full bg-line">
@@ -249,14 +247,14 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
         </View>
 
         {/* Live Stopwatch Badge */}
-        <View className="mr-2 flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 shadow-sm">
-          <ClockIcon size={13} className="text-amber-600 dark:text-amber-300" />
+        <View className="mr-2 flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1">
+          <ClockIcon size={13} color={surface.isDark ? '#FCD34D' : '#D97706'} />
           <Text className="font-inter text-[12px] font-bold text-neutral-600 tabular-nums dark:text-neutral-300">
             {formatTimer(elapsedSeconds)}
           </Text>
         </View>
 
-        <Text className="text-right font-nunito text-[15px] font-extrabold text-neutral-500 tabular-nums dark:text-neutral-400">
+        <Text className="text-right font-nunito text-[15px] font-extrabold text-muted-foreground tabular-nums">
           {currentIndex + 1}
           /
           {questions.length}
@@ -275,7 +273,7 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
           {/* MASCOT WITH SPEECH BUBBLE */}
           <View className="mb-4 flex-row items-center justify-center gap-2">
             <Snapy pose={mascotPose} animation={mascotAnim} style={{ width: 85, height: 85 }} />
-            <View className="relative max-w-[210px] rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5 shadow-sm">
+            <View className="relative max-w-[210px] rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5">
               <Text className="font-nunito text-[13px] font-extrabold text-mascot-navy dark:text-neutral-50">
                 {bubbleText}
               </Text>
@@ -286,28 +284,28 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
           {/* QUESTION CARD */}
           <RNAnimated.View
             style={{ transform: [{ translateX: shakeAnim }] }}
-            className="mb-4 rounded-3xl border-2 border-line bg-surface p-5 shadow-sm"
+            className="mb-4 rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5"
           >
             <View className="mb-3 flex-row items-center justify-between">
               <View className="flex-row items-center gap-1.5">
-                <EditIcon size={16} className="text-amber-500" />
+                <EditIcon size={16} color={surface.isDark ? '#FCD34D' : '#D97706'} />
                 <Text className="font-inter text-[12px] font-bold tracking-wider text-amber-600 uppercase dark:text-amber-300">
                   {translate('quiz.fill_missing_word')}
                 </Text>
               </View>
 
-              <TouchableOpacity
+              <Pressable
                 onPress={handlePlayAudio}
                 accessibilityRole="button"
                 accessibilityLabel={translate('quiz.listen_sentence')}
-                activeOpacity={0.7}
+                hitSlop={6}
                 className={cn(
-                  'size-10 items-center justify-center rounded-xl border',
+                  'size-11 items-center justify-center rounded-xl border active:bg-pressed',
                   isSpeaking ? 'border-primary-300 bg-primary-100 dark:border-primary-500/40 dark:bg-primary-500/15' : 'border-line bg-surface-raised',
                 )}
               >
-                <VolumeIcon size={20} className={isSpeaking ? 'text-primary-600 dark:text-primary-300' : 'text-neutral-500 dark:text-neutral-400'} />
-              </TouchableOpacity>
+                <VolumeIcon size={20} color={isSpeaking ? surface.action : surface.textMuted} />
+              </Pressable>
             </View>
 
             {/* Prompt sentence */}
@@ -317,8 +315,8 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
           </RNAnimated.View>
 
           {/* TEXT INPUT AREA */}
-          <View className="mb-4 rounded-2xl border-2 border-line bg-surface p-4 shadow-sm">
-            <Text className="mb-2 font-inter text-[12px] font-bold text-neutral-400 uppercase">
+          <View className="mb-4 rounded-2xl border-2 border-line bg-surface p-4">
+            <Text className="mb-2 font-inter text-[12px] font-bold text-muted-foreground uppercase">
               {translate('quiz.enter_word')}
             </Text>
             <TextInput
@@ -330,14 +328,14 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
               onSubmitEditing={handleCheck}
               returnKeyType="done"
               placeholder={translate('quiz.fill_placeholder')}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={surface.textMuted}
               editable={checkState === 'IDLE' && !checkMutation.isPending && !answerLocked}
               autoCapitalize="none"
               autoCorrect={false}
               className={cn(
                 'h-12 rounded-xl border-2 px-4 font-nunito text-[16px] font-bold text-mascot-navy dark:text-neutral-50',
                 checkState === 'IDLE'
-                  ? 'border-line bg-surface-raised focus:border-amber-500 focus:bg-white'
+                  ? 'border-line bg-surface-raised focus:border-amber-500 focus:bg-surface'
                   : checkState === 'CORRECT'
                     ? 'border-success-500 bg-success-50 text-success-800 dark:bg-success-500/15 dark:text-success-300'
                     : 'border-error-500 bg-error-50 text-error-800 dark:bg-error-500/15 dark:text-error-300',
@@ -361,28 +359,29 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
           <Pressable
             onPress={handleCheck}
             disabled={!inputText.trim() || checkMutation.isPending}
+            accessibilityRole="button"
             className={cn(
               'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4',
               inputText.trim() && !checkMutation.isPending
-                ? 'border-amber-700 bg-amber-500 active:translate-y-px active:border-b-2'
-                : 'border-edge bg-muted',
+                ? 'border-amber-700 bg-amber-500 active:translate-y-px'
+                : 'border-disabled-edge bg-disabled',
             )}
           >
             {checkMutation.isPending ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color="#451A03" />
             ) : (
               <>
                 <Text
                   className={cn(
                     'font-nunito text-[16px] font-extrabold uppercase',
-                    inputText.trim() ? 'text-amber-950' : 'text-neutral-400',
+                    inputText.trim() ? 'text-amber-950' : 'text-on-disabled',
                   )}
                 >
                   {answerLocked ? translate('quiz.resend') : translate('quiz.check')}
                 </Text>
                 <ArrowRightIcon
                   size={18}
-                  className={inputText.trim() ? 'text-amber-950' : 'text-neutral-400'}
+                  color={inputText.trim() ? '#451A03' : (surface.isDark ? '#A3AAB6' : '#5F6577')}
                 />
               </>
             )}
@@ -435,8 +434,9 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
           <Pressable
             onPress={handleNext}
             disabled={finishQuiz.isPending}
+            accessibilityRole="button"
             className={cn(
-              'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 active:translate-y-px active:border-b-2',
+              'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 active:translate-y-px',
               checkState === 'CORRECT'
                 ? 'border-success-800 bg-success-700'
                 : 'border-error-800 bg-error-600',

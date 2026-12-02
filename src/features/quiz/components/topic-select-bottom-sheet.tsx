@@ -5,18 +5,18 @@ import * as React from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSurface } from '@/components/ui';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import { AppBottomSheetModal } from '@/components/ui/app-bottom-sheet-modal';
 import {
+  BookIcon,
   CheckCircleIcon,
   CloseIcon,
   SearchIcon,
+  TargetIcon,
 } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -108,25 +108,32 @@ export function TopicSelectBottomSheet({
             <Pressable
               onPress={handleClose}
               hitSlop={8}
-              className="size-9 items-center justify-center rounded-full bg-neutral-100 active:bg-pressed dark:bg-neutral-800"
+              accessibilityRole="button"
+              accessibilityLabel={translate('scan.close')}
+              className="size-10 items-center justify-center rounded-full bg-surface-raised active:bg-pressed"
             >
-              <CloseIcon size={16} className="text-neutral-500 dark:text-neutral-300" />
+              <CloseIcon size={16} color={surface.textMuted} />
             </Pressable>
           </View>
 
           {/* Search bar */}
-          <View className="mt-3.5 flex-row items-center rounded-xl border border-line bg-neutral-50 px-3 py-2 dark:bg-neutral-800">
-            <SearchIcon size={18} className="text-neutral-400 dark:text-neutral-300" />
+          <View className="mt-3.5 flex-row items-center rounded-xl border border-line bg-surface-raised px-3 py-2">
+            <SearchIcon size={18} color={surface.textMuted} />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder={translate('quiz.search_topic_placeholder')}
               placeholderTextColor={surface.textMuted}
-              className="ml-2 flex-1 p-0 font-inter text-[13.5px] text-neutral-800 dark:text-white"
+              className="ml-2 flex-1 p-0 font-inter text-[13.5px] text-foreground"
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery('')} hitSlop={6}>
-                <CloseIcon size={14} className="text-neutral-400 dark:text-neutral-300" />
+              <Pressable
+                onPress={() => setSearchQuery('')}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={translate('lookup.clear')}
+              >
+                <CloseIcon size={14} color={surface.textMuted} />
               </Pressable>
             )}
           </View>
@@ -143,20 +150,22 @@ export function TopicSelectBottomSheet({
         >
           {isLoading ? (
             <View className="items-center justify-center py-12">
-              <ActivityIndicator size="large" color="#3B82F6" />
-              <Text className="mt-3 font-inter text-[13px] font-medium text-neutral-500 dark:text-neutral-400">
+              <ActivityIndicator size="large" color={surface.action} />
+              <Text className="mt-3 font-inter text-[13px] font-medium text-muted-foreground">
                 {translate('quiz.topics_loading')}
               </Text>
             </View>
           ) : filteredTopics.length === 0 ? (
             <View className="items-center justify-center py-12">
-              <Text className="text-[32px]">📚</Text>
-              <Text className="mt-2 text-center font-nunito text-[16px] font-extrabold text-mascot-navy dark:text-white">
+              <View className="size-14 items-center justify-center rounded-2xl border border-line bg-surface-raised">
+                <BookIcon size={26} color={surface.textMuted} />
+              </View>
+              <Text className="mt-3 text-center font-nunito text-[16px] font-extrabold text-mascot-navy dark:text-white">
                 {searchQuery.trim()
                   ? translate('quiz.no_topic_match')
                   : translate('quiz.no_topics')}
               </Text>
-              <Text className="mt-1 px-4 text-center font-inter text-[12.5px] font-medium text-neutral-500 dark:text-neutral-400">
+              <Text className="mt-1 px-4 text-center font-inter text-[12.5px] font-medium text-muted-foreground">
                 {searchQuery.trim()
                   ? translate('quiz.try_another_search')
                   : translate('quiz.no_topics_hint')}
@@ -170,11 +179,14 @@ export function TopicSelectBottomSheet({
                   <Pressable
                     key={topic.id}
                     onPress={() => handleSelect(topic)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={topic.name}
+                    accessibilityState={{ selected: isSelected }}
                     className={cn(
-                      'flex-row items-center justify-between rounded-2xl border-2 p-3.5 transition-all active:scale-[0.99]',
+                      'flex-row items-center justify-between rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-px',
                       isSelected
-                        ? 'border-primary-500 bg-primary-50/70 dark:border-primary-700 dark:bg-primary-500/15'
-                        : 'border-line bg-surface active:bg-pressed',
+                        ? 'border-primary-500 border-b-primary-600 bg-primary-50/70 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                        : 'border-line border-b-edge bg-surface active:bg-pressed',
                     )}
                   >
                     <View className="flex-1 flex-row items-center gap-3 pr-2">
@@ -183,10 +195,10 @@ export function TopicSelectBottomSheet({
                           'size-10 items-center justify-center rounded-xl border',
                           isSelected
                             ? 'border-primary-200 bg-surface dark:border-primary-800'
-                            : 'border-line bg-neutral-50 dark:bg-neutral-800',
+                            : 'border-line bg-surface-raised',
                         )}
                       >
-                        <Text className="text-[20px]">🎯</Text>
+                        <TargetIcon size={18} color={isSelected ? surface.action : surface.textMuted} />
                       </View>
                       <View className="flex-1">
                         <Text
@@ -199,9 +211,9 @@ export function TopicSelectBottomSheet({
                           {topic.name}
                         </Text>
                         <View className="flex-row items-center gap-1.5">
-                          <View className="max-w-[180px] shrink rounded-md bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">
+                          <View className="max-w-[180px] shrink rounded-md bg-surface-raised px-1.5 py-0.5">
                             <Text
-                              className="font-inter text-[10.5px] font-medium text-neutral-500 dark:text-neutral-300"
+                              className="font-inter text-[11px] font-medium text-neutral-600 dark:text-neutral-300"
                               numberOfLines={1}
                             >
                               {topic.parentName ? `${topic.collectionName} › ${topic.parentName}` : topic.collectionName}
@@ -209,7 +221,7 @@ export function TopicSelectBottomSheet({
                           </View>
                           {topic.translation && (
                             <Text
-                              className="font-inter text-[11.5px] font-medium text-neutral-400 dark:text-neutral-400"
+                              className="font-inter text-[11.5px] font-medium text-muted-foreground"
                               numberOfLines={1}
                             >
                               ·
@@ -223,8 +235,8 @@ export function TopicSelectBottomSheet({
 
                     <View className="size-6 shrink-0 items-center justify-center">
                       {isSelected ? (
-                        <View className="size-6 items-center justify-center rounded-full bg-primary-500">
-                          <CheckCircleIcon size={14} color="#FFFFFF" />
+                        <View className="size-6 items-center justify-center rounded-full bg-brand">
+                          <CheckCircleIcon size={14} color={surface.onBrand} />
                         </View>
                       ) : (
                         <View className="size-5 rounded-full border-2 border-edge" />

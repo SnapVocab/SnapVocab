@@ -7,14 +7,12 @@ import {
   ActivityIndicator,
   Dimensions,
   Easing,
-  Pressable,
   Animated as RNAnimated,
   ScrollView,
-  Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -47,6 +45,7 @@ export type MultipleChoiceQuizViewProps = {
 
 /** Also plays LISTENING quizzes: the prompt is a sound to hear and the options are English spellings. */
 export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoiceQuizViewProps) {
+  const surface = useSurface();
   const questions = quiz.questions || [];
   const listening = quiz.mode === 'LISTENING';
 
@@ -270,21 +269,20 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
       {/* 1. TOP PROGRESS BAR & LIVE STOPWATCH */}
       <RNAnimated.View style={{ opacity: contentOpacity }}>
         <View className="z-10 flex-row items-center justify-between border-b border-line bg-background px-4 py-3">
-          <TouchableOpacity
+          <Pressable
             onPress={() => setShowExitModal(true)}
             accessibilityRole="button"
             accessibilityLabel={translate('quiz.exit')}
             hitSlop={8}
-            activeOpacity={0.7}
-            className="-ml-2 size-10 items-center justify-center rounded-full"
+            className="-ml-2 size-11 items-center justify-center rounded-full active:bg-pressed"
           >
-            <CloseIcon size={24} className="text-neutral-500 dark:text-neutral-400" />
-          </TouchableOpacity>
+            <CloseIcon size={24} color={surface.textMuted} />
+          </Pressable>
 
           <View className="mx-3 flex-1">
             <View className="h-3 w-full overflow-hidden rounded-full bg-line">
               <View
-                className="h-full rounded-full bg-primary-500"
+                className="h-full rounded-full bg-brand"
                 style={{
                   width: `${
                     checkState === 'IDLE'
@@ -297,14 +295,14 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
           </View>
 
           {/* Live Stopwatch Badge */}
-          <View className="mr-2 flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 shadow-sm">
-            <ClockIcon size={13} className="text-primary-600 dark:text-primary-300" />
+          <View className="mr-2 flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1">
+            <ClockIcon size={13} color={surface.action} />
             <Text className="font-inter text-[12px] font-bold text-neutral-600 tabular-nums dark:text-neutral-300">
               {formatTimer(elapsedSeconds)}
             </Text>
           </View>
 
-          <Text className="text-right font-nunito text-[15px] font-extrabold text-neutral-500 tabular-nums dark:text-neutral-400">
+          <Text className="text-right font-nunito text-[15px] font-extrabold text-muted-foreground tabular-nums">
             {currentIndex + 1}
             /
             {questions.length}
@@ -342,15 +340,16 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
 
           {/* QUESTION TEXT */}
           <RNAnimated.View style={{ opacity: contentOpacity, transform: [{ translateY: contentTranslateY }] }}>
-            <View className="mb-2 flex-row items-center justify-between">
-              <Text className="font-inter text-[13px] font-bold tracking-wide text-neutral-400 uppercase">
+            <View className="mb-2 flex-row items-center justify-between gap-2">
+              <Text className="shrink font-inter text-[13px] font-bold tracking-wide text-muted-foreground uppercase">
                 {listening
                   ? translate('quiz.listening_prompt')
                   : quiz.direction === 'VI_EN' ? translate('quiz.choose_english_word') : translate('quiz.choose_vietnamese_meaning')}
               </Text>
-              <View className="rounded-md bg-muted px-2 py-0.5">
-                <Text className="font-inter text-[10px] font-bold text-neutral-500 dark:text-neutral-400">
-                  {listening ? '🎧 ➔ 🇬🇧' : quiz.direction === 'VI_EN' ? '🇻🇳 ➔ 🇬🇧' : '🇬🇧 ➔ 🇻🇳'}
+              <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-0.5">
+                {listening && <VolumeIcon size={12} color={surface.textMuted} />}
+                <Text className="font-inter text-[11px] font-bold text-muted-foreground">
+                  {listening ? 'EN' : quiz.direction === 'VI_EN' ? 'VI → EN' : 'EN → VI'}
                 </Text>
               </View>
             </View>
@@ -369,27 +368,27 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
                   />
                 )
               : (
-                  <View className="mb-1.5 flex-row items-center justify-between rounded-2xl border-2 border-line bg-surface p-4">
+                  <View className="mb-1.5 flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface p-4">
                     <View className="flex-1 pr-2">
                       <Text className="font-nunito text-[28px] leading-tight font-extrabold text-mascot-navy dark:text-neutral-50">
                         {currentQ?.prompt}
                       </Text>
                     </View>
 
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => speak(currentQ?.prompt || '', { lang: quiz.direction === 'VI_EN' ? 'vi' : 'en' })}
                       accessibilityRole="button"
                       accessibilityLabel={translate('quiz.listen_pronunciation')}
-                      activeOpacity={0.7}
+                      hitSlop={6}
                       className={cn(
-                        'size-12 items-center justify-center rounded-2xl border',
+                        'size-12 items-center justify-center rounded-2xl border active:bg-pressed',
                         isSpeaking
                           ? 'scale-105 border-primary-300 bg-primary-100 dark:border-primary-500/40 dark:bg-primary-500/15'
                           : 'border-info-200 bg-info-50 dark:border-info-500/40 dark:bg-info-500/15',
                       )}
                     >
-                      <VolumeIcon size={24} className={isSpeaking ? 'text-primary-600 dark:text-primary-300' : 'text-info-500'} />
-                    </TouchableOpacity>
+                      <VolumeIcon size={24} color={isSpeaking ? surface.action : (surface.isDark ? '#7CD3F9' : '#0B8FCE')} />
+                    </Pressable>
                   </View>
                 )}
           </RNAnimated.View>
@@ -401,7 +400,7 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
               const isSubmitted = checkState !== 'IDLE';
               const isCorrectOption = opt.key === correctOptionKey;
 
-              let containerStyle = 'bg-surface border-line border-b-[4px]';
+              let containerStyle = 'bg-surface border-line border-b-edge border-b-[4px]';
               let textStyle = 'text-mascot-navy dark:text-neutral-50';
 
               if (isSubmitted) {
@@ -420,7 +419,7 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
                 }
               }
               else if (isSelected) {
-                containerStyle = 'bg-primary-50 dark:bg-primary-500/15 border-primary-500 border-b-[4px]';
+                containerStyle = 'bg-primary-50 dark:bg-primary-500/15 border-primary-500 border-b-primary-600 dark:border-[#7FA35E] dark:border-b-[#557044] border-b-[4px]';
                 textStyle = 'text-primary-800 dark:text-primary-300';
               }
 
@@ -436,7 +435,7 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
                     }],
                   }}
                 >
-                  <TouchableOpacity
+                  <Pressable
                     onPress={() => {
                       setSelectedOptKey(opt.key);
                       setAnswerNotice(null);
@@ -444,8 +443,7 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
                     disabled={isSubmitted || checkMutation.isPending || answerLocked}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: isSelected, disabled: isSubmitted || answerLocked }}
-                    activeOpacity={0.85}
-                    className={cn('flex-row items-center rounded-2xl border-2 p-4', containerStyle)}
+                    className={cn('flex-row items-center rounded-2xl border-2 p-4 active:translate-y-px', containerStyle)}
                   >
                     <View
                       className={cn(
@@ -474,7 +472,7 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
                         <CheckCircleIcon size={16} color="#FFFFFF" />
                       )}
                       {!isSelected && !isSubmitted && (
-                        <Text className="text-[12px] font-bold text-neutral-400">
+                        <Text className="text-[12px] font-bold text-muted-foreground">
                           {String.fromCharCode(65 + idx)}
                         </Text>
                       )}
@@ -483,7 +481,7 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
                     <Text className={cn('flex-1 font-inter text-[15px] font-bold', textStyle)}>
                       {opt.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </RNAnimated.View>
               );
             })}
@@ -505,28 +503,29 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
           <Pressable
             onPress={handleCheck}
             disabled={!selectedOptKey || checkMutation.isPending}
+            accessibilityRole="button"
             className={cn(
               'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4',
               selectedOptKey && !checkMutation.isPending
-                ? 'border-brand-edge bg-brand active:translate-y-px active:border-b-2'
-                : 'border-edge bg-muted',
+                ? 'border-brand-edge bg-brand active:translate-y-px active:bg-brand-pressed'
+                : 'border-disabled-edge bg-disabled',
             )}
           >
             {checkMutation.isPending ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={surface.onBrand} />
             ) : (
               <>
                 <Text
                   className={cn(
                     'font-nunito text-[16px] font-extrabold uppercase',
-                    selectedOptKey ? 'text-on-brand' : 'text-neutral-400',
+                    selectedOptKey ? 'text-on-brand' : 'text-on-disabled',
                   )}
                 >
                   {answerLocked ? translate('quiz.resend') : translate('quiz.check')}
                 </Text>
                 <ArrowRightIcon
                   size={18}
-                  className={selectedOptKey ? 'text-on-brand' : 'text-neutral-400'}
+                  color={selectedOptKey ? surface.onBrand : (surface.isDark ? '#A3AAB6' : '#5F6577')}
                 />
               </>
             )}
@@ -580,8 +579,9 @@ export function MultipleChoiceQuizView({ quiz, onExit, onResync }: MultipleChoic
           <Pressable
             onPress={handleNext}
             disabled={finishQuiz.isPending}
+            accessibilityRole="button"
             className={cn(
-              'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 active:translate-y-px active:border-b-2',
+              'h-13 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 active:translate-y-px',
               checkState === 'CORRECT'
                 ? 'border-success-800 bg-success-700'
                 : 'border-error-800 bg-error-600',
