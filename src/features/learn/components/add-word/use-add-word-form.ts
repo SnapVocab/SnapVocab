@@ -24,7 +24,8 @@ export function useAddWordForm(
   );
   const [errors, setErrors] = React.useState<Record<string, any>>({});
   const [isLookingUp, setIsLookingUp] = React.useState(false);
-  // What the last dictionary fill wrote, so picking another word replaces it instead of keeping the old meaning.
+  // What the last dictionary fill wrote, so picking another word replaces it
+  // instead of keeping the old meaning.
   const lastFill = React.useRef<Record<string, string>>({});
 
   const initializedFormKeyRef = React.useRef<string | null>(null);

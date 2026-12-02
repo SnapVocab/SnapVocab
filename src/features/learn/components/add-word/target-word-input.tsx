@@ -25,7 +25,8 @@ function same(a: string, b: string) {
 }
 
 /**
- * The card's TARGET_WORD field: dictionary suggestions while typing, and picking one fills meaning, IPA and
+ * The card's TARGET_WORD field: dictionary suggestions while typing, and picking one fills
+ * meaning, IPA and
  * examples, so a word added from the Learn tab is not typed in by hand field by field.
  */
 export function TargetWordInput({ label, value, onChange, error, onPick, isLookupLoading }: Props) {

@@ -9,7 +9,8 @@ import { useCollections, useInfiniteCollectionTopics } from '@/features/learn/ap
 import { fetchDefaultTopic, rememberSaveDestination, useSaveDestination } from '@/features/learn/save-destination';
 import { DestinationRow } from '@/features/my-words/components/destination-row';
 import { translate } from '@/lib/i18n';
-import { addWordParams, RecentTopicCard } from './recent-topic-card';
+import { addWordParams } from './add-word-params';
+import { RecentTopicCard } from './recent-topic-card';
 
 const screenStyle = { flex: 1 };
 
@@ -180,7 +181,14 @@ export function SaveWordScreen() {
           contentContainerClassName="grow pb-4"
           ListHeaderComponent={(
             <View>
-              {showRecent && recent && <RecentTopicCard recent={recent} word={word!} wordId={wordId!} scanRequestId={scanRequestId} />}
+              {showRecent && recent && (
+                <RecentTopicCard
+                  recent={recent}
+                  word={word!}
+                  wordId={wordId!}
+                  scanRequestId={scanRequestId}
+                />
+              )}
               <Text className="p-4 font-nunito text-sm font-extrabold text-neutral-600 dark:text-neutral-300" tx={showRecent ? 'my_words.or_choose_topic' : 'my_words.own_collections'} />
             </View>
           )}

@@ -5,7 +5,9 @@ import { TargetWordInput } from '../target-word-input';
 
 jest.mock('@/features/lookup/api', () => ({ useWordSuggestions: jest.fn() }));
 jest.mock('@/lib/i18n', () => ({ translate: (key: string) => key }));
-jest.mock('@/components/ui/surface', () => ({ useSurface: () => ({ action: '#000', text: '#000', textMuted: '#666' }) }));
+jest.mock('@/components/ui/surface', () => ({
+  useSurface: jest.fn(() => ({ action: '#000', text: '#000', textMuted: '#666' })),
+}));
 jest.mock('@/components/ui/icons', () => ({ SearchIcon: () => null }));
 jest.mock('@/components/ui', () => {
   const RN = require('react-native');

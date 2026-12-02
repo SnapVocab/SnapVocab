@@ -8,20 +8,7 @@ import { useQuickSaveWord } from '@/features/learn/quick-save';
 import { forgetSaveDestination, isDestinationGone } from '@/features/learn/save-destination';
 import { client } from '@/lib/api';
 import { translate } from '@/lib/i18n';
-
-/** Route params of the add-word form for a word going into `target`. */
-export function addWordParams(target: SaveDestination, { word, wordId, scanRequestId }: { word?: string; wordId?: string; scanRequestId?: string }) {
-  return {
-    topicId: String(target.topicId),
-    topicName: target.topicName,
-    collectionId: String(target.collectionId),
-    collectionName: target.collectionName,
-    ...(word ? { word } : {}),
-    ...(wordId ? { wordId } : {}),
-    ...(target.activeTemplateId ? { activeTemplateId: String(target.activeTemplateId) } : {}),
-    ...(scanRequestId ? { scanRequestId } : {}),
-  };
-}
+import { addWordParams } from './add-word-params';
 
 type Props = {
   recent: SaveDestination;
@@ -31,7 +18,8 @@ type Props = {
 };
 
 /**
- * "Chủ đề lưu gần nhất": one tap saves the word there the way a scan result does, filled from the dictionary and
+ * "Chủ đề lưu gần nhất": one tap saves the word there the way a scan result does, filled from the
+ * dictionary and
  * without the form. The form opens only when that topic needs something the dictionary cannot fill.
  */
 export function RecentTopicCard({ recent, word, wordId, scanRequestId }: Props) {

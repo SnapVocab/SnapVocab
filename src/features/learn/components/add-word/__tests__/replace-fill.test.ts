@@ -22,8 +22,10 @@ const schema: TopicSchemaDTO = {
 const apple = { word: 'apple', langCode: 'vi', translations: [{ translation: 'quả táo' }], pronunciations: [{ ipa: '/ˈæp.əl/' }], meanings: [{ definition: 'a round fruit' }, { definition: 'a tree' }] } as unknown as LookupResultDTO;
 const pear = { word: 'pear', langCode: 'vi', translations: [{ translation: 'quả lê' }], pronunciations: [{ ipa: '/peər/' }], meanings: [{ definition: 'a sweet fruit' }] } as unknown as LookupResultDTO;
 
-/** One pick the way useAddWordForm does it: take back the last fill, fill again, remember what was written. */
-function pick({ data, filled }: { data: Record<string, any>; filled: Record<string, string> }, entry: LookupResultDTO, typed: string) {
+/** One pick the way useAddWordForm does it: take back the last fill, fill again, remember it. */
+type Picked = { data: Record<string, any>; filled: Record<string, string> };
+
+function pick({ data, filled }: Picked, entry: LookupResultDTO, typed: string) {
   const typedIn = { ...data, main: { ...data.main, word: typed } };
   const base = withoutFill(schema, typedIn, filled);
   const next = prefillLookup(schema, base, entry);

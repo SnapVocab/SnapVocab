@@ -17,7 +17,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/features/learn/api', () => ({ useCollections: jest.fn(), useInfiniteCollectionTopics: jest.fn() }));
 jest.mock('@/features/learn/save-destination', () => ({ fetchDefaultTopic: jest.fn(), rememberSaveDestination: jest.fn(), useSaveDestination: jest.fn(() => null), forgetSaveDestination: jest.fn(), isDestinationGone: () => false }));
 const mockQuickSave = jest.fn();
-jest.mock('@/features/learn/quick-save', () => ({ useQuickSaveWord: () => mockQuickSave }));
+jest.mock('@/features/learn/quick-save', () => ({ useQuickSaveWord: jest.fn(() => mockQuickSave) }));
 jest.mock('@/lib/api', () => ({ client: jest.fn() }));
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
 jest.mock('@/lib/i18n', () => ({ translate: (key: string) => key }));
@@ -147,7 +147,8 @@ describe('saving a scanned word', () => {
     expect(screen.getByText('my_words.or_choose_topic')).toBeTruthy();
     fireEvent.press(screen.getByTestId('save-recent-confirm'));
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
-    expect(mockQuickSave.mock.calls[0][0]).toEqual(expect.objectContaining({ destination: expect.objectContaining({ topicId: 42 }) }));
+    expect(mockQuickSave.mock.calls[0][0])
+      .toEqual(expect.objectContaining({ destination: expect.objectContaining({ topicId: 42 }) }));
     expect(mockReplace).not.toHaveBeenCalled();
   });
 

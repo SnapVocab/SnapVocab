@@ -108,7 +108,8 @@ export function AddWordScreen() {
   const canAddAnother = !isEditing && !word;
   const addAnother = React.useRef(false);
 
-  const { lookupStatus, duplicateWord, pickWord, resetPick } = useWordPick(numTopicId, isEditing, handleQuickLookup);
+  const pick = useWordPick(numTopicId, isEditing, handleQuickLookup);
+  const { lookupStatus, pickWord, resetPick } = pick;
 
   const prefilled = React.useRef(false);
   React.useEffect(() => {
@@ -187,6 +188,7 @@ export function AddWordScreen() {
   const sortedGroups = React.useMemo(() => {
     return [...(topicSchema?.groups || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   }, [topicSchema?.groups]);
+  const typedWord = targetWordIn(sortedGroups, formData);
 
   return (
     <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background">
@@ -271,7 +273,7 @@ export function AddWordScreen() {
                   {(canPrefill || isResolvingPrefill) && lookupStatus?.outcome !== 'filled' && <Button tx="my_words.prefill_retry" variant="white" loading={isLookingUp || isResolvingPrefill} onPress={() => void pickWord(word, wordId ? Number(wordId) : undefined)} />}
                 </View>
               )}
-              <LookupStatus status={lookupStatus} duplicateWord={duplicateWord} topicName={topicName} typedWord={targetWordIn(sortedGroups, formData)} />
+              <LookupStatus pick={pick} topicName={topicName} typedWord={typedWord} />
               {sortedGroups.length === 0 && <Text className="py-6 text-center text-base text-neutral-600 dark:text-neutral-300" tx="my_words.no_schema" />}
               {sortedGroups.map((group) => {
                 if (!group.multiple) {
@@ -284,7 +286,7 @@ export function AddWordScreen() {
                         handleSingleFieldChange(group.name, fieldName, value)}
                       errors={errors[group.name]}
                       onSpeak={speak}
-                      onLookup={isEditing ? undefined : (text, pickedId) => void pickWord(text, pickedId)}
+                      onLookup={isEditing ? undefined : pick.onLookup}
                       isLookupLoading={isLookingUp}
                     />
                   );
@@ -362,24 +364,32 @@ function AddWordFooter({ isEditing, canAddAnother, submitting, disabled, onSave,
 export default AddWordScreen;
 
 /** The word in the card's TARGET_WORD field, or null when the topic's template binds none. */
-function targetWordIn(groups: { name: string; multiple?: boolean; attributes: { name: string; semanticRole?: string | null }[] }[], formData: Record<string, any>): string | null {
+type FormGroup = {
+  name: string;
+  multiple?: boolean;
+  attributes: { name: string; semanticRole?: string | null }[];
+};
+
+function targetWordIn(groups: FormGroup[], formData: Record<string, any>): string | null {
   const group = groups.find(item => !item.multiple && item.attributes.some(attr => attr.semanticRole === 'TARGET_WORD'));
   const attribute = group?.attributes.find(attr => attr.semanticRole === 'TARGET_WORD');
   return group && attribute ? String(formData[group.name]?.[attribute.name] ?? '') : null;
 }
 
-/** One line under the header: what the dictionary filled, that it has no such word, or that the topic already has it. */
-function LookupStatus({ status: lastStatus, duplicateWord: lastDuplicate, topicName, typedWord }: {
-  status: LookupStatusValue;
-  duplicateWord: string | null;
+/**
+ * One line under the header: what the dictionary filled, that it has no such word, or that
+ * the topic already has it.
+ */
+function LookupStatus({ pick, topicName, typedWord }: {
+  pick: { lookupStatus: LookupStatusValue; duplicateWord: string | null };
   topicName: string;
   /** The word in the field now: a line about a word the learner has since typed over is stale. */
   typedWord: string | null;
 }) {
   const current = (text: string | null | undefined) => !!text
     && (typedWord === null || text.trim().toLowerCase() === typedWord.trim().toLowerCase());
-  const status = current(lastStatus?.word) ? lastStatus : null;
-  const duplicateWord = current(lastDuplicate) ? lastDuplicate : null;
+  const status = current(pick.lookupStatus?.word) ? pick.lookupStatus : null;
+  const duplicateWord = current(pick.duplicateWord) ? pick.duplicateWord : null;
   if (duplicateWord) {
     return (
       <View className="mb-4 flex-row items-start gap-2.5 rounded-2xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/40 dark:bg-warning-500/15" testID="add-word-duplicate">

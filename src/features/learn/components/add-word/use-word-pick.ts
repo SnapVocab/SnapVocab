@@ -5,8 +5,9 @@ import { client } from '@/lib/api';
 export type LookupStatusValue = { word: string; outcome: LookupOutcome } | null;
 
 /**
- * Picking the card's word in the add-word form: fill it from the dictionary and, at the same time, ask whether the
- * topic already holds it (AF-07.1), so the learner hears "already in this topic" now, not after filling everything in.
+ * Picking the card's word in the add-word form: fill it from the dictionary and, at the same time,
+ * ask whether the topic already holds it (AF-07.1), so the learner hears "already in this topic"
+ * now, not after filling everything in.
  */
 export function useWordPick(
   topicId: number | undefined,
@@ -35,10 +36,15 @@ export function useWordPick(
     setLookupStatus(outcome ? { word: text.trim(), outcome } : null);
   }, [checkDuplicate, lookup]);
 
+  /** For the TARGET_WORD field: a suggestion picked or the search button pressed. */
+  const onLookup = React.useCallback((text: string, wordId?: number) => {
+    void pickWord(text, wordId);
+  }, [pickWord]);
+
   const resetPick = React.useCallback(() => {
     setLookupStatus(null);
     setDuplicateWord(null);
   }, []);
 
-  return { lookupStatus, duplicateWord, pickWord, resetPick };
+  return { lookupStatus, duplicateWord, pickWord, onLookup, resetPick };
 }

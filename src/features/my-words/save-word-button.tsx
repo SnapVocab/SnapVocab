@@ -6,8 +6,9 @@ import { translate } from '@/lib/i18n';
 import { useSetMyWord } from './api';
 
 /**
- * The bookmark in the word detail header: filled = in "Từ của tôi". A small toggle there, not two wide buttons
- * between the pronunciation and the meanings, so saving never pushes the word's own information around.
+ * The bookmark in the word detail header: filled = in "Từ của tôi". A small toggle there, not two
+ * wide buttons between the pronunciation and the meanings, so saving never pushes the word's own
+ * information around.
  */
 export function SaveWordButton({ wordId, saved }: { wordId: number; saved: boolean }) {
   const mutation = useSetMyWord();
