@@ -1,8 +1,7 @@
 import type { DialogButton, DialogPopup, PopupIcon, PopupKind, ToastPopup } from './popup-store';
-import * as Haptics from 'expo-haptics';
 import * as React from 'react';
-import { Modal, PanResponder, Pressable, Animated as RNAnimated, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Easing, Modal, PanResponder, Pressable, Animated as RNAnimated, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { translate } from '@/lib/i18n';
 import { Button } from '../button';
@@ -119,22 +118,11 @@ function ToastBanner({ toast }: { toast: ToastPopup }) {
     startTimer();
     if (!reduceMotion) {
       RNAnimated.parallel([
-        RNAnimated.spring(translateY, { toValue: 0, damping: 18, stiffness: 220, useNativeDriver: true }),
+        RNAnimated.timing(translateY, { toValue: 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
         RNAnimated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }),
       ]).start();
     }
-    if (toast.kind === 'success' || toast.kind === 'error') {
-      try {
-        void Haptics.notificationAsync(
-          toast.kind === 'error'
-            ? Haptics.NotificationFeedbackType.Error
-            : Haptics.NotificationFeedbackType.Success,
-        ).catch(() => {});
-      }
-      catch {
-        // Ignore on unsupported platforms or test runners.
-      }
-    }
+    // No haptics: learners found a vibration on every message intrusive.
     return clearTimer;
   }, [clearTimer, opacity, reduceMotion, startTimer, toast.kind, translateY]);
 
@@ -148,7 +136,7 @@ function ToastBanner({ toast }: { toast: ToastPopup }) {
       translateY.setValue(0);
       return;
     }
-    RNAnimated.spring(translateY, { toValue: 0, damping: 18, stiffness: 220, useNativeDriver: true }).start();
+    RNAnimated.timing(translateY, { toValue: 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [reduceMotion, translateY]);
 
   const panResponder = React.useMemo(
@@ -304,22 +292,13 @@ function DialogCard({ kind, title, message, icon, children }: DialogCardProps) {
   const surface = useSurface();
   const tone = TONES[kind][useColorMode()];
   const Icon = icon ?? tone.icon;
-  const reduceMotion = useReducedMotion();
-  const scale = useSharedValue(reduceMotion ? 1 : 0.94);
-
-  React.useEffect(() => {
-    if (!reduceMotion)
-      scale.value = withSpring(1, { damping: 16, stiffness: 200 });
-  }, [reduceMotion, scale]);
-
-  const cardStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const edgeColor = surface.isDark ? '#4A535F' : '#CDD0DA';
 
   return (
-    <Animated.View
+    // Stands still: the modal's fade is the only motion (a spring scale read as the card bobbing).
+    <View
       accessibilityViewIsModal
       style={[
-        cardStyle,
         {
           backgroundColor: surface.surface,
           borderColor: surface.border,
@@ -345,7 +324,7 @@ function DialogCard({ kind, title, message, icon, children }: DialogCardProps) {
         </Text>
       )}
       {children}
-    </Animated.View>
+    </View>
   );
 }
 

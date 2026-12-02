@@ -6,6 +6,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { AvatarFrame } from '@/components/snapvocab';
 import { Text, useColorMode } from '@/components/ui';
+import { LevelChip } from '@/features/levels/components/level-chip';
 import { translate } from '@/lib/i18n';
 import { formatXp, stageSlotsOf, trendOf } from '../model';
 
@@ -247,6 +248,7 @@ function StageSlotView({ slot, week, narrow, width, palette }: {
       </View>
 
       <View style={styles.xpRow}>
+        <LevelChip level={row.level} />
         <Text
           numberOfLines={1}
           style={{ color: xpColor }}
