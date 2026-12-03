@@ -3,8 +3,32 @@
   "editor.detectIndentation": false,
   "java.import.exclusions": ["**/node_modules/**", "**/android/**", "**/ios/**"],
   "java.import.gradle.enabled": false,
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/.expo/**": true,
+    "**/.expo-shared/**": true,
+    "**/.pnpm-store/**": true,
+    "**/android/**": true,
+    "**/android_bak/**": true,
+    "**/ios/**": true,
+    "**/coverage/**": true,
+    "**/dist/**": true,
+    "**/target/**": true
+  },
   "search.exclude": {
-    "yarn.lock": true
+    "yarn.lock": true,
+    "pnpm-lock.yaml": true,
+    "**/.expo/**": true,
+    "**/.expo-shared/**": true,
+    "**/.pnpm-store/**": true,
+    "**/android/**": true,
+    "**/android_bak/**": true,
+    "**/ios/**": true,
+    "**/coverage/**": true,
+    "**/dist/**": true,
+    "**/target/**": true
   },
 
   "editor.formatOnSave": true,
@@ -28,6 +52,18 @@
   ],
   "cSpell.ignoreRegExpList": [
     "/[a-zA-Z\\u00C0-\\u024F\\u1EA0-\\u1EF9]*[\\u00C0-\\u024F\\u1EA0-\\u1EF9][a-zA-Z\\u00C0-\\u024F\\u1EA0-\\u1EF9]*/g"
+  ],
+  "cSpell.ignorePaths": [
+    "**/node_modules/**",
+    "**/.expo/**",
+    "**/.pnpm-store/**",
+    "**/android/**",
+    "**/android_bak/**",
+    "**/ios/**",
+    "**/coverage/**",
+    "**/dist/**",
+    "**/target/**",
+    "pnpm-lock.yaml"
   ],
   "i18n-ally.localesPaths": ["src/translations/"],
   "i18n-ally.keystyle": "nested",
