@@ -46,7 +46,10 @@ export function WordDetailScreen() {
           {translate('word_detail.title')}
         </Text>
 
-        <View className="size-10" />
+        {/* Save to "Từ của tôi" lives here, out of the word's own information. */}
+        {wordData?.wordId
+          ? <SaveWordButton wordId={wordData.wordId} saved={wordData.inMyVocabulary} />
+          : <View className="size-10" />}
       </View>
 
       {/* Content Body */}
@@ -73,13 +76,6 @@ export function WordDetailScreen() {
             pronunciations={wordData.pronunciations}
             onPractice={() => pronSheetRef.current?.present()}
           />
-          {wordData.wordId && (
-            <View className="mt-5 gap-3">
-              <SaveWordButton wordId={wordData.wordId} saved={wordData.inMyVocabulary} />
-              <Button tx="my_words.open" variant="white" onPress={() => router.push('/my-words')} />
-            </View>
-          )}
-
           {/* A word can exist with no meaning at all (an incomplete dictionary entry): say so, not a blank page. */}
           {!wordData.meanings?.length && (
             <View className="mt-6 items-center rounded-2xl border border-line bg-surface px-5 py-8">

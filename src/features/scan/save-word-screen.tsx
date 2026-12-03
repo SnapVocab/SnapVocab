@@ -6,9 +6,11 @@ import { ActivityIndicator, BackHandler, FlatList, ScrollView } from 'react-nati
 import { BackButton, Button, FocusAwareStatusBar, Pressable, SafeAreaView, showErrorMessage, Text, View } from '@/components/ui';
 import { ChevronRightIcon } from '@/components/ui/icons';
 import { useCollections, useInfiniteCollectionTopics } from '@/features/learn/api';
-import { fetchDefaultTopic, rememberSaveDestination } from '@/features/learn/save-destination';
+import { fetchDefaultTopic, rememberSaveDestination, useSaveDestination } from '@/features/learn/save-destination';
 import { DestinationRow } from '@/features/my-words/components/destination-row';
 import { translate } from '@/lib/i18n';
+import { addWordParams } from './add-word-params';
+import { RecentTopicCard } from './recent-topic-card';
 
 const screenStyle = { flex: 1 };
 
@@ -22,6 +24,7 @@ export function SaveWordScreen() {
   const { word, wordId, scanRequestId, mode, collectionId: presetCollectionId } = useLocalSearchParams<{ word?: string; wordId?: string; scanRequestId?: string; mode?: string; collectionId?: string }>();
   const picking = mode === 'pick';
   const [usingDefault, setUsingDefault] = useState(false);
+  const recent = useSaveDestination();
   const queryClient = useQueryClient();
   // undefined = not chosen yet: then the preset collection (if any) is shown; null = the collection list.
   const [chosenCollection, setCollection] = useState<Collection | null | undefined>(undefined);
@@ -73,16 +76,13 @@ export function SaveWordScreen() {
     }
     router.replace({
       pathname: '/collections/add-word',
-      params: {
-        topicId: String(selected.id),
-        topicName: selected.name,
-        collectionId: String(collection.id),
+      params: addWordParams({
+        collectionId: collection.id,
         collectionName: collection.name,
-        ...(word ? { word } : {}),
-        ...(wordId ? { wordId } : {}),
-        ...(selected.activeTemplateId ? { activeTemplateId: String(selected.activeTemplateId) } : {}),
-        ...(scanRequestId ? { scanRequestId } : {}),
-      },
+        topicId: selected.id,
+        topicName: selected.name,
+        activeTemplateId: selected.activeTemplateId ?? null,
+      }, { word, wordId, scanRequestId }),
     });
   };
   /** No collection of their own yet: the default topic is created on the spot (BF-07 step 2). */
@@ -97,25 +97,15 @@ export function SaveWordScreen() {
         router.back();
         return;
       }
-      router.replace({
-        pathname: '/collections/add-word',
-        params: {
-          topicId: String(target.topicId),
-          topicName: target.topicName,
-          collectionId: String(target.collectionId),
-          collectionName: target.collectionName,
-          ...(word ? { word } : {}),
-          ...(wordId ? { wordId } : {}),
-          ...(target.activeTemplateId ? { activeTemplateId: String(target.activeTemplateId) } : {}),
-          ...(scanRequestId ? { scanRequestId } : {}),
-        },
-      });
+      router.replace({ pathname: '/collections/add-word', params: addWordParams(target, { word, wordId, scanRequestId }) });
     }
     catch {
       setUsingDefault(false);
       showErrorMessage(translate('scan.save.default_error'));
     }
   };
+  const showRecent = !!recent && !!word && !!wordId && !picking && !collection;
+
   const pending = collection ? topics.isPending : collections.isPending;
   const failed = collection ? topics.isError : collections.isError;
   const retry = () => collection ? topics.refetch() : collections.refetch();
@@ -189,7 +179,19 @@ export function SaveWordScreen() {
           data={collections.data}
           keyExtractor={item => String(item.id)}
           contentContainerClassName="grow pb-4"
-          ListHeaderComponent={<Text className="p-4 font-nunito text-sm font-extrabold text-neutral-600 dark:text-neutral-300" tx="my_words.own_collections" />}
+          ListHeaderComponent={(
+            <View>
+              {showRecent && recent && (
+                <RecentTopicCard
+                  recent={recent}
+                  word={word!}
+                  wordId={wordId!}
+                  scanRequestId={scanRequestId}
+                />
+              )}
+              <Text className="p-4 font-nunito text-sm font-extrabold text-neutral-600 dark:text-neutral-300" tx={showRecent ? 'my_words.or_choose_topic' : 'my_words.own_collections'} />
+            </View>
+          )}
           ListEmptyComponent={(
             <View className="gap-4 p-6">
               <Text className="text-center text-base" tx="scan.save.empty" />

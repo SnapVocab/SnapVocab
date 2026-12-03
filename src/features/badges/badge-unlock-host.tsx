@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'expo-router';
 import * as React from 'react';
 import { AppState } from 'react-native';
+import { claimCelebration, releaseCelebration, useCelebrationLock } from '@/lib/celebration-lock';
 import { markBadgesSeen, syncBadges, useBadges } from './api';
 import { BadgeUnlockModal } from './components/badge-unlock-modal';
 import { buildSeries, inDisplayOrder, unseenIds } from './model';
@@ -14,6 +15,9 @@ import { useBadgeSessionStore } from './use-badge-session-store';
  * and a continuation row) and Achievements (it presents new badges in place).
  */
 export const DEFERRED_ROUTES = ['/study/quiz-session', '/study/flashcard-session', '/study/quiz-result', '/profile/achievements'];
+
+const BADGE_LOCK = 'badge';
+const LEVEL_UP_LOCK = 'level-up';
 
 export function isDeferredRoute(pathname: string): boolean {
   return DEFERRED_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`));
@@ -30,6 +34,8 @@ export function BadgeUnlockHost() {
   const { data } = useBadges();
   const shownIds = useBadgeSessionStore(s => s.shownIds);
   const request = useBadgeSessionStore(s => s.request);
+  // A level-up popup on screen holds the lock; the badge modal opens once it closes.
+  const lockOwner = useCelebrationLock(s => s.owner);
   const [current, setCurrent] = React.useState<{ ids: number[]; intensity: UnlockIntensity } | null>(null);
 
   React.useEffect(() => {
@@ -42,10 +48,11 @@ export function BadgeUnlockHost() {
   }, [queryClient]);
 
   React.useEffect(() => {
-    if (current)
+    if (current || lockOwner === LEVEL_UP_LOCK)
       return;
     const store = useBadgeSessionStore.getState();
     if (request) {
+      claimCelebration(BADGE_LOCK);
       store.clearRequest();
       setCurrent(request);
       return;
@@ -53,11 +60,11 @@ export function BadgeUnlockHost() {
     if (!data || isDeferredRoute(pathname))
       return;
     const pending = unseenIds(data).filter(id => !shownIds.includes(id));
-    if (pending.length === 0)
+    if (pending.length === 0 || !claimCelebration(BADGE_LOCK))
       return;
     store.markShown(pending);
     setCurrent({ ids: pending, intensity: 'normal' });
-  }, [current, request, data, pathname, shownIds]);
+  }, [current, request, data, pathname, shownIds, lockOwner]);
 
   if (!current || !data)
     return null;
@@ -67,6 +74,7 @@ export function BadgeUnlockHost() {
   const close = () => {
     void markBadgesSeen(queryClient, current.ids);
     setCurrent(null);
+    releaseCelebration(BADGE_LOCK);
   };
   const viewCollection = () => {
     close();

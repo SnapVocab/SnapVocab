@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { AvatarFrame } from '@/components/snapvocab';
 import { Text } from '@/components/ui';
+import { LevelChip } from '@/features/levels/components/level-chip';
 import { translate } from '@/lib/i18n';
 import { formatXp, trendOf } from '../model';
 
@@ -179,6 +180,7 @@ export function LeaderboardRowView({ row, week, gap, gapProgress, last }: {
         >
           {name}
         </Text>
+        <LevelChip level={row.level} />
         {row.isMe && (
           <View className="shrink-0 rounded-full bg-primary-500 px-1.5 py-0.5">
             <Text allowFontScaling={false} className="font-inter text-[10px] font-extrabold text-on-brand">

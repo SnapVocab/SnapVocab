@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AvatarFrame, Coin3D } from '@/components/snapvocab';
+import { AvatarFrame, Coin3D, XPOrb3D } from '@/components/snapvocab';
 import {
   Button,
   FocusAwareStatusBar,
@@ -30,14 +30,14 @@ import {
   EditIcon,
   FlameIcon,
   SettingsIcon,
-  StarIcon,
   StatisticIcon,
   TrophyIcon,
   WalletIcon,
 } from '@/components/ui/icons';
 import { useAuthStore } from '@/features/auth/use-auth-store';
 import { ProfileBadgeStrip, useBadges } from '@/features/badges';
-import { useStreak } from '@/features/progress/api';
+import { LevelChip } from '@/features/levels/components/level-chip';
+import { useStreak, useXpOverview } from '@/features/progress/api';
 import { useInventory } from '@/features/shop/hooks/use-shop-queries';
 import { isBoosterLive } from '@/features/shop/utils/booster-timer';
 import { translate } from '@/lib/i18n';
@@ -155,8 +155,8 @@ export function ProfileScreen() {
             labelTx="profile.streak"
           />
           <StatTile
-            icon={<StarIcon color={iconColor.stat.xp} />}
-            tint="bg-reward-50 border-reward-100 dark:bg-reward-500/15 dark:border-reward-500/30"
+            icon={<XPOrb3D size={24} />}
+            tint="bg-info-50 border-info-100 dark:bg-info-700/20 dark:border-info-700/40"
             value={user.exp ?? '–'}
             locale={i18n.language}
             labelTx="profile.xp"
@@ -193,8 +193,8 @@ export function ProfileScreen() {
             onPress={() => router.push('/stats' as Href)}
           />
           <ProfileMenuRow
-            icon={<StarIcon color={iconColor.stat.trophy} width={20} height={20} />}
-            tint="bg-primary-50 border-primary-100 dark:bg-primary-400/15 dark:border-primary-400/30"
+            icon={<XPOrb3D size={24} />}
+            tint="bg-info-50 border-info-100 dark:bg-info-700/20 dark:border-info-700/40"
             tx="profile.menu.level"
             hintTx="profile.menu_hints.level"
             chevron={iconColor.muted}
@@ -291,27 +291,34 @@ function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; f
   const iconColor = useIconColors();
   const name = fullName(user);
   const joined = formatDate(user.createdAt, locale);
+  const level = useXpOverview().data?.level?.levelNumber;
 
   return (
     <View className="gap-4 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface p-4">
       <View className="flex-row items-center gap-4">
-        {frame ? (
-        // Same renderer as the Shop preview, so the bought frame looks the same here.
-          <AvatarFrame
-            frameUrl={frame.config?.frameUrl}
-            avatarUri={user.avatarUrl}
-            initials={initials(name)}
-            size={80}
-          />
-        ) : (
-          <View className="size-20 shrink-0 items-center justify-center rounded-full border-2 border-primary-400 bg-primary-50/50 p-1 dark:bg-primary-500/10">
-            <View className="size-full items-center justify-center overflow-hidden rounded-full bg-primary-500">
-              {user.avatarUrl
-                ? <Image source={{ uri: user.avatarUrl }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
-                : <Text className="font-nunito text-2xl font-extrabold text-[#17330B] dark:text-[#17330B]">{initials(name)}</Text>}
+        <View>
+          {frame ? (
+          // Same renderer as the Shop preview, so the bought frame looks the same here.
+            <AvatarFrame
+              frameUrl={frame.config?.frameUrl}
+              avatarUri={user.avatarUrl}
+              initials={initials(name)}
+              size={80}
+            />
+          ) : (
+            <View className="size-20 shrink-0 items-center justify-center rounded-full border-2 border-primary-400 bg-primary-50/50 p-1 dark:bg-primary-500/10">
+              <View className="size-full items-center justify-center overflow-hidden rounded-full bg-primary-500">
+                {user.avatarUrl
+                  ? <Image source={{ uri: user.avatarUrl }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
+                  : <Text className="font-nunito text-2xl font-extrabold text-[#17330B] dark:text-[#17330B]">{initials(name)}</Text>}
+              </View>
             </View>
+          )}
+          {/* Overlaps the bottom of the avatar like a game rank badge. */}
+          <View pointerEvents="none" className="absolute inset-x-0 -bottom-1.5 items-center">
+            <LevelChip level={level} size="md" />
           </View>
-        )}
+        </View>
 
         <View className="min-w-0 flex-1">
           <Text className="mb-1 font-nunito text-[22px] font-black text-mascot-navy dark:text-white">

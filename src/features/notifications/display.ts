@@ -10,6 +10,7 @@ const ROUTE_LABELS = new Map<string, TxKeyPath>([
   ['/shop', 'notifications.open_shop'],
   ['/stats', 'notifications.open_stats'],
   ['/settings', 'notifications.open_settings'],
+  ['/level-progress', 'notifications.open_level'],
 ]);
 
 /** UI-NOTIF-03: a reminder (review or streak) opens its screen on tap; anything else expands in place. */
