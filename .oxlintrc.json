@@ -1,0 +1,89 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "import", "oxc"],
+  "ignorePatterns": [
+    ".impeccable/**",
+    "dist/**",
+    "node_modules/**",
+    "__tests__/**",
+    "coverage/**",
+    ".expo/**",
+    ".expo-shared/**",
+    "android/**",
+    "android_bak/**",
+    "ios/**",
+    ".vscode/**",
+    "docs/**",
+    "cli/**",
+    "expo-env.d.ts",
+    "uniwind-types.d.ts",
+    "migration/**",
+    "AGENTS.md",
+    ".agent/**",
+    ".agents/**",
+    ".claude/**",
+    ".pnpm-store/**",
+    "target/**",
+    "claude.md"
+  ],
+  "rules": {
+    "no-console": "off",
+    "no-cond-assign": "off",
+    "max-params": ["error", { "max": 3 }],
+    "max-lines-per-function": ["error", { "max": 300 }],
+    "typescript/no-require-imports": "off",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/consistent-type-imports": [
+      "warn",
+      {
+        "prefer": "type-imports",
+        "fixStyle": "inline-type-imports",
+        "disallowTypeAnnotations": true
+      }
+    ],
+    "react/display-name": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/only-export-components": "warn",
+    "unicorn/filename-case": [
+      "error",
+      {
+        "case": "kebabCase",
+        "ignore": [
+          "/android",
+          "/ios",
+          "PRODUCT.md",
+          "README.md",
+          "README-project.md",
+          "ISSUE_TEMPLATE.md",
+          "PULL_REQUEST_TEMPLATE.md",
+          "ShopItemCard",
+          "PurchaseSuccessModal",
+          "OutOfCoinModal",
+          "AvatarFrameShowcaseModal",
+          "ThemePreviewModal",
+          "AvatarFrame",
+          "avatarFrameCatalog",
+          "Coin3D",
+          "Gem3D",
+          "XPOrb3D",
+          "RewardChest3D",
+          "RewardGift3D",
+          "StreakFlame3D",
+          "AchievementBadge3D",
+          "AchievementTrophy3D",
+          "MasteredBadge3D",
+          "MissionIcon3D",
+          "GameVisual",
+          "SnapVocabVisualSize",
+          "visualTokens",
+          "RewardIcon",
+          "HomeFeatureIcons",
+          "economyState",
+          "Snapy"
+        ]
+      }
+    ]
+  }
+}

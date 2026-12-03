@@ -9,7 +9,9 @@
     },
     "checkJs": true,
     "strict": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/typescript/tsconfig.tsbuildinfo"
   },
   "include": [
     "**/*.ts",
@@ -26,7 +28,14 @@
     "docs",
     "cli",
     "android",
+    "android_bak",
     "ios",
-    "lint-staged.config.js"
+    "lint-staged.config.js",
+    ".expo/qa",
+    ".pnpm-store",
+    "target",
+    ".claude",
+    "coverage",
+    "dist"
   ]
 }

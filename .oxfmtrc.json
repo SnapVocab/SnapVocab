@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "semi": true,
+  "tabWidth": 2,
+  "printWidth": 100,
+  "trailingComma": "all",
+  "arrowParens": "avoid",
+  "ignorePatterns": [
+    ".impeccable/**",
+    "dist/**",
+    "node_modules/**",
+    "__tests__/**",
+    "coverage/**",
+    ".expo/**",
+    ".expo-shared/**",
+    "android/**",
+    "android_bak/**",
+    "ios/**",
+    ".vscode/**",
+    "docs/**",
+    "cli/**",
+    "expo-env.d.ts",
+    "uniwind-types.d.ts",
+    "migration/**",
+    "AGENTS.md",
+    ".agent/**",
+    ".agents/**",
+    ".claude/**",
+    ".pnpm-store/**",
+    "target/**",
+    "claude.md",
+    "src/translations/*.json",
+    "pnpm-lock.yaml",
+    "**/*.md"
+  ]
+}
+
