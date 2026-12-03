@@ -1,0 +1,28 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: branch-protection
+      run: node scripts/check-branch-protection.cjs
+    - name: type-check
+      run: pnpm run type-check
+    - name: lint-and-format
+      glob: '**/*.{js,jsx,ts,tsx}'
+      stage_fixed: true
+      run: pnpm exec oxlint --fix {staged_files} && pnpm exec oxfmt {staged_files}
+    - name: lint-translations
+      glob: 'src/translations/*.json'
+      stage_fixed: true
+      run: node scripts/lint-translations.mjs --fix {staged_files}
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+post-merge:
+  jobs:
+    - name: install-deps-if-lockfile-changed
+      files: git diff --name-only HEAD@{1} HEAD
+      glob: 'pnpm-lock.yaml'
+      run: pnpm install
+

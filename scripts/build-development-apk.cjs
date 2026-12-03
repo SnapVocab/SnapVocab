@@ -5,8 +5,11 @@ const dotenv = require('dotenv');
 
 const projectRoot = path.resolve(__dirname, '..');
 const androidRoot = path.join(projectRoot, 'android');
+const prodStampFile = path.join(androidRoot, '.snapvocab-prebuild-stamp.json');
 const isWindows = process.platform === 'win32';
 const envFile = path.join(projectRoot, '.env.development');
+
+fs.rmSync(prodStampFile, { force: true });
 
 if (!fs.existsSync(envFile)) {
   throw new Error('Create .env.development before building the development APK.');

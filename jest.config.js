@@ -3,6 +3,13 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/jest-setup.ts'],
   passWithNoTests: true,
   testMatch: ['**/?(*.)+(spec|test).ts?(x)'],
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/.expo/',
+    '<rootDir>/android/',
+    '<rootDir>/android_bak/',
+    '<rootDir>/ios/',
+  ],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!**/coverage/**',
