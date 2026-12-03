@@ -371,7 +371,8 @@
       "update_success": "Word updated successfully!",
       "validation_failed": "Please fill in all required fields (*)"
     },
-    "choose_activity": "Pick your next adventure.",
+    "choose_lesson": "Choose a lesson",
+    "collections_intro": "Study flashcards by collection or topic.",
     "collection_detail": {
       "card_counter": "{{current}} / {{total}} cards",
       "card_not_found": "Card data not found",
@@ -550,9 +551,12 @@
       "title": "Your sets",
       "words": "{{count}} words"
     },
-    "open_collections": "Explore collections",
+    "open_collections": "Open collections",
+    "open_story": "Open stories",
     "play_quiz": "Play a quiz",
-    "quiz_subtitle": "Put your vocabulary to the test.",
+    "practice_heading": "Practice",
+    "pronunciation_intro": "Listen to a model, then record your voice.",
+    "quiz_subtitle": "Answer questions about a topic.",
     "session": {
       "back_to_learn": "Back to Learn",
       "done": "Done",
@@ -583,6 +587,8 @@
       "summary_xp": "+{{xp}} XP · Reviewed {{count}} words",
       "today_title": "Today's session"
     },
+    "session_on_home": "Flashcard session on Home",
+    "story_intro": "Read a story and fill in the missing words.",
     "tab_label": "Learn",
     "title": "Learn",
     "today": {

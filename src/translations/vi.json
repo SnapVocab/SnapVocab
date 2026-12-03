@@ -371,7 +371,8 @@
       "update_success": "Cập nhật từ vựng thành công!",
       "validation_failed": "Vui lòng điền đầy đủ các thông tin bắt buộc (*)"
     },
-    "choose_activity": "Chọn chuyến khám phá tiếp theo.",
+    "choose_lesson": "Chọn bài luyện",
+    "collections_intro": "Học thẻ theo bộ hoặc chủ đề.",
     "collection_detail": {
       "card_counter": "{{current}} / {{total}} thẻ",
       "card_not_found": "Không tìm thấy dữ liệu thẻ",
@@ -550,9 +551,12 @@
       "title": "Bộ từ của bạn",
       "words": "{{count}} từ"
     },
-    "open_collections": "Khám phá bộ sưu tập",
+    "open_collections": "Mở bộ sưu tập",
+    "open_story": "Mở truyện",
     "play_quiz": "Chơi quiz",
-    "quiz_subtitle": "Thử sức với vốn từ vựng của bạn.",
+    "practice_heading": "Luyện tập",
+    "pronunciation_intro": "Nghe mẫu rồi ghi âm giọng của bạn.",
+    "quiz_subtitle": "Trả lời câu hỏi theo chủ đề.",
     "session": {
       "back_to_learn": "Về màn Học",
       "done": "Xong",
@@ -583,6 +587,8 @@
       "summary_xp": "+{{xp}} XP · Ôn {{count}} từ",
       "today_title": "Phiên hôm nay"
     },
+    "session_on_home": "Phiên thẻ ở Trang chủ",
+    "story_intro": "Đọc truyện và điền từ còn thiếu.",
     "tab_label": "Học",
     "title": "Học tập",
     "today": {
