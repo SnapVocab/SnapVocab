@@ -6,6 +6,8 @@ import {
   ShieldAlertIcon,
   ShoppingCartIcon,
   TargetIcon,
+  TrendingUpIcon,
+  TrophyIcon,
 } from 'lucide-react-native';
 import * as React from 'react';
 import { useMemo } from 'react';
@@ -36,6 +38,16 @@ function getSourceInfo(sourceType: CoinSourceType, t: (key: string) => string) {
       return {
         label: t('shopUi.sourceMission'),
         icon: <TargetIcon size={20} color="#EAB308" />,
+      };
+    case 'LEVEL_REWARD':
+      return {
+        label: t('shopUi.sourceLevel'),
+        icon: <TrendingUpIcon size={20} color="#2563EB" />,
+      };
+    case 'BADGE_REWARD':
+      return {
+        label: t('shopUi.sourceBadge'),
+        icon: <TrophyIcon size={20} color="#D97706" />,
       };
     case 'ADMIN_ADJUSTMENT':
       return {

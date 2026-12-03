@@ -26,6 +26,8 @@ export type LeaderboardRow = {
   /** Rank at 00:00 today − rank now (> 0 = up); null on Monday, for PREVIOUS and for newcomers today. */
   rankChange: number | null;
   isMe: boolean;
+  /** Level by total XP (not this week's score); null or absent when levels are not set up or on an older server. */
+  level?: number | null;
 };
 
 export type LeaderboardMe = {

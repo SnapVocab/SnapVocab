@@ -112,6 +112,8 @@ export type ActivationResultDTO = {
 
 export type CoinSourceType =
   | 'MISSION_REWARD'
+  | 'BADGE_REWARD'
+  | 'LEVEL_REWARD'
   | 'SHOP_PURCHASE'
   | 'ADMIN_ADJUSTMENT';
 

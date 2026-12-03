@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { BadgeUnlockHost } from '@/features/badges';
+import { LevelUpHost } from '@/features/levels';
 
 export default function AppLayout() {
   return (
@@ -34,6 +35,8 @@ export default function AppLayout() {
       </Stack>
       {/* Badge sync on open/foreground and the unlock modal (achievements_ui.md §7, §9). */}
       <BadgeUnlockHost />
+      {/* Level-up popup with the reward it paid, outside learning sessions. */}
+      <LevelUpHost />
     </>
   );
 }

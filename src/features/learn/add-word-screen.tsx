@@ -1,3 +1,4 @@
+import type { LookupStatusValue } from './components/add-word/use-word-pick';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from 'react-native';
@@ -11,7 +12,7 @@ import {
   showSuccessMessage,
   Text,
 } from '@/components/ui';
-import { AlertTriangleIcon } from '@/components/ui/icons';
+import { AlertTriangleIcon, CheckCircleIcon, InfoIcon } from '@/components/ui/icons';
 import { useSchema, useTopicSchema } from '@/features/template-builder/api';
 import { apiErrorMessage } from '@/lib/api/error-message';
 import { useTts } from '@/lib/hooks/use-tts';
@@ -27,6 +28,7 @@ import {
 } from './components/add-word';
 import { withTemplateRoles } from './components/add-word/lookup-prefill';
 import { useUnsavedGuard } from './components/add-word/use-unsaved-guard';
+import { useWordPick } from './components/add-word/use-word-pick';
 import { rememberSaveDestination, useSavedThroughForm } from './save-destination';
 
 export function AddWordScreen() {
@@ -106,13 +108,16 @@ export function AddWordScreen() {
   const canAddAnother = !isEditing && !word;
   const addAnother = React.useRef(false);
 
+  const pick = useWordPick(numTopicId, isEditing, handleQuickLookup);
+  const { lookupStatus, pickWord, resetPick } = pick;
+
   const prefilled = React.useRef(false);
   React.useEffect(() => {
     if (!word || prefilled.current || !canPrefill || isResolvingPrefill)
       return;
     prefilled.current = true;
-    void handleQuickLookup(word, wordId ? Number(wordId) : undefined);
-  }, [word, wordId, canPrefill, isResolvingPrefill, handleQuickLookup]);
+    void pickWord(word, wordId ? Number(wordId) : undefined);
+  }, [word, wordId, canPrefill, isResolvingPrefill, pickWord]);
 
   const handleSubmit = (andAddAnother = false) => {
     addAnother.current = andAddAnother;
@@ -157,6 +162,7 @@ export function AddWordScreen() {
         if (addAnother.current) {
           addAnother.current = false;
           resetForm();
+          resetPick();
           guard.markClean();
           return;
         }
@@ -182,6 +188,7 @@ export function AddWordScreen() {
   const sortedGroups = React.useMemo(() => {
     return [...(topicSchema?.groups || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   }, [topicSchema?.groups]);
+  const typedWord = targetWordIn(sortedGroups, formData);
 
   return (
     <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background">
@@ -262,10 +269,11 @@ export function AddWordScreen() {
               {word && (
                 <View className="mb-5 gap-3">
                   <Text className="font-nunito text-2xl font-extrabold text-mascot-navy dark:text-white">{word}</Text>
-                  {!isResolvingPrefill && <Text className="text-sm text-neutral-600 dark:text-neutral-300" tx={canPrefill ? 'my_words.prefill_hint' : 'my_words.no_mapping'} />}
-                  {(canPrefill || isResolvingPrefill) && <Button tx="my_words.prefill_retry" variant="white" loading={isLookingUp || isResolvingPrefill} onPress={() => void handleQuickLookup(word, wordId ? Number(wordId) : undefined)} />}
+                  {!isResolvingPrefill && !canPrefill && <Text className="text-sm text-neutral-600 dark:text-neutral-300" tx="my_words.no_mapping" />}
+                  {(canPrefill || isResolvingPrefill) && lookupStatus?.outcome !== 'filled' && <Button tx="my_words.prefill_retry" variant="white" loading={isLookingUp || isResolvingPrefill} onPress={() => void pickWord(word, wordId ? Number(wordId) : undefined)} />}
                 </View>
               )}
+              <LookupStatus pick={pick} topicName={topicName} typedWord={typedWord} />
               {sortedGroups.length === 0 && <Text className="py-6 text-center text-base text-neutral-600 dark:text-neutral-300" tx="my_words.no_schema" />}
               {sortedGroups.map((group) => {
                 if (!group.multiple) {
@@ -278,7 +286,7 @@ export function AddWordScreen() {
                         handleSingleFieldChange(group.name, fieldName, value)}
                       errors={errors[group.name]}
                       onSpeak={speak}
-                      onLookup={handleQuickLookup}
+                      onLookup={isEditing ? undefined : pick.onLookup}
                       isLookupLoading={isLookingUp}
                     />
                   );
@@ -354,3 +362,59 @@ function AddWordFooter({ isEditing, canAddAnother, submitting, disabled, onSave,
 }
 
 export default AddWordScreen;
+
+/** The word in the card's TARGET_WORD field, or null when the topic's template binds none. */
+type FormGroup = {
+  name: string;
+  multiple?: boolean;
+  attributes: { name: string; semanticRole?: string | null }[];
+};
+
+function targetWordIn(groups: FormGroup[], formData: Record<string, any>): string | null {
+  const group = groups.find(item => !item.multiple && item.attributes.some(attr => attr.semanticRole === 'TARGET_WORD'));
+  const attribute = group?.attributes.find(attr => attr.semanticRole === 'TARGET_WORD');
+  return group && attribute ? String(formData[group.name]?.[attribute.name] ?? '') : null;
+}
+
+/**
+ * One line under the header: what the dictionary filled, that it has no such word, or that
+ * the topic already has it.
+ */
+function LookupStatus({ pick, topicName, typedWord }: {
+  pick: { lookupStatus: LookupStatusValue; duplicateWord: string | null };
+  topicName: string;
+  /** The word in the field now: a line about a word the learner has since typed over is stale. */
+  typedWord: string | null;
+}) {
+  const current = (text: string | null | undefined) => !!text
+    && (typedWord === null || text.trim().toLowerCase() === typedWord.trim().toLowerCase());
+  const status = current(pick.lookupStatus?.word) ? pick.lookupStatus : null;
+  const duplicateWord = current(pick.duplicateWord) ? pick.duplicateWord : null;
+  if (duplicateWord) {
+    return (
+      <View className="mb-4 flex-row items-start gap-2.5 rounded-2xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/40 dark:bg-warning-500/15" testID="add-word-duplicate">
+        <AlertTriangleIcon width={18} height={18} color="#D97706" />
+        <Text className="flex-1 text-sm/5 font-semibold text-warning-800 dark:text-warning-200">
+          {translate('learn.add_word.duplicate_inline', { word: duplicateWord, topic: topicName })}
+        </Text>
+      </View>
+    );
+  }
+  if (!status)
+    return null;
+  const filled = status.outcome === 'filled';
+  const Icon = filled ? CheckCircleIcon : InfoIcon;
+  return (
+    <View
+      className={filled
+        ? 'mb-4 flex-row items-start gap-2.5 rounded-2xl border border-success-200 bg-success-50 p-3 dark:border-success-500/40 dark:bg-success-500/15'
+        : 'mb-4 flex-row items-start gap-2.5 rounded-2xl border border-line bg-surface p-3'}
+      testID="add-word-lookup-status"
+    >
+      <Icon width={18} height={18} color={filled ? '#16A34A' : '#0B8FCE'} />
+      <Text className="flex-1 text-sm/5 text-neutral-700 dark:text-neutral-200">
+        {translate(filled ? 'learn.add_word.filled_inline' : status.outcome === 'not_found' ? 'learn.add_word.not_found_inline' : 'learn.add_word.lookup_error_inline', { word: status.word })}
+      </Text>
+    </View>
+  );
+}

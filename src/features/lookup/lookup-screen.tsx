@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { Button, FocusAwareStatusBar, Pressable, SafeAreaView, ScreenHeader, Text, useSurface } from '@/components/ui';
+import { FocusAwareStatusBar, Pressable, SafeAreaView, ScreenHeader, Text, useSurface } from '@/components/ui';
 import {
   ChevronRightIcon,
   ClockIcon,
@@ -124,7 +124,6 @@ export function LookupScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Button tx="my_words.title" variant="white" className="mb-4" onPress={() => router.push('/my-words')} />
           {/* Search Input Bar */}
           <View className="flex-row items-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-2.5">
             {isSuggestionsLoading ? (

@@ -17,12 +17,15 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/features/auth/use-auth-store', () => ({ useAuthStore: (select: (state: unknown) => unknown) => select({ user: mockUser }) }));
 jest.mock('./api', () => ({ useMe: () => ({ data: undefined, isError: mockMeError, refetch: mockMeRetry }) }));
-jest.mock('@/features/progress/api', () => ({ useStreak: () => ({ data: { currentStreak: 3 }, isError: mockStreakError, refetch: mockStreakRetry }) }));
+jest.mock('@/features/progress/api', () => ({
+  useStreak: () => ({ data: { currentStreak: 3 }, isError: mockStreakError, refetch: mockStreakRetry }),
+  useXpOverview: () => ({ data: { totalXp: 400, level: { levelNumber: 5, title: 'Người học chăm', minXp: 380, nextLevelXp: 550, progress: 0.1 }, recentEvents: [] } }),
+}));
 jest.mock('@/features/shop/hooks/use-shop-queries', () => ({
   useInventory: () => ({ data: { items: [], activeBooster: mockBooster }, serverOffset: 0, isError: mockInventoryError, refetch: mockInventoryRetry }),
 }));
 jest.mock('@/features/badges', () => ({ ProfileBadgeStrip: () => null, useBadges: () => ({ data: undefined }) }));
-jest.mock('@/components/snapvocab', () => ({ Coin3D: () => null, AvatarFrame: () => null }));
+jest.mock('@/components/snapvocab', () => ({ Coin3D: () => null, AvatarFrame: () => null, XPOrb3D: () => null }));
 jest.mock('@/components/ui/icons', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@/components/ui', () => {
   const RN = require('react-native');
