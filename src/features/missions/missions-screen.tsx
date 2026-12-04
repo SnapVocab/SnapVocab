@@ -7,7 +7,7 @@ import type { TxKeyPath } from '@/lib/i18n';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as React from 'react';
-import { AccessibilityInfo, AppState, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, AppState, Image, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Button, FocusAwareStatusBar, SafeAreaView, Text } from '@/components/ui';
 import { AlertTriangleIcon } from '@/components/ui/icons';
 import { useColorMode } from '@/components/ui/surface';
@@ -49,6 +49,7 @@ export function studyHref(trigger: MissionTriggerEvent, href: Href, today: Study
   return href;
 }
 
+const EMPTY_MISSIONS: DailyMission[] = [];
 const TAB_HREFS = new Set<string>(['/', '/learn', '/camera', '/shop', '/profile']);
 
 /**
@@ -61,13 +62,6 @@ export function openMissionHref(router: { push: (href: Href) => void; dismissTo:
   else
     router.push(href);
 }
-
-// Plain colors, not classes: Uniwind does not style the third-party SafeAreaView.
-const TOP_SAFE_BG = {
-  default: '#1E2A44',
-  victory: '#142F29',
-  expired: '#2C3445',
-} as const;
 
 function MissionStatusBanner({ ended, summary, minutesLeft, isDark }: { ended: boolean; summary: MissionSummary; minutesLeft: number; isDark: boolean }) {
   if (ended) {
@@ -85,30 +79,14 @@ function MissionStatusBanner({ ended, summary, minutesLeft, isDark }: { ended: b
       </View>
     );
   }
-  if (summary.readyCount <= 0)
+  if (!summary.urgent)
     return null;
 
   return (
-    <View
-      className={`flex-row items-center gap-2 rounded-xl px-3 py-2 ${summary.urgent
-        ? 'border-[1.5px] border-danger-300 bg-danger-50 dark:border-danger-800 dark:bg-[#361C1E]'
-        : 'border border-[#FDE0B5] bg-[#FFF8EE] dark:border-[#6B4423] dark:bg-[#2E2318]'
-      }`}
-    >
-      <AlertTriangleIcon
-        width={15}
-        height={15}
-        color={summary.urgent ? (isDark ? '#FCA5A5' : '#991B1B') : (isDark ? '#FDBA74' : '#9A3412')}
-      />
-      <Text
-        className={`flex-1 font-inter text-[11.5px] leading-[16px] ${summary.urgent
-          ? 'font-bold text-danger-800 dark:text-danger-300'
-          : 'font-semibold text-[#9A3412] dark:text-[#FDBA74]'
-        }`}
-      >
-        {summary.urgent
-          ? translate('missions.unclaimed_urgent', { time: formatShortDuration(minutesLeft) })
-          : translate('missions.unclaimed_warning')}
+    <View className="flex-row items-center gap-2 rounded-xl border border-danger-300 bg-danger-50 px-3 py-2 dark:border-danger-800 dark:bg-[#361C1E]">
+      <AlertTriangleIcon width={15} height={15} color={isDark ? '#FCA5A5' : '#991B1B'} />
+      <Text className="flex-1 font-inter text-xs font-bold text-danger-800 dark:text-danger-300">
+        {translate('missions.unclaimed_urgent', { time: formatShortDuration(minutesLeft) })}
       </Text>
     </View>
   );
@@ -244,7 +222,7 @@ export function MissionsScreen() {
     }
   }
 
-  const rawMissions = data?.missions ?? [];
+  const rawMissions = data?.missions ?? EMPTY_MISSIONS;
   const missions = React.useMemo(() => {
     if (!rawMissions.length)
       return [];
@@ -265,22 +243,21 @@ export function MissionsScreen() {
   const ended = !!data && msLeft <= 0;
   const summary = React.useMemo(() => summarizeMissions(rawMissions, ended, minutesLeft), [ended, minutesLeft, rawMissions]);
   const segments = React.useMemo(() => buildStatusSegments(rawMissions, ended), [ended, rawMissions]);
-  const tone: 'default' | 'victory' | 'expired' = summary.allClaimed ? 'victory' : ended ? 'expired' : 'default';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: TOP_SAFE_BG[tone] }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#102444' }} edges={['top']}>
       <FocusAwareStatusBar style="light" />
-      <SnapyHeader tone={tone} onBack={() => router.back()} delta={walletDelta} compact={compact} />
+      <SnapyHeader onBack={() => router.back()} delta={walletDelta} compact={compact} />
 
       <ScrollView
         style={{ flex: 1 }}
-        className="bg-background dark:bg-neutral-950"
+        className="bg-[#102444] dark:bg-[#101B2D]"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 48 }}
-        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={handleRefresh} />}
+        refreshControl={<RefreshControl tintColor="#FFFFFF" refreshing={query.isRefetching} onRefresh={handleRefresh} />}
       >
         <View className="w-full max-w-[560px] self-center">
           {data && missions.length > 0 && (
-            <SnapyStage summary={summary} segments={segments} minutesLeft={minutesLeft} ended={ended} compact={compact} />
+            <SnapyStage summary={summary} segments={segments} ended={ended} compact={compact} />
           )}
 
           {query.isPending && (
@@ -292,7 +269,9 @@ export function MissionsScreen() {
 
           {query.isError && (
             <View className="mx-3.5 mt-3 gap-2.5 rounded-2xl border border-line bg-surface p-4">
-              <Text tx={query.data ? 'missions.cached_error' : 'missions.load_error'} className="font-inter text-[13px] text-neutral-600 dark:text-neutral-300" />
+              {!data && <Image source={require('@assets/images/mascot/actions/snapy-suy-nghi-trimmed.png')} resizeMode="contain" accessible={false} className="my-3 size-24 self-center" />}
+              <Text tx={data ? 'missions.cached_error' : 'missions.load_error'} className={data ? 'font-inter text-sm text-neutral-700 dark:text-neutral-200' : 'text-center font-nunito text-xl font-black text-mascot-navy dark:text-white'} />
+              {!data && <Text tx="missions.load_error_hint" className="text-center font-inter text-sm text-neutral-600 dark:text-neutral-300" />}
               <Button tx="missions.retry" onPress={handleRefresh} />
             </View>
           )}
@@ -309,14 +288,18 @@ export function MissionsScreen() {
           )}
 
           {data && missions.length > 0 && summary.allClaimed && (
-            <VictoryLedger missions={rawMissions} minutesLeft={minutesLeft} onContinueLearning={() => router.dismissTo('/learn')} />
+            <VictoryLedger missions={rawMissions} ended={ended} receipts={justClaimedMap} onContinueLearning={() => router.dismissTo('/learn')} />
           )}
 
           {data && missions.length > 0 && !summary.allClaimed && (
-            <View className="gap-2.5 px-3.5 pt-3">
+            <View className="gap-2 px-2">
               <MissionStatusBanner ended={ended} summary={summary} minutesLeft={minutesLeft} isDark={isDark} />
               {missions.map((mission) => {
                 const action = actions[mission.triggerEvent];
+                const href = action && studyHref(mission.triggerEvent, action.href, today);
+                const actionTx = action && href !== action.href
+                  ? href === '/study/quiz-setup' ? actions.QUIZ_COMPLETED?.tx : href === '/learn' ? 'missions.next_day_cta' : 'missions.action.add_word'
+                  : action?.tx;
                 const hasClaimError = claim.isError && claim.variables?.missionId === mission.id;
                 const claimErrorTx: TxKeyPath | undefined = hasClaimError
                   ? missionErrorCode(claim.error) === 'MISSION_EXPIRED' ? 'missions.expired_error' : 'missions.claim_error'
@@ -328,8 +311,8 @@ export function MissionsScreen() {
                     mission={mission}
                     ended={ended}
                     compact={compact}
-                    actionTx={action?.tx}
-                    onAction={action ? () => openMissionHref(router, studyHref(mission.triggerEvent, action.href, today)) : undefined}
+                    actionTx={actionTx}
+                    onAction={href ? () => openMissionHref(router, href) : undefined}
                     onClaim={() => void receive(mission)}
                     claiming={claimingId === mission.id}
                     claimDisabled={claimingId !== null}
@@ -338,6 +321,7 @@ export function MissionsScreen() {
                   />
                 );
               })}
+              {!ended && <Text tx="missions.deadline" className="rounded-xl bg-surface-raised p-3 text-center font-inter text-xs text-neutral-700 dark:text-neutral-200" />}
             </View>
           )}
         </View>
