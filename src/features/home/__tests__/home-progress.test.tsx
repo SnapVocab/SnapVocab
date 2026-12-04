@@ -2,6 +2,7 @@ import type { HomeWidgetDTO, StreakDTO, XpOverviewDTO } from '@/features/progres
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import * as React from 'react';
+import { useMyWords } from '@/features/my-words/api';
 import { ProfileScreen } from '@/features/profile/profile-screen';
 import { useHomeWidget, useStreak, useXpOverview } from '@/features/progress/api';
 import { useStudyToday } from '@/features/study/api';
@@ -10,6 +11,8 @@ import { HomeScreen } from '../home-screen';
 
 // The stored user still carries the raw users.streak_days (5) although the live streak is 0.
 const mockUser = { id: 1, email: 'a@b.c', firstName: 'An', streakDays: 5, exp: 120, coin: 30 };
+const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 
 jest.mock('@/features/progress/api', () => ({
   useHomeWidget: jest.fn(),
@@ -20,8 +23,7 @@ jest.mock('@/features/progress/api', () => ({
   invalidateProgress: jest.fn(),
 }));
 jest.mock('@/features/study/api', () => ({ useStudyToday: jest.fn(), invalidateStudy: jest.fn() }));
-// Its states are covered by study/__tests__/today-state.test.ts.
-jest.mock('@/features/study/today-block', () => ({ TodayBlock: () => null }));
+jest.mock('@/features/my-words/api', () => ({ useMyWords: jest.fn() }));
 jest.mock('@/features/auth/use-auth-store', () => ({
   useAuthStore: (select: (s: unknown) => unknown) => select({ user: mockUser }),
   // lib/api/provider subscribes at import time (reached through ProfileScreen -> shop api).
@@ -36,7 +38,7 @@ jest.mock('@/features/profile/use-icon-colors', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({ ...jest.requireActual('@react-navigation/native'), useIsFocused: () => true }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: jest.fn() }),
   useFocusEffect: jest.fn(),
 }));
 jest.mock('@/features/notifications/api', () => ({
@@ -58,7 +60,9 @@ jest.mock('@/components/ui', () => {
     SafeAreaView: RN.View,
     Mascot: RN.View,
     UserAvatar: RN.View,
-    Button: RN.View,
+    Button: ({ label, tx, onPress }: { label?: string; tx?: string; onPress: () => void }) => (
+      <RN.Pressable accessibilityRole="button" onPress={onPress}><Text tx={tx}>{label}</Text></RN.Pressable>
+    ),
     FocusAwareStatusBar: () => null,
     useSurface: () => ({ headerBg: '#FFFFFF' }),
   };
@@ -66,7 +70,6 @@ jest.mock('@/components/ui', () => {
 jest.mock('@/components/ui/icons', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@/components/snapvocab', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@/components/Snapy', () => ({ Snapy: () => null }));
-jest.mock('../components/home-search-bar', () => ({ HomeSearchBar: () => null }));
 // Resolve real Vietnamese copy, so the suite asserts on what the learner reads.
 jest.mock('@/lib/i18n', () => ({
   getLanguage: () => 'vi',
@@ -91,12 +94,15 @@ jest.mock('react-i18next', () => ({
 
 type QueryState<T> = { data?: T; isLoading?: boolean; isError?: boolean };
 function mockQuery<T>(hook: unknown, state: QueryState<T>) {
+  const refetch = jest.fn();
   jest.mocked(hook as () => unknown).mockReturnValue({
     isLoading: false,
     isError: false,
-    refetch: jest.fn(),
+    isSuccess: state.data !== undefined && !state.isError,
+    refetch,
     ...state,
   });
+  return refetch;
 }
 
 const widget: HomeWidgetDTO = { totalWords: 8, learnedCount: 0, masteredCount: 0, dueCount: 3, currentStreak: 0 };
@@ -117,7 +123,10 @@ describe('home and profile show only what the backend supports', () => {
     mockQuery(useHomeWidget, { data: widget });
     mockQuery(useXpOverview, { data: xp });
     mockQuery(useStreak, { data: liveStreak });
-    mockQuery(useStudyToday, { data: { newCount: 7, dueCount: 4 } });
+    mockQuery(useStudyToday, { data: { newCount: 7, dueCount: 4, sessionCount: 11, totalWords: 20 } });
+    mockQuery(useMyWords, { data: { pages: [{ data: [{ id: 10, word: 'cup' }], meta: { total: 1 } }] } });
+    mockPush.mockClear();
+    mockNavigate.mockClear();
   });
   afterEach(cleanup);
 
@@ -127,7 +136,10 @@ describe('home and profile show only what the backend supports', () => {
     expect(screen.getByText('0 thuần thục')).toBeTruthy();
     expect(screen.getByText('Cấp 2 · Học viên')).toBeTruthy();
     // One source for "hôm nay" (learn_ui.md principle 8): /api/study/today (4), never the widget's dueCount (3).
-    expect(screen.getByText('Hôm nay: 7 thẻ mới và 4 thẻ cần ôn.')).toBeTruthy();
+    expect(screen.getByText('7 thẻ mới')).toBeTruthy();
+    expect(screen.getByText('4 cần ôn')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Học 11 thẻ' }));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/study/session');
     expect(screen.queryByText(/có 3 từ/)).toBeNull();
     expect(screen.getByText('Nhiệm vụ hàng ngày')).toBeTruthy();
   });
@@ -182,6 +194,7 @@ describe('home and profile show only what the backend supports', () => {
     mockQuery(useHomeWidget, { data: { ...widget, totalWords: 0, learnedCount: 60, masteredCount: 12 } });
     renderWithClient(<HomeScreen />);
     expect(screen.getByText('60')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mở thống kê. 60 thẻ đã học từ mọi bộ sưu tập, 12 thuần thục.' })).toBeTruthy();
     expect(screen.getByText('Đã học')).toBeTruthy();
     expect(screen.getByText('12 thuần thục')).toBeTruthy();
     expect(screen.queryByText(/từ trong kho/)).toBeNull();
@@ -192,6 +205,68 @@ describe('home and profile show only what the backend supports', () => {
     renderWithClient(<HomeScreen />);
     expect(screen.getByRole('button', { name: 'Đang tải tiến độ học' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Đang tải tiến độ học' }).props.accessibilityState.busy).toBe(true);
+  });
+
+  it('opens the camera or system collections when both libraries are empty', () => {
+    mockQuery(useStudyToday, { data: { sessionCount: 0, totalWords: 0 } });
+    mockQuery(useMyWords, { data: { pages: [{ data: [], meta: { total: 0 } }] } });
+    renderWithClient(<HomeScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Chụp từ đầu tiên' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/camera');
+    fireEvent.press(screen.getByRole('button', { name: 'Chọn bộ từ có sẵn' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/(app)/collections', params: { view: 'explore' } });
+  });
+
+  it('keeps saved words distinct from study cards', () => {
+    mockQuery(useStudyToday, { data: { sessionCount: 0, totalWords: 0 } });
+    renderWithClient(<HomeScreen />);
+    expect(screen.queryByText('Chụp từ đầu tiên')).toBeNull();
+    fireEvent.press(screen.getByText('Chọn từ đã lưu để thêm vào bộ'));
+    expect(mockPush).toHaveBeenCalledWith('/my-words');
+    fireEvent.press(screen.getByText('cup'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/word-detail', params: { id: '10', word: 'cup' } });
+    fireEvent.press(screen.getByText('Tra từ vựng'));
+    expect(mockPush).toHaveBeenCalledWith('/lookup');
+  });
+
+  it.each([[0, 'Hiện chưa có thẻ đến lượt'], [3, 'Hôm nay đã hết thẻ']])('opens Learn after an empty queue with %s cards studied', (studiedToday, title) => {
+    mockQuery(useStudyToday, { data: { sessionCount: 0, totalWords: 8, studiedToday } });
+    renderWithClient(<HomeScreen />);
+    expect(screen.getByText(String(title))).toBeTruthy();
+    fireEvent.press(screen.getByText('Chọn hoạt động'));
+    expect(mockNavigate).toHaveBeenCalledWith('/learn');
+  });
+
+  it('can start a capped session and retry saved words independently', () => {
+    const retryWords = mockQuery(useMyWords, { isError: true });
+    mockQuery(useStudyToday, { data: { dueCount: 28, newCount: 4, sessionCount: 20, totalWords: 80 } });
+    renderWithClient(<HomeScreen />);
+    expect(screen.queryByText(/lưu từ đầu tiên/)).toBeNull();
+    fireEvent.press(screen.getByText('Chưa tải được từ đã lưu'));
+    expect(retryWords).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByText('Học 20 thẻ'));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/study/session');
+  });
+
+  it('waits for saved words before offering first capture', () => {
+    mockQuery(useStudyToday, { data: { sessionCount: 0, totalWords: 0 } });
+    mockQuery(useMyWords, { isLoading: true });
+    renderWithClient(<HomeScreen />);
+    expect(screen.getByText('Đang tải từ đã lưu…')).toBeTruthy();
+    expect(screen.queryByText('Chụp từ đầu tiên')).toBeNull();
+    expect(screen.queryByText(/lưu từ đầu tiên/)).toBeNull();
+  });
+
+  it('keeps vocabulary and mission shortcuts available if the study request fails', () => {
+    const retryStudy = mockQuery(useStudyToday, { isError: true });
+    renderWithClient(<HomeScreen />);
+    expect(screen.queryByText('Hôm nay đã hết thẻ')).toBeNull();
+    fireEvent.press(screen.getByText('Thử lại'));
+    expect(retryStudy).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByText('Chụp một từ'));
+    expect(mockNavigate).toHaveBeenCalledWith('/camera');
+    fireEvent.press(screen.getByText('Nhiệm vụ hàng ngày'));
+    expect(mockPush).toHaveBeenCalledWith('/missions');
   });
 
   it('gives avatar, wallet and unavailable streak actions a meaningful accessible name', () => {
