@@ -68,7 +68,7 @@ describe('progress UX with SRS enabled', () => {
 
   it('vocabulary card splits saved words into new / learning / mastered', () => {
     render(<LearningStateCard summary={summaryOf({ totalWords: 10, learnedCount: 10, masteredCount: 6 })} />);
-    expect(screen.getByText('10 từ đã lưu')).toBeTruthy();
+    expect(screen.getByText('10 từ trong kho học')).toBeTruthy();
     expect(screen.getByText('Chưa học')).toBeTruthy();
     expect(screen.getByText('4')).toBeTruthy();
     expect(screen.getByText('6')).toBeTruthy();

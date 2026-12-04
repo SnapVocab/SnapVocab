@@ -7,21 +7,13 @@ import { useForecast } from '../api';
 import { BestTimeCard } from './best-time-card';
 import { ForecastCard } from './forecast-card';
 import { LeechWordsCard } from './leech-words-card';
-import { SectionError } from './progress-primitives';
+import { CardSkeleton, SectionError } from './progress-primitives';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="mb-4 gap-2.5 px-1 pt-1">
       <Text className="font-nunito text-base font-bold text-neutral-800 dark:text-neutral-200">{title}</Text>
       {children}
-    </View>
-  );
-}
-
-function Loading() {
-  return (
-    <View className="h-24 items-center justify-center rounded-2xl border border-line bg-surface">
-      <Text className="font-inter text-xs text-neutral-400">{translate('progressUx.loading')}</Text>
     </View>
   );
 }
@@ -38,7 +30,7 @@ export function AdaptiveLearningSection() {
     <>
       <Section title={translate('forecast.title')}>
         {forecast.isLoading
-          ? <Loading />
+          ? <CardSkeleton rows={3} className="" />
           : forecast.isError || !forecast.data
             ? <SectionError onRetry={() => void forecast.refetch()} />
             : forecast.data.cardsTracked === 0
@@ -60,7 +52,7 @@ export function AdaptiveLearningSection() {
 
       <Section title={translate('mnemonic.leeches_title')}>
         {leeches.isLoading
-          ? <Loading />
+          ? <CardSkeleton rows={3} className="" />
           : leeches.isError || !leeches.data
             ? <SectionError onRetry={() => void leeches.refetch()} />
             : <LeechWordsCard items={leeches.data.items} total={leeches.data.total} />}

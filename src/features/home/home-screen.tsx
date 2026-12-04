@@ -199,7 +199,7 @@ function HomeProgressRow({
     : vocabulary ? translate('home.learning_progress_a11y', {
       learned: numberFormat.format(vocabulary.learnedCount),
       mastered: numberFormat.format(vocabulary.masteredCount),
-      created: numberFormat.format(vocabulary.totalWords),
+      created: numberFormat.format(vocabulary.savedWords ?? vocabulary.totalWords),
     }) : translate('home.progress_retry');
   const xpLabel = isXpLoading ? translate('home.xp_loading')
     : xp ? translate('home.xp_progress_a11y', { amount: numberFormat.format(xp.totalXp) }) : translate('home.xp_retry');

@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { XPOrb3D } from '@/components/snapvocab';
 import { Text } from '@/components/ui';
 import { ChevronRightIcon } from '@/components/ui/icons';
-import { RatioBar } from './progress-primitives';
+import { CardSkeleton, RatioBar } from './progress-primitives';
 
 export type LevelOverviewCardProps = {
   xpOverview?: XpOverviewDTO;
@@ -18,9 +18,7 @@ export function LevelOverviewCard({ xpOverview, isLoading }: LevelOverviewCardPr
   const fmt = (n: number) => n.toLocaleString(i18n.language);
 
   if (isLoading || !xpOverview) {
-    return (
-      <View className="mb-3 h-28 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-neutral-100 dark:bg-surface" />
-    );
+    return <CardSkeleton rows={2} />;
   }
 
   const { level, totalXp } = xpOverview;

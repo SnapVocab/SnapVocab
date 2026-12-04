@@ -9,6 +9,11 @@ export type ProgressSummaryDTO = {
   accuracy: number | null;
   reviewCount: number;
   completedQuizCount: number;
+  /**
+   * Words in the learner's own collections; `totalWords` also holds started system collections.
+   * Absent from servers older than 2026-12-03.
+   */
+  savedWords?: number;
 };
 
 export type StreakDTO = {
@@ -40,6 +45,7 @@ export type HomeWidgetDTO = {
   masteredCount: number;
   dueCount: number;
   currentStreak: number;
+  savedWords?: number;
 };
 
 export type LevelInfo = {
