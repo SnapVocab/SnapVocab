@@ -14,19 +14,12 @@ export type WalletDelta = {
 };
 
 type SnapyHeaderProps = {
-  tone: 'default' | 'victory' | 'expired';
   onBack: () => void;
   delta?: WalletDelta | null;
   compact?: boolean;
 };
 
-const TONE_BG = {
-  default: 'bg-[#1E2A44]',
-  victory: 'bg-[#142F29]',
-  expired: 'bg-[#2C3445]',
-} as const;
-
-export function SnapyHeader({ tone, onBack, delta, compact = false }: SnapyHeaderProps) {
+export function SnapyHeader({ onBack, delta, compact = false }: SnapyHeaderProps) {
   const coin = useAuthStore(s => s.user?.coin);
   const exp = useAuthStore(s => s.user?.exp);
   const reducedMotion = useReducedMotion();
@@ -63,7 +56,7 @@ export function SnapyHeader({ tone, onBack, delta, compact = false }: SnapyHeade
 
   return (
     <View
-      className={`z-20 h-[54px] flex-row items-center gap-2 border-b border-white/10 px-3.5 ${TONE_BG[tone]}`}
+      className="z-20 min-h-[54px] flex-row flex-wrap items-center gap-2 border-b border-white/10 bg-[#102444] px-3 py-1"
     >
       <Pressable
         accessibilityRole="button"
@@ -76,8 +69,7 @@ export function SnapyHeader({ tone, onBack, delta, compact = false }: SnapyHeade
       </Pressable>
 
       <Text
-        numberOfLines={1}
-        className={`flex-1 font-nunito font-black text-white ${compact ? 'text-[14.5px]' : 'text-[16.5px]'}`}
+        className={`min-w-20 flex-1 font-nunito font-black text-white ${compact ? 'text-[14.5px]' : 'text-[16.5px]'}`}
       >
         {translate('missions.title')}
       </Text>
@@ -91,16 +83,16 @@ export function SnapyHeader({ tone, onBack, delta, compact = false }: SnapyHeade
               className={`flex-row items-center gap-1 rounded-full border ${
                 showCoinPop
                   ? 'border-[#FEF08A] bg-reward-500'
-                  : 'border-[#FFD666]/45 bg-reward-500/20'
+                  : 'border-white/30 bg-white/10'
               } ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
             >
               <RewardIcon type="coin" size={14} />
               <Text
                 className={`font-nunito font-black ${compact ? 'text-[11.5px]' : 'text-[12.5px]'} ${
-                  showCoinPop ? 'text-[#3D2800]' : 'text-[#FFE596]'
+                  showCoinPop ? 'text-[#3D2800]' : 'text-white'
                 }`}
               >
-                {coin}
+                {`${coin} Coin`}
               </Text>
             </Animated.View>
             {showCoinPop && delta && (
@@ -122,16 +114,16 @@ export function SnapyHeader({ tone, onBack, delta, compact = false }: SnapyHeade
               className={`flex-row items-center gap-1 rounded-full border ${
                 showXpPop
                   ? 'border-[#BFDBFE] bg-[#3B82F6]'
-                  : 'border-[#93C5FD]/45 bg-[#60A5FA]/20'
+                  : 'border-white/30 bg-white/10'
               } ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
             >
               <RewardIcon type="xp" size={14} />
               <Text
                 className={`font-nunito font-black ${compact ? 'text-[11.5px]' : 'text-[12.5px]'} ${
-                  showXpPop ? 'text-white' : 'text-[#DBEAFE]'
+                  showXpPop ? 'text-white' : 'text-white'
                 }`}
               >
-                {exp}
+                {`${exp} XP`}
               </Text>
             </Animated.View>
             {showXpPop && delta && (

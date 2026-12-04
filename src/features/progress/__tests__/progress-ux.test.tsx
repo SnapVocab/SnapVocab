@@ -14,7 +14,9 @@ import {
 
 jest.mock('../api', () => ({ useProgressHistory: jest.fn() }));
 // The fallback for builds with SRS switched off; progress-srs.test.tsx covers the shipped (on) state.
-jest.mock('../utils', () => ({ ...jest.requireActual('../utils'), SRS_ENABLED: false }));
+// A fixed "today" makes the history windows deterministic.
+jest.mock('../utils', () => ({ ...jest.requireActual('../utils'), SRS_ENABLED: false, vietnamToday: () => '2026-10-10' }));
+jest.mock('@/components/ui/surface', () => ({ useSurface: () => ({ textMuted: '#999' }) }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
 }));
@@ -83,7 +85,7 @@ describe('progress UX with SRS metrics switched off', () => {
   describe('srs-dependent metrics are not presented as real data', () => {
     it('vocabulary card shows an honest unavailable note and no repeated total or state split', () => {
       render(<LearningStateCard summary={summaryOf({ totalWords: 5, dueCount: 3 })} />);
-      expect(screen.queryByText('5 từ đã lưu')).toBeNull();
+      expect(screen.queryByText('5 từ trong kho học')).toBeNull();
       expect(screen.getByText(/ôn tập SRS\) sẽ có trong bản cập nhật sau/)).toBeTruthy();
       expect(screen.queryByText('Chưa học')).toBeNull();
       expect(screen.queryByText('Thành thạo')).toBeNull();
@@ -142,6 +144,12 @@ describe('progress UX with SRS metrics switched off', () => {
       render(<QuickOverviewRow isLoading />);
       expect(screen.queryByText('0')).toBeNull();
       expect(screen.queryByText('Từ đã lưu')).toBeNull();
+    });
+
+    it('"Từ đã lưu" counts the learner\'s own words, not the system collections they study', () => {
+      render(<QuickOverviewRow summary={summaryOf({ totalWords: 40, savedWords: 6 })} streak={streakOf({ currentStreak: 1 })} />);
+      expect(screen.getByText('6')).toBeTruthy();
+      expect(screen.queryByText('40')).toBeNull();
     });
 
     it('quick overview renders nothing (not zeros) when its data failed to load', () => {
@@ -246,10 +254,43 @@ describe('progress UX with SRS metrics switched off', () => {
         activeDays: 1,
       })));
       render(<ActivityHistoryChart />);
+      expect(useProgressHistory).toHaveBeenLastCalledWith('DAY', '2026-10-04', '2026-10-10');
       expect(screen.getByText('7 hoạt động trong khoảng này')).toBeTruthy();
-      expect(screen.getByText('04/10/2026 – 10/10/2026')).toBeTruthy();
+      expect(screen.getByTestId('history-range').props.children).toBe('04/10 – 10/10/2026');
       expect(screen.queryByTestId('history-bucket-2026-10-03')).toBeNull();
       expect(screen.getByTestId('history-bucket-2026-10-04')).toBeTruthy();
+    });
+
+    it('the learner picks a range length and steps back and forward through history', () => {
+      mockHistory([{ periodStart: '2026-10-10', eventCount: 1, activeDays: 1 }]);
+      render(<ActivityHistoryChart />);
+      expect(screen.getByLabelText('Khoảng sau').props.accessibilityState).toMatchObject({ disabled: true });
+
+      fireEvent.press(screen.getByText('30 ngày'));
+      expect(useProgressHistory).toHaveBeenLastCalledWith('DAY', '2026-09-11', '2026-10-10');
+
+      fireEvent.press(screen.getByLabelText('Khoảng trước'));
+      expect(useProgressHistory).toHaveBeenLastCalledWith('DAY', '2026-08-12', '2026-09-10');
+      expect(screen.getByTestId('history-range').props.children).toBe('12/08 – 10/09/2026');
+
+      fireEvent.press(screen.getByLabelText('Khoảng sau'));
+      expect(useProgressHistory).toHaveBeenLastCalledWith('DAY', '2026-09-11', '2026-10-10');
+
+      fireEvent.press(screen.getByText('12 tháng'));
+      expect(useProgressHistory).toHaveBeenLastCalledWith('MONTH', '2025-11-01', '2026-10-10');
+    });
+
+    it('history windows align to the backend buckets and never pass today', () => {
+      const { historyWindow, formatRange } = jest.requireActual('../utils');
+      // 2026-12-03 is a Thursday.
+      expect(historyWindow({ period: 'DAY', count: 7 }, 0, '2026-12-03')).toEqual({ from: '2026-11-27', to: '2026-12-03' });
+      expect(historyWindow({ period: 'DAY', count: 7 }, 1, '2026-12-03')).toEqual({ from: '2026-11-20', to: '2026-11-26' });
+      expect(historyWindow({ period: 'WEEK', count: 12 }, 0, '2026-12-03')).toEqual({ from: '2026-09-14', to: '2026-12-03' });
+      expect(historyWindow({ period: 'WEEK', count: 12 }, 1, '2026-12-03')).toEqual({ from: '2026-06-22', to: '2026-09-13' });
+      expect(historyWindow({ period: 'MONTH', count: 12 }, 0, '2026-12-03')).toEqual({ from: '2026-01-01', to: '2026-12-03' });
+      expect(historyWindow({ period: 'MONTH', count: 12 }, 1, '2026-12-03')).toEqual({ from: '2025-01-01', to: '2025-12-31' });
+      expect(historyWindow({ period: 'MONTH', count: 12 }, 0, '2026-03-31')).toEqual({ from: '2025-04-01', to: '2026-03-31' });
+      expect(formatRange('2025-12-30', '2026-01-05')).toBe('30/12/2025 – 05/01/2026');
     });
 
     it('activity only outside the visible window is an empty state, not a silent total', () => {

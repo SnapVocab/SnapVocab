@@ -3,7 +3,8 @@ import * as React from 'react';
 import { LearnScreen } from '../learn-screen';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+const mockNavigate = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: mockNavigate }) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
 }));
@@ -22,10 +23,8 @@ jest.mock('@/components/ui', () => ({
   }),
 }));
 jest.mock('@/components/ui/icons', () => ({
-  BookIcon: () => null,
+  ArrowRightIcon: () => null,
   ChevronRightIcon: () => null,
-  MicIcon: () => null,
-  ZapIcon: () => null,
 }));
 jest.mock('@/lib/i18n', () => ({
   translate: (key: string) => key.split('.').reduce<any>((copy, part) => copy[part], require('@/translations/en.json')),
@@ -33,6 +32,8 @@ jest.mock('@/lib/i18n', () => ({
 
 it('opens collections, quiz, story, and pronunciation from Learn', () => {
   render(<LearnScreen />);
+  fireEvent.press(screen.getByRole('link', { name: 'Flashcard session on Home' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/');
   fireEvent.press(screen.getByRole('button', { name: 'Collections' }));
   expect(mockPush).toHaveBeenLastCalledWith('/collections');
   fireEvent.press(screen.getByRole('button', { name: 'Quiz' }));

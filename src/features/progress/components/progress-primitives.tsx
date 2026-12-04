@@ -2,8 +2,61 @@ import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Rect } from 'react-native-svg';
 import { Button, Text } from '@/components/ui';
+
+/** Loading placeholder: a pulsing block shaped like the content, never a spinner or zeros. */
+export function SkeletonPulse({ children, className }: { children: React.ReactNode; className?: string }) {
+  const { t } = useTranslation();
+  const opacity = useSharedValue(1);
+
+  React.useEffect(() => {
+    opacity.value = withRepeat(
+      withSequence(withTiming(0.45, { duration: 750 }), withTiming(1, { duration: 750 })),
+      -1,
+    );
+  }, [opacity]);
+
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
+  return (
+    <Animated.View
+      accessibilityRole="progressbar"
+      accessibilityLabel={t('progressUx.loading')}
+      accessibilityState={{ busy: true }}
+      style={style}
+      className={className}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+export function Bone({ className = '' }: { className?: string }) {
+  return <View className={`rounded-md bg-neutral-200 dark:bg-neutral-700 ${className}`} />;
+}
+
+/** A section's loading state: optional title bar above a card of `rows` text bars. */
+export function CardSkeleton({ titled = false, rows = 2, className = 'mb-3' }: { titled?: boolean; rows?: number; className?: string }) {
+  return (
+    <SkeletonPulse className={`gap-2 ${titled ? 'px-1 pt-1' : ''} ${className}`}>
+      {titled && <Bone className="h-4 w-32" />}
+      <View className="gap-2.5 rounded-2xl border border-line bg-surface p-3.5">
+        <Bone className="h-6 w-2/5" />
+        {Array.from({ length: rows }, (_, i) => (
+          <Bone key={i} className={`h-3 ${i % 2 ? 'w-1/2' : 'w-4/5'}`} />
+        ))}
+      </View>
+    </SkeletonPulse>
+  );
+}
 
 export type LearningActionProps = {
   secondary?: boolean;
@@ -156,17 +209,18 @@ export type StatValueProps = {
 export function StatValue({ value, label, dotColor }: StatValueProps) {
   return (
     <View className="flex-1 gap-1">
-      <Text className="font-nunito text-2xl font-extrabold text-neutral-900 dark:text-white">
+      <Text numberOfLines={1} adjustsFontSizeToFit className="font-nunito text-2xl font-extrabold text-neutral-900 dark:text-white">
         {value}
       </Text>
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center gap-1.5 pr-1">
         {dotColor && (
           <View
             className="size-2 rounded-full"
             style={{ backgroundColor: dotColor }}
           />
         )}
-        <Text className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+        {/* shrink: a long label wraps inside its column instead of running into the next one. */}
+        <Text className="shrink text-xs font-semibold text-neutral-500 dark:text-neutral-400">
           {label}
         </Text>
       </View>

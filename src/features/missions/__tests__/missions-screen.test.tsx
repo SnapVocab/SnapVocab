@@ -182,7 +182,9 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
     render(<MissionsScreen />);
     expect(screen.getByTestId('missions-victory-stage')).toBeTruthy();
     expect(screen.getByTestId('missions-victory-ledger')).toBeTruthy();
-    expect(screen.getByText('missions.victory_title')).toBeTruthy();
+    expect(screen.getByText('missions.victory_title(5)')).toBeTruthy();
+    expect(screen.getByText('25 Coin')).toBeTruthy();
+    expect(screen.getByText('50 XP')).toBeTruthy();
     expect(screen.queryByText('missions.claim')).toBeNull();
     fireEvent.press(screen.getByText('missions.next_day_cta'));
     expect(mockDismissTo).toHaveBeenCalledWith('/learn');
@@ -261,8 +263,8 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
     render(<MissionsScreen />);
     expect(screen.getByText('missions.ended_unclaimed(1)')).toBeTruthy();
     expect(screen.getByText('missions.expired_badge')).toBeTruthy();
-    // The ended stage talks about yesterday, so its earnings line must too.
-    expect(screen.getByText('missions.earned_yesterday')).toBeTruthy();
+    expect(screen.getByText('missions.ended_headline')).toBeTruthy();
+    expect(screen.queryByText('missions.deadline')).toBeNull();
     expect(screen.queryByText('missions.earned_today')).toBeNull();
     expect(screen.queryByText('missions.claim')).toBeNull();
     expect(screen.queryAllByText('missions.action.quiz')).toHaveLength(0);

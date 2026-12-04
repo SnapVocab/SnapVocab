@@ -6,26 +6,24 @@ import * as React from 'react';
 import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import { withUniwind } from 'uniwind';
 import { XPOrb3D } from '@/components/snapvocab';
-import { Snapy } from '@/components/Snapy';
 import { FocusAwareStatusBar, Pressable, SafeAreaView, Text } from '@/components/ui';
 import { ChevronRightIcon, TargetIcon } from '@/components/ui/icons';
 import { useSurface } from '@/components/ui/surface';
 import { useAuthStore } from '@/features/auth/use-auth-store';
 import { HomeLeaderboardCard, leaderboardKey } from '@/features/leaderboard';
+import { useMyWords } from '@/features/my-words/api';
 import { notificationKeys } from '@/features/notifications/api';
 import {
   invalidateProgress,
   useHomeWidget,
-  useStreak,
   useXpOverview,
 } from '@/features/progress';
-import { invalidateStudy, useStudyToday } from '@/features/study/api';
+import { invalidateStudy } from '@/features/study/api';
 import { TodayBlock } from '@/features/study/today-block';
 import { formatCount } from '@/lib/format-count';
 import { getLanguage, translate } from '@/lib/i18n';
-import { HomeMyWordsCard, HomeSearchBar } from './components';
+import { HomeMyWordsCard } from './components';
 
-// Same chunky 3D surface as HomeSearchBar.
 const CARD_3D = 'mb-3 overflow-hidden rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface';
 const PRESSABLE_3D = 'active:translate-y-[2px] active:bg-pressed';
 const SafeArea = withUniwind(SafeAreaView);
@@ -37,23 +35,13 @@ const STAT_VALUE = 'mt-2 font-nunito text-2xl font-black text-mascot-navy dark:t
 const STAT_CAPTION = 'mt-1 font-inter text-sm/5 text-neutral-500 dark:text-neutral-300';
 const STAT_RETRY = 'mt-0.5 font-nunito text-[12px] font-extrabold text-primary-700 dark:text-[#B5D894]';
 
-function greetingKey() {
-  const hour = new Date().getHours();
-  if (hour < 12)
-    return 'home.good_morning';
-  return hour < 18 ? 'home.good_afternoon' : 'home.good_evening';
-}
-
 export function HomeScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore(s => s.user);
   const widget = useHomeWidget();
-  // Same query as HomeHeader's flame, so the greeting and the header never disagree.
-  const streakQuery = useStreak();
   const xp = useXpOverview();
-  // Same query as the "Hôm nay" block below and on Learn, so Home never states a second number.
-  const today = useStudyToday();
+  const words = useMyWords();
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const surface = useSurface();
   const { width, fontScale } = useWindowDimensions();
@@ -83,10 +71,6 @@ export function HomeScreen() {
   }, [queryClient]);
 
   const displayName = user?.firstName || user?.email?.split('@')[0] || translate('home.default_name');
-  // Undefined while loading or on error: the greeting then stays neutral instead of claiming a 0.
-  const streak = streakQuery.data?.currentStreak;
-  const dueCount = today.data?.dueCount;
-  const newCount = today.data?.newCount ?? 0;
 
   return (
     <SafeArea edges={['bottom', 'left', 'right']} className="flex-1 bg-background">
@@ -98,39 +82,13 @@ export function HomeScreen() {
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={surface.action} colors={[surface.action]} />}
       >
         <View className="w-full max-w-6xl self-center">
-          {/* Greeting & mascot */}
-          <View className={`${CARD_3D} flex-row items-center justify-between p-3`}>
-            <View className="flex-1 pr-2">
-              <Text className="font-inter text-sm font-semibold text-neutral-500 dark:text-neutral-300">
-                {translate(greetingKey())}
-                ,
-              </Text>
-              <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white" numberOfLines={1}>
-                {displayName}
-              </Text>
-              <Text className="mt-1 font-inter text-xs text-neutral-500 dark:text-neutral-400">
-                {(dueCount ?? 0) + newCount > 0
-                  ? translate('study_limits.summary', { newCount, reviewCount: dueCount ?? 0 })
-                  : streak
-                    ? translate('home.streak_message', { count: streak })
-                    : translate('home.encouragement')}
-              </Text>
-            </View>
-            <Snapy
-              pose={dueCount ? 'thinking' : streak ? 'happy' : 'welcome'}
-              animation="none"
-              className="size-14"
-            />
-          </View>
-
-          <HomeSearchBar />
-          <HomeMyWordsCard />
+          <TodayBlock displayName={displayName} savedCount={words.isSuccess ? words.data.pages[0]?.meta.total : undefined} />
           <View className={expanded ? 'flex-row items-start gap-6' : ''}>
             <View className={expanded ? 'flex-1' : ''}>
-              <TodayBlock compact />
-              {expanded && <DailyMissionCard />}
+              <HomeMyWordsCard query={words} />
             </View>
             <View className={expanded ? 'flex-1' : ''}>
+              <DailyMissionCard />
               <HomeProgressRow
                 stacked={stackProgress}
                 vocabulary={widget.data}
@@ -144,7 +102,6 @@ export function HomeScreen() {
               />
             </View>
           </View>
-          {!expanded && <DailyMissionCard />}
           {/* leaderboard_ui.md §4: after everything Home already shows, so learning stays first. */}
           <HomeLeaderboardCard />
         </View>
@@ -199,7 +156,6 @@ function HomeProgressRow({
     : vocabulary ? translate('home.learning_progress_a11y', {
       learned: numberFormat.format(vocabulary.learnedCount),
       mastered: numberFormat.format(vocabulary.masteredCount),
-      created: numberFormat.format(vocabulary.totalWords),
     }) : translate('home.progress_retry');
   const xpLabel = isXpLoading ? translate('home.xp_loading')
     : xp ? translate('home.xp_progress_a11y', { amount: numberFormat.format(xp.totalXp) }) : translate('home.xp_retry');

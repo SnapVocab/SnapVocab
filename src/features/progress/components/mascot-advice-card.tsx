@@ -17,8 +17,8 @@ export function MascotAdviceCard({ summary, streak }: MascotAdviceCardProps) {
   const { totalWords, accuracy } = summary;
   const currentStreak = streak.currentStreak;
   const dueCount = SRS_ENABLED ? summary.dueCount : 0;
-  // Without SRS no word ever leaves NEW, so "not studied yet" would just be every saved word.
-  const savedCount = SRS_ENABLED ? Math.max(0, totalWords - summary.learnedCount) : totalWords;
+  // "Bạn đã lưu N từ" counts the learner's own words, never the system collections they study (older servers: library).
+  const savedCount = summary.savedWords ?? totalWords;
 
   let title = t('progressUx.genericTipTitle');
   let body = t('progressUx.genericTipBody');
@@ -40,7 +40,7 @@ export function MascotAdviceCard({ summary, streak }: MascotAdviceCardProps) {
     title = t('progressUx.snapyAccuracyTitle', { count: Math.round(accuracy * 100) });
     body = t('progressUx.snapyAccuracyBody', { count: Math.round(accuracy * 100) });
   }
-  else if (totalWords === 0) {
+  else if (savedCount === 0) {
     title = t('progressUx.snapyEmptyTitle');
     body = t('progressUx.snapyEmptyBody');
   }

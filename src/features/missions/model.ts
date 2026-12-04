@@ -1,6 +1,4 @@
-import type { DailyMission, DailyMissions, MissionCategory } from './types';
-import type { MissionType } from '@/components/snapvocab';
-import type { TxKeyPath } from '@/lib/i18n';
+import type { DailyMission, DailyMissions } from './types';
 import { translate } from '@/lib/i18n';
 
 export type SegmentKind = 'claimed' | 'ready' | 'progress' | 'empty' | 'expired';
@@ -35,33 +33,6 @@ export type GrantedNotice = {
   item: string | null;
   fallback: boolean;
 };
-
-export type CategoryVisual = {
-  icon3d: MissionType;
-  accent: string;
-  labelKey: TxKeyPath;
-};
-
-const CATEGORY_VISUALS: Partial<Record<MissionCategory, CategoryVisual>> = {
-  SCAN: { icon3d: 'scan', accent: '#16A34A', labelKey: 'missions.category.SCAN' },
-  VOCABULARY: { icon3d: 'vocab', accent: '#0B8FCE', labelKey: 'missions.category.VOCABULARY' },
-  FLASHCARD: { icon3d: 'review', accent: '#0B8FCE', labelKey: 'missions.category.FLASHCARD' },
-  SRS: { icon3d: 'review', accent: '#0B8FCE', labelKey: 'missions.category.SRS' },
-  PRONUNCIATION: { icon3d: 'challenge', accent: '#0D9488', labelKey: 'missions.category.PRONUNCIATION' },
-  QUIZ: { icon3d: 'accuracy', accent: '#8253EC', labelKey: 'missions.category.QUIZ' },
-  RETENTION: { icon3d: 'streak', accent: '#E57C00', labelKey: 'missions.category.RETENTION' },
-  SHOP: { icon3d: 'challenge', accent: '#B37F00', labelKey: 'missions.category.SHOP' },
-};
-
-const FALLBACK_VISUAL: CategoryVisual = {
-  icon3d: 'accuracy',
-  accent: '#565879',
-  labelKey: 'missions.category.QUIZ',
-};
-
-export function categoryVisual(category: MissionCategory): CategoryVisual {
-  return CATEGORY_VISUALS[category] ?? FALLBACK_VISUAL;
-}
 
 /** Anchor the deadline strictly to the server clock from this response, never the device calendar. */
 export function msUntilReset(data: DailyMissions, dataUpdatedAt: number): number {

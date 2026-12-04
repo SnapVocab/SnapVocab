@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { SRS_ENABLED } from '../utils';
+import { CardSkeleton } from './progress-primitives';
+
+const VALUE = 'font-nunito text-2xl font-black';
+const LABEL = 'text-center font-inter text-[13px]/4 font-semibold text-neutral-500 dark:text-neutral-400';
 
 export type AccuracyStatsCardProps = {
   summary?: ProgressSummaryDTO;
@@ -15,7 +19,7 @@ export function AccuracyStatsCard({ summary, isLoading }: AccuracyStatsCardProps
   const { t } = useTranslation();
 
   if (isLoading || !summary) {
-    return <View className="mb-4 h-20 rounded-2xl bg-neutral-100 dark:bg-neutral-800" />;
+    return <CardSkeleton titled rows={1} />;
   }
 
   // reviewCount counts SRS review events, which nothing records until SRS exists.
@@ -59,35 +63,29 @@ export function AccuracyStatsCard({ summary, isLoading }: AccuracyStatsCardProps
       </Text>
 
       {/* Quiz count is already in the Activity row (unless SRS replaces it there with "due"). */}
-      <View className="flex-row items-center divide-x divide-neutral-200/60 rounded-2xl border border-line bg-surface p-3.5">
+      <View className="flex-row divide-x divide-line rounded-2xl border border-line bg-surface p-3.5">
         <View className="flex-1 items-center px-2">
-          <Text className="font-nunito text-2xl font-black text-primary-700 dark:text-primary-400">
+          <Text numberOfLines={1} adjustsFontSizeToFit className={`${VALUE} text-primary-700 dark:text-primary-400`}>
             {summary.accuracy !== null
               ? `${Math.round(summary.accuracy * 100)}%`
               : '--'}
           </Text>
-          <Text className="font-inter text-[13px] font-semibold text-neutral-500 dark:text-neutral-400">
-            {t('progressUx.accuracy')}
-          </Text>
+          <Text className={LABEL}>{t('progressUx.accuracy')}</Text>
         </View>
 
         {SRS_ENABLED && (
           <>
             <View className="flex-1 items-center px-2">
-              <Text className="font-nunito text-2xl font-black text-neutral-900 dark:text-white">
+              <Text numberOfLines={1} adjustsFontSizeToFit className={`${VALUE} text-neutral-900 dark:text-white`}>
                 {summary.completedQuizCount}
               </Text>
-              <Text className="font-inter text-[13px] font-semibold text-neutral-500">
-                {t('progressUx.quizzes')}
-              </Text>
+              <Text className={LABEL}>{t('progressUx.quizzes')}</Text>
             </View>
             <View className="flex-1 items-center px-2">
-              <Text className="font-nunito text-2xl font-black text-neutral-900 dark:text-white">
+              <Text numberOfLines={1} adjustsFontSizeToFit className={`${VALUE} text-neutral-900 dark:text-white`}>
                 {summary.reviewCount}
               </Text>
-              <Text className="font-inter text-[13px] font-semibold text-neutral-500">
-                {t('progressUx.reviews')}
-              </Text>
+              <Text className={LABEL}>{t('progressUx.reviews')}</Text>
             </View>
           </>
         )}
