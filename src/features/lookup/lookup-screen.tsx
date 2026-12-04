@@ -6,16 +6,14 @@ import {
   Keyboard,
   ScrollView,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { BackButton, Button, FocusAwareStatusBar, SafeAreaView, Text } from '@/components/ui';
+import { FocusAwareStatusBar, Pressable, SafeAreaView, ScreenHeader, Text, useSurface } from '@/components/ui';
 import {
   ChevronRightIcon,
   ClockIcon,
   CloseIcon,
-  MicIcon,
   SearchIcon,
   TrashIcon,
 } from '@/components/ui/icons';
@@ -30,6 +28,7 @@ const DEFAULT_RECENT_SEARCHES: string[] = [];
 
 export function LookupScreen() {
   const router = useRouter();
+  const surface = useSurface();
   const [query, setQuery] = React.useState('');
   const [debouncedQuery, setDebouncedQuery] = React.useState('');
 
@@ -114,15 +113,7 @@ export function LookupScreen() {
       <FocusAwareStatusBar />
 
       {/* Screen Header */}
-      <View className="flex-row items-center justify-between border-b border-line bg-surface px-4 py-3">
-        <BackButton onPress={() => router.back()} hitSlop={12} />
-
-        <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white">
-          {translate('lookup.title')}
-        </Text>
-
-        <View className="size-10" />
-      </View>
+      <ScreenHeader title={translate('lookup.title')} onBack={() => router.back()} />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -133,13 +124,12 @@ export function LookupScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Button tx="my_words.title" variant="white" className="mb-4" onPress={() => router.push('/my-words')} />
           {/* Search Input Bar */}
-          <View className="flex-row items-center rounded-2xl border-2 border-line bg-white px-4 py-2.5 shadow-sm dark:bg-neutral-800">
+          <View className="flex-row items-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-2.5">
             {isSuggestionsLoading ? (
-              <ActivityIndicator size="small" color="#65A30D" />
+              <ActivityIndicator size="small" color={surface.action} />
             ) : (
-              <SearchIcon color="#94A3B8" width={20} height={20} />
+              <SearchIcon color={surface.textMuted} width={20} height={20} />
             )}
 
             <TextInput
@@ -147,31 +137,25 @@ export function LookupScreen() {
               onChangeText={setQuery}
               onSubmitEditing={handleSearchSubmit}
               placeholder={translate('lookup.search_placeholder')}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={surface.textMuted}
               returnKeyType="search"
               autoCapitalize="none"
               autoCorrect={false}
-              className="mx-3 flex-1 py-1 font-inter text-sm font-medium text-slate-900 dark:text-white"
+              accessibilityLabel={translate('lookup.search_placeholder')}
+              className="mx-3 flex-1 py-1 font-inter text-sm font-medium text-foreground"
             />
 
             {query.length > 0 && (
-              <TouchableOpacity
+              <Pressable
                 onPress={handleClearQuery}
-                activeOpacity={0.7}
-                hitSlop={8}
-                className="mr-2 size-6 items-center justify-center rounded-full bg-neutral-200/80 dark:bg-neutral-700"
+                accessibilityRole="button"
+                accessibilityLabel={translate('lookup.clear')}
+                hitSlop={10}
+                className="size-7 items-center justify-center rounded-full bg-surface-raised active:bg-pressed"
               >
-                <CloseIcon color="#64748B" width={14} height={14} />
-              </TouchableOpacity>
+                <CloseIcon color={surface.textMuted} width={14} height={14} />
+              </Pressable>
             )}
-
-            {/* Microphone Icon Button */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              className="size-9 items-center justify-center rounded-xl bg-lime-100/70 active:bg-lime-200/70 dark:bg-lime-950/50 dark:active:bg-lime-900/60"
-            >
-              <MicIcon color="#65A30D" width={20} height={20} />
-            </TouchableOpacity>
           </View>
 
           {/* Body Content: Autocomplete Suggestions OR Recent Searches */}
@@ -186,28 +170,29 @@ export function LookupScreen() {
               {suggestions.length > 0 ? (
                 <View className="gap-2">
                   {suggestions.map(item => (
-                    <TouchableOpacity
+                    <Pressable
                       key={String(item.id)}
                       onPress={() => handleSelectWord(item.word, item.id)}
-                      activeOpacity={0.7}
-                      className="flex-row items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 shadow-xs active:bg-pressed dark:bg-neutral-800"
+                      accessibilityRole="button"
+                      accessibilityLabel={item.word}
+                      className="flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-3 active:bg-pressed"
                     >
                       <View className="flex-row items-center gap-3">
-                        <View className="size-7 items-center justify-center rounded-full bg-slate-100 dark:bg-neutral-700">
-                          <SearchIcon color="#64748B" width={14} height={14} />
+                        <View className="size-7 items-center justify-center rounded-full bg-surface-raised">
+                          <SearchIcon color={surface.textMuted} width={14} height={14} />
                         </View>
-                        <Text className="font-inter text-sm font-bold text-slate-800 dark:text-neutral-100">
+                        <Text className="font-inter text-sm font-bold text-foreground">
                           {item.word}
                         </Text>
                       </View>
-                      <ChevronRightIcon color="#CBD5E1" width={16} height={16} />
-                    </TouchableOpacity>
+                      <ChevronRightIcon color={surface.textMuted} width={16} height={16} />
+                    </Pressable>
                   ))}
                 </View>
               ) : (
                 !isSuggestionsLoading && (
-                  <View className="mt-4 items-center justify-center rounded-2xl border border-line bg-white py-8 dark:bg-neutral-800/60">
-                    <Text className="font-inter text-xs text-neutral-400 dark:text-neutral-400">
+                  <View className="mt-4 items-center justify-center rounded-2xl border border-line bg-surface py-8">
+                    <Text className="font-inter text-xs text-muted-foreground">
                       {translate('lookup.no_suggestions')}
                     </Text>
                   </View>
@@ -224,17 +209,18 @@ export function LookupScreen() {
                 </Text>
 
                 {recentSearches.length > 0 && (
-                  <TouchableOpacity
+                  <Pressable
                     onPress={handleClearRecent}
-                    activeOpacity={0.7}
-                    hitSlop={8}
-                    className="flex-row items-center gap-1 active:opacity-60"
+                    accessibilityRole="button"
+                    accessibilityLabel={translate('lookup.clear')}
+                    hitSlop={10}
+                    className="min-h-10 flex-row items-center gap-1 px-1 active:opacity-60"
                   >
-                    <TrashIcon color="#94A3B8" width={15} height={15} />
-                    <Text className="font-inter text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                    <TrashIcon color={surface.textMuted} width={15} height={15} />
+                    <Text className="font-inter text-xs font-semibold text-muted-foreground">
                       {translate('lookup.clear')}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 )}
               </View>
 
@@ -242,22 +228,23 @@ export function LookupScreen() {
               {recentSearches.length > 0 ? (
                 <View className="mt-3 flex-row flex-wrap gap-2.5">
                   {recentSearches.map(item => (
-                    <TouchableOpacity
+                    <Pressable
                       key={item}
                       onPress={() => handleSelectWord(item)}
-                      activeOpacity={0.7}
-                      className="flex-row items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 active:bg-pressed dark:bg-neutral-800"
+                      accessibilityRole="button"
+                      accessibilityLabel={item}
+                      className="min-h-11 flex-row items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 active:bg-pressed"
                     >
-                      <ClockIcon color="#94A3B8" width={15} height={15} />
-                      <Text className="font-inter text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                      <ClockIcon color={surface.textMuted} width={15} height={15} />
+                      <Text className="font-inter text-sm font-semibold text-foreground">
                         {item}
                       </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   ))}
                 </View>
               ) : (
                 <View className="mt-6 items-center justify-center py-6">
-                  <Text className="font-inter text-xs text-neutral-400 dark:text-neutral-400">
+                  <Text className="font-inter text-xs text-muted-foreground">
                     {translate('lookup.no_recent')}
                   </Text>
                 </View>

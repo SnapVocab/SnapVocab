@@ -1,5 +1,5 @@
 /** Backend `BadgeMetric`; a string fallback keeps unknown future metrics renderable (achievements_ui.md §3). */
-export type BadgeMetric = 'LONGEST_STREAK_DAYS' | 'QUIZ_COMPLETED' | 'PERFECT_QUIZ' | 'DISTINCT_WORDS_ADDED' | (string & {});
+export type BadgeMetric = 'LONGEST_STREAK_DAYS' | 'QUIZ_COMPLETED' | 'PERFECT_QUIZ' | 'DISTINCT_WORDS_ADDED' | 'PRONUNCIATION_PRACTICED' | (string & {});
 
 /** `BadgesDTO.Item` (badges.md §8.1). `earnedAt` and `seen` are null while the badge is not earned. */
 export type BadgeItem = {

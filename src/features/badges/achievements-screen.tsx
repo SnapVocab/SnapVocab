@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import type { BadgeItem, BadgeSeries } from './types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -109,7 +110,7 @@ export function AchievementsScreen() {
     setRefreshing(false);
   };
 
-  const navigate = (route: '/study/quiz-setup' | '/collections') => router.push(route);
+  const navigate = (route: '/study/quiz-setup' | '/collections' | '/pronunciation') => router.push(route as Href);
   const seriesList = data ? buildSeries(data) : [];
   const ordered = seriesList.flatMap(s => s.items);
   const newIds = [...introducedIds, ...highlightIds].filter(id => ordered.some(i => i.id === id && i.earned));
@@ -247,12 +248,12 @@ function BadgeCard({ item, seriesList, isNew, stale, onPress }: CardProps) {
       accessibilityRole="button"
       accessibilityLabel={slotLabel(item, seriesList)}
       onPress={onPress}
-      className={`mb-4 w-[48%] items-center overflow-hidden rounded-3xl border-2 border-b-4 bg-white p-3.5 active:translate-y-[2px] active:border-b-2 dark:bg-neutral-900 ${item.earned ? 'border-neutral-200/80 border-b-neutral-300 dark:border-neutral-700' : 'border-neutral-100 border-b-neutral-200/80 dark:border-neutral-800'}`}
+      className={`mb-4 w-[48%] items-center overflow-hidden rounded-3xl border-2 border-b-4 bg-surface p-3.5 active:translate-y-[2px] ${item.earned ? 'border-line border-b-edge' : 'border-line/70 border-b-edge/70'}`}
     >
       <View className="mb-1 h-5 w-full flex-row items-center justify-end">
         {isNew && (
-          <View className="rounded-full border-[1.5px] border-[#E5A500] bg-[#FFF1C2] px-[7px]">
-            <Text className="font-nunito text-[11px] font-extrabold text-[#8A5A00] dark:text-[#8A5A00]">{translate('badges.new_pill')}</Text>
+          <View className="rounded-full border-[1.5px] border-reward-border bg-reward-surface px-[7px]">
+            <Text className="font-nunito text-[11px] font-extrabold text-on-reward-surface">{translate('badges.new_pill')}</Text>
           </View>
         )}
       </View>
@@ -277,16 +278,16 @@ function BadgeCard({ item, seriesList, isNew, stale, onPress }: CardProps) {
 
       {item.earned
         ? (
-            <View className="w-full flex-row items-center justify-center gap-1 rounded-xl border border-success-200 bg-success-50 py-1">
+            <View className="w-full flex-row items-center justify-center gap-1 rounded-xl border border-success-200 bg-success-50 py-1 dark:border-success-500/35 dark:bg-success-500/15">
               <CheckCircleIcon width={13} height={13} color="#3C8C00" />
-              <Text className="font-nunito text-[11px] font-extrabold tracking-wide text-success-700 uppercase dark:text-success-700">{translate('badges.status.unlocked')}</Text>
+              <Text className="font-nunito text-[11px] font-extrabold tracking-wide text-success-700 uppercase dark:text-success-300">{translate('badges.status.unlocked')}</Text>
             </View>
           )
         : isRecording(item)
           ? (
-              <View className="w-full flex-row items-center justify-center gap-1 rounded-xl border border-reward-200 bg-reward-50 py-1">
+              <View className="w-full flex-row items-center justify-center gap-1 rounded-xl border border-reward-border bg-reward-surface py-1">
                 {!stale && <ActivityIndicator size="small" color="#A87400" />}
-                <Text className="font-nunito text-[11px] font-extrabold text-[#8A5A00] dark:text-[#8A5A00]">{translate(stale ? 'badges.eligible' : 'badges.recording')}</Text>
+                <Text className="font-nunito text-[11px] font-extrabold text-on-reward-surface">{translate(stale ? 'badges.eligible' : 'badges.recording')}</Text>
               </View>
             )
           : (

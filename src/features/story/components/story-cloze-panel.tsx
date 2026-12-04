@@ -109,8 +109,8 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
 
   return (
     <View className="gap-4">
-      {/* Cloze Progress Header */}
-      <View className="rounded-2xl border border-line bg-surface px-4 py-3">
+      {/* Inline Cloze Progress Strip */}
+      <View className="px-1">
         <View className="mb-1.5 flex-row items-center justify-between">
           <Text className="font-nunito text-xs font-extrabold text-neutral-500 dark:text-neutral-300">
             {translate('story.cloze_progress', { filled: filledCount, total: allBlanks.length })}
@@ -123,7 +123,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
             </Pressable>
           )}
         </View>
-        <View className="h-2.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+        <View className="h-2.5 overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-800">
           <View className="h-full rounded-full bg-primary-500" style={{ width: `${progressPct}%` }} />
         </View>
       </View>
@@ -160,8 +160,8 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
                         ? `✓ ${filled}`
                         : `✗ ${filled || '___'} → ${graded.expected}`
                       : filled
-                        ? `${blankIndex}. ${filled}`
-                        : `${blankIndex}. ______`;
+                        ? `${blankIndex} · ${filled}`
+                        : `${blankIndex} · ____`;
 
                     return (
                       <Text
@@ -169,7 +169,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
                         onPress={() => handleTapSlot(blankIndex)}
                         className={`rounded-lg font-nunito font-black ${tone}`}
                       >
-                        {`\u00A0[${label}]\u00A0`}
+                        {`\u00A0${label}\u00A0`}
                       </Text>
                     );
                   })}
@@ -206,7 +206,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
                     {word}
                   </Text>
                   {total > 1 && (
-                    <Text className="font-nunito text-[11px] font-bold text-neutral-400">
+                    <Text className="font-nunito text-[11px] font-bold text-muted-foreground">
                       {`×${total - used}`}
                     </Text>
                   )}

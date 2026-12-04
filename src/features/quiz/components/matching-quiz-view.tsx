@@ -6,14 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Easing,
-  Pressable,
   Animated as RNAnimated,
   ScrollView,
-  Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import {
   ClockIcon,
   CloseIcon,
@@ -92,6 +90,7 @@ export type MatchingQuizViewProps = {
 const SCORING_RULE = 'quiz.matching_scoring_rule';
 
 export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewProps) {
+  const surface = useSurface();
   const matchingRounds = quiz.matchingRounds || [];
   const { speak } = useTts();
 
@@ -328,35 +327,34 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
 
       {/* 1. TOP PROGRESS BAR */}
       <View className="z-10 flex-row items-center justify-between border-b border-line bg-background px-4 py-3">
-        <TouchableOpacity
+        <Pressable
           onPress={() => setShowExitModal(true)}
           accessibilityRole="button"
           accessibilityLabel={translate('quiz.exit')}
           hitSlop={8}
-          activeOpacity={0.7}
-          className="-ml-2 size-10 items-center justify-center rounded-full"
+          className="-ml-2 size-11 items-center justify-center rounded-full active:bg-pressed"
         >
-          <CloseIcon size={24} className="text-neutral-500 dark:text-neutral-400" />
-        </TouchableOpacity>
+          <CloseIcon size={24} color={surface.textMuted} />
+        </Pressable>
 
         <View className="mx-3 flex-1">
           <View className="h-3 w-full overflow-hidden rounded-full bg-line">
             <View
-              className="h-full rounded-full bg-purple-500"
+              className="h-full rounded-full bg-brand"
               style={{ width: `${progressPercent}%` }}
             />
           </View>
         </View>
 
         {/* Live Stopwatch Badge */}
-        <View className="mr-2 flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 shadow-sm">
-          <ClockIcon size={13} className="text-purple-600 dark:text-purple-300" />
+        <View className="mr-2 flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1">
+          <ClockIcon size={13} color={surface.action} />
           <Text className="font-inter text-[12px] font-bold text-neutral-600 tabular-nums dark:text-neutral-300">
             {formatTimer(elapsedSeconds)}
           </Text>
         </View>
 
-        <Text className="text-right font-nunito text-[15px] font-extrabold text-neutral-500 tabular-nums dark:text-neutral-400">
+        <Text className="text-right font-nunito text-[15px] font-extrabold text-muted-foreground tabular-nums">
           {translate('quiz.round')}
           {' '}
           {currentRoundIndex + 1}
@@ -377,7 +375,7 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
           {/* MASCOT WITH SPEECH BUBBLE */}
           <View className="mb-4 flex-row items-center justify-center gap-2">
             <Snapy pose={mascotPose} animation={mascotAnim} style={{ width: 85, height: 85 }} />
-            <View className="relative max-w-[210px] rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5 shadow-sm">
+            <View className="relative max-w-[210px] rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5">
               <Text className="font-nunito text-[13px] font-extrabold text-mascot-navy dark:text-neutral-50">
                 {bubbleText}
               </Text>
@@ -390,7 +388,7 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
 
             {/* LEFT COLUMN */}
             <View className="flex-1 gap-2.5">
-              <Text className="mb-1 text-center font-inter text-[12px] font-bold tracking-wider text-neutral-400 uppercase">
+              <Text className="mb-1 text-center font-inter text-[12px] font-bold tracking-wider text-muted-foreground uppercase">
                 {quiz.direction === 'VI_EN' ? translate('quiz.vietnamese') : translate('quiz.english')}
               </Text>
               {activeRound?.leftTiles?.map((tile) => {
@@ -399,45 +397,46 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
                 const isFailed = failedKeys.has(tile.key);
 
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={tile.key}
                     onPress={() => handleLeftTap(tile.key, tile.label)}
                     disabled={isMatched || tilesLocked}
+                    accessibilityRole="button"
+                    accessibilityLabel={tile.label}
                     accessibilityState={{ selected: isSelected, disabled: isMatched || tilesLocked }}
-                    activeOpacity={0.8}
                     className={cn(
-                      'min-h-[58px] justify-center rounded-2xl border-2 p-3 transition-all',
+                      'min-h-[58px] justify-center rounded-2xl border-2 p-3 active:translate-y-px',
                       isMatched
                         ? 'border-line bg-muted opacity-30'
                         : isFailed
                           ? 'border-error-500 bg-error-50 dark:bg-error-500/15'
                           : isSelected
-                            ? 'border-b-4 border-purple-500 bg-purple-50 dark:bg-purple-500/15'
-                            : 'border-b-[3px] border-line bg-surface active:bg-pressed',
+                            ? 'border-b-4 border-info-500 border-b-info-700 bg-info-50 dark:border-info-400 dark:border-b-info-600 dark:bg-info-500/15'
+                            : 'border-b-4 border-line border-b-edge bg-surface active:bg-pressed',
                     )}
                   >
                     <Text
                       className={cn(
                         'text-center font-nunito text-[15px] font-extrabold',
                         isMatched
-                          ? 'text-neutral-400'
+                          ? 'text-muted-foreground'
                           : isFailed
                             ? 'text-error-700 dark:text-error-300'
                             : isSelected
-                              ? 'text-purple-700 dark:text-purple-300'
+                              ? 'text-info-700 dark:text-info-300'
                               : 'text-mascot-navy dark:text-neutral-50',
                       )}
                     >
                       {tile.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
             </View>
 
             {/* RIGHT COLUMN */}
             <View className="flex-1 gap-2.5">
-              <Text className="mb-1 text-center font-inter text-[12px] font-bold tracking-wider text-neutral-400 uppercase">
+              <Text className="mb-1 text-center font-inter text-[12px] font-bold tracking-wider text-muted-foreground uppercase">
                 {quiz.direction === 'VI_EN' ? translate('quiz.english') : translate('quiz.vietnamese')}
               </Text>
               {activeRound?.rightTiles?.map((tile) => {
@@ -446,38 +445,39 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
                 const isFailed = failedKeys.has(tile.key);
 
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={tile.key}
                     onPress={() => handleRightTap(tile.key, tile.label)}
                     disabled={isMatched || tilesLocked}
+                    accessibilityRole="button"
+                    accessibilityLabel={tile.label}
                     accessibilityState={{ selected: isSelected, disabled: isMatched || tilesLocked }}
-                    activeOpacity={0.8}
                     className={cn(
-                      'min-h-[58px] justify-center rounded-2xl border-2 p-3 transition-all',
+                      'min-h-[58px] justify-center rounded-2xl border-2 p-3 active:translate-y-px',
                       isMatched
                         ? 'border-line bg-muted opacity-30'
                         : isFailed
                           ? 'border-error-500 bg-error-50 dark:bg-error-500/15'
                           : isSelected
-                            ? 'border-b-4 border-purple-500 bg-purple-50 dark:bg-purple-500/15'
-                            : 'border-b-[3px] border-line bg-surface active:bg-pressed',
+                            ? 'border-b-4 border-info-500 border-b-info-700 bg-info-50 dark:border-info-400 dark:border-b-info-600 dark:bg-info-500/15'
+                            : 'border-b-4 border-line border-b-edge bg-surface active:bg-pressed',
                     )}
                   >
                     <Text
                       className={cn(
                         'text-center font-nunito text-[14px] font-bold',
                         isMatched
-                          ? 'text-neutral-400'
+                          ? 'text-muted-foreground'
                           : isFailed
                             ? 'text-error-700 dark:text-error-300'
                             : isSelected
-                              ? 'text-purple-700 dark:text-purple-300'
+                              ? 'text-info-700 dark:text-info-300'
                               : 'text-mascot-navy dark:text-neutral-50',
                       )}
                     >
                       {tile.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
             </View>
@@ -490,8 +490,8 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
       {/* 3. ATTEMPT SPINNER FOOTER (IF NETWORK PENDING) */}
       {attemptMutation.isPending && (
         <View className="flex-row items-center justify-center gap-2 border-t border-line bg-surface py-3">
-          <ActivityIndicator size="small" color="#9333EA" />
-          <Text className="font-nunito text-[14px] font-extrabold text-purple-600 dark:text-purple-300">{translate('quiz.grading_pair')}</Text>
+          <ActivityIndicator size="small" color={surface.action} />
+          <Text className="font-nunito text-[14px] font-extrabold text-action">{translate('quiz.grading_pair')}</Text>
         </View>
       )}
 
@@ -503,9 +503,10 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
           </Text>
           <Pressable
             onPress={() => submitPairAttempt(unconfirmedPair.left, unconfirmedPair.right)}
-            className="h-12 w-full items-center justify-center rounded-xl border-b-2 border-purple-700 bg-purple-500 active:bg-purple-600"
+            accessibilityRole="button"
+            className="h-12 w-full items-center justify-center rounded-xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
           >
-            <Text className="font-nunito text-[15px] font-extrabold text-white">{translate('quiz.resend')}</Text>
+            <Text className="font-nunito text-[15px] font-extrabold text-on-brand">{translate('quiz.resend')}</Text>
           </Pressable>
         </View>
       )}
@@ -516,12 +517,13 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
           <Pressable
             onPress={finishQuiz.finish}
             disabled={finishQuiz.isPending}
+            accessibilityRole="button"
             accessibilityState={{ busy: finishQuiz.isPending }}
-            className="h-12 w-full items-center justify-center rounded-xl border-b-2 border-purple-700 bg-purple-500 active:bg-purple-600"
+            className="h-12 w-full items-center justify-center rounded-xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
           >
             {finishQuiz.isPending
-              ? <ActivityIndicator size="small" color="#FFFFFF" />
-              : <Text className="font-nunito text-[15px] font-extrabold text-white">{translate('quiz.finish_quiz')}</Text>}
+              ? <ActivityIndicator size="small" color={surface.onBrand} />
+              : <Text className="font-nunito text-[15px] font-extrabold text-on-brand">{translate('quiz.finish_quiz')}</Text>}
           </Pressable>
         </View>
       )}

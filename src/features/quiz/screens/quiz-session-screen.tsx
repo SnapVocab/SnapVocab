@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import { Snapy } from '@/components/ui/snapy';
 import { translate } from '@/lib/i18n';
 import { useQuiz } from '../api/quiz-api';
@@ -19,25 +20,28 @@ function SessionNotice({ title, message, primary, onBack }: {
   primary: NoticeAction;
   onBack: () => void;
 }) {
+  const surface = useSurface();
   return (
     <SafeAreaView className="flex-1 items-center justify-center bg-background p-6">
       <Snapy pose="bat_ngo" animation="shake" style={{ width: 120, height: 120 }} className="mb-6" />
       <Text className="text-center font-nunito text-[20px] font-extrabold text-mascot-navy dark:text-neutral-50">{title}</Text>
-      <Text className="mt-2 mb-6 px-6 text-center font-inter text-[14px] leading-relaxed text-neutral-500 dark:text-neutral-400">{message}</Text>
+      <Text className="mt-2 mb-6 px-6 text-center font-inter text-[14px] leading-relaxed text-muted-foreground">{message}</Text>
 
       <View className="w-full max-w-xs gap-3">
         <Pressable
           onPress={primary.onPress}
           disabled={primary.busy}
-          className="h-12 w-full items-center justify-center rounded-xl border-b-2 border-brand-edge bg-brand active:bg-brand-pressed"
+          accessibilityRole="button"
+          className="h-12 w-full items-center justify-center rounded-xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
         >
           {primary.busy
-            ? <ActivityIndicator size="small" color="#FFFFFF" />
+            ? <ActivityIndicator size="small" color={surface.onBrand} />
             : <Text className="font-nunito text-[15px] font-extrabold text-on-brand">{primary.label}</Text>}
         </Pressable>
 
         <Pressable
           onPress={onBack}
+          accessibilityRole="button"
           className="h-12 w-full items-center justify-center rounded-xl bg-muted active:bg-pressed"
         >
           <Text className="font-nunito text-[15px] font-extrabold text-neutral-700 dark:text-neutral-200">{translate('quiz.btn_back')}</Text>
@@ -48,6 +52,7 @@ function SessionNotice({ title, message, primary, onBack }: {
 }
 
 export function QuizSessionScreen() {
+  const surface = useSurface();
   const router = useRouter();
   const params = useLocalSearchParams<{
     quizId?: string;
@@ -86,11 +91,11 @@ export function QuizSessionScreen() {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-background p-6">
         <Snapy pose="tap_trung" animation="idle" style={{ width: 120, height: 120 }} className="mb-6" />
-        <ActivityIndicator size="large" color="#3B82F6" className="mb-4" />
+        <ActivityIndicator size="large" color={surface.action} className="mb-4" />
         <Text className="text-center font-nunito text-[18px] font-black text-mascot-navy dark:text-white">
           {translate('quiz.loading_title')}
         </Text>
-        <Text className="mt-1 text-center font-inter text-[13px] font-medium text-neutral-400">
+        <Text className="mt-1 text-center font-inter text-[13px] font-medium text-muted-foreground">
           {translate('quiz.loading_desc')}
         </Text>
       </SafeAreaView>
@@ -105,7 +110,7 @@ export function QuizSessionScreen() {
         <Text className="text-center font-nunito text-[20px] font-black text-mascot-navy dark:text-white">
           {expired ? translate('quiz.error_expired_title') : translate('quiz.error_generic_title')}
         </Text>
-        <Text className="mt-2 mb-6 px-6 text-center font-inter text-[14px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <Text className="mt-2 mb-6 px-6 text-center font-inter text-[14px] leading-relaxed text-muted-foreground">
           {expired ? translate('quiz.error_expired_desc') : translate('quiz.error_generic_desc')}
         </Text>
 
@@ -115,7 +120,8 @@ export function QuizSessionScreen() {
             onPress={() => (expired
               ? router.replace('/(app)/study/quiz-setup' as any)
               : refetch())}
-            className="h-13 w-full items-center justify-center rounded-2xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:border-b-2"
+            accessibilityRole="button"
+            className="h-13 w-full items-center justify-center rounded-2xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
           >
             <Text className="font-nunito text-[15px] font-black tracking-wider text-on-brand uppercase">
               {expired ? translate('quiz.btn_new_quiz') : translate('quiz.retry')}
@@ -124,7 +130,8 @@ export function QuizSessionScreen() {
 
           <Pressable
             onPress={navigateBackSafely}
-            className="h-13 w-full items-center justify-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-white active:translate-y-[2px] active:border-b-2 dark:bg-neutral-800"
+            accessibilityRole="button"
+            className="h-13 w-full items-center justify-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface active:translate-y-[2px] active:bg-pressed"
           >
             <Text className="font-nunito text-[15px] font-black tracking-wider text-neutral-700 uppercase dark:text-neutral-200">
               {translate('quiz.btn_back')}

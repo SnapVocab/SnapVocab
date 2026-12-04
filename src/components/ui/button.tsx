@@ -100,7 +100,7 @@ const danger: VariantStyle = {
 // Disabled keeps the shape but drops the hue for the neutral disabled tokens. The dark: twins override the colored
 // variants' own dark faces; the label gets its own colour instead of fading with the face.
 const DISABLED = {
-  container: 'bg-disabled border-disabled-edge border-b-disabled-edge dark:bg-disabled dark:border-b-disabled-edge',
+  container: 'bg-disabled border-disabled-edge border-b-disabled-edge dark:bg-disabled dark:border-disabled-edge dark:border-b-disabled-edge',
   text: 'text-on-disabled dark:text-on-disabled',
 };
 

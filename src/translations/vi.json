@@ -2,6 +2,7 @@
   "badges": {
     "collection_a11y": "Đã đạt {{earned}} trên {{total}} huy hiệu",
     "cta": {
+      "pronunciation": "Luyện phát âm ›",
       "quiz": "Làm một bài quiz ›",
       "words": "Thêm từ mới ›"
     },
@@ -29,6 +30,11 @@
       "perfect": {
         "note": "Quiz cùng chủ đề vẫn được tính.",
         "title": "Điểm tuyệt đối",
+        "unit": "lần"
+      },
+      "pronunciation": {
+        "note": "Mỗi lượt luyện phát âm đạt từ 75% trở lên được tính 1 lần.",
+        "title": "Luyện phát âm chuẩn",
         "unit": "lần"
       },
       "quiz": {
@@ -204,8 +210,12 @@
   },
   "home": {
     "accuracy": "ĐỘ CHÍNH XÁC",
+    "capture_first": "Chụp từ đầu tiên",
+    "capture_word": "Chụp một từ",
     "card_progress_details": "{{mastered}} thuần thục",
     "cards_learned_label": "Đã học",
+    "choose_activity": "Chọn hoạt động",
+    "choose_saved_word": "Chọn từ đã lưu để thêm vào bộ",
     "collections": "Bộ sưu tập",
     "collections_hint": "Kho chủ đề đa dạng",
     "continue": "TIẾP TỤC",
@@ -216,17 +226,21 @@
     "details": "Chi tiết",
     "due_message": "Hôm nay bạn có {{count}} từ cần ôn tập!",
     "encouragement": "Sẵn sàng chinh phục thêm từ vựng mới nào!",
+    "finished_cards": "Hôm nay đã hết thẻ",
     "good_afternoon": "Chào buổi chiều",
     "good_evening": "Chào buổi tối",
     "good_morning": "Chào buổi sáng",
     "greeting_name": "{{name}}!",
-    "learning_progress_a11y": "Mở thống kê. {{learned}} thẻ đã học từ mọi bộ sưu tập, {{mastered}} thuần thục, {{created}} thẻ tự tạo.",
+    "hello_name": "Chào {{name}}",
+    "learning_progress_a11y": "Mở thống kê. {{learned}} thẻ đã học từ mọi bộ sưu tập, {{mastered}} thuần thục.",
     "learning_progress_title": "Tiến độ học",
     "lesson_progress": "Bài {{currentLesson}} trên {{lessonCount}}",
     "level": "CẤP {{level}}",
     "my_words_count": "{{count}} từ",
     "my_words_empty_hint": "Tra từ hoặc chụp ảnh để lưu từ đầu tiên",
     "my_words_recent_hint": "Chạm từ để xem nhanh hoặc mở toàn bộ",
+    "no_cards_due": "Hiện chưa có thẻ đến lượt",
+    "no_study_cards": "Chưa có thẻ học",
     "notifications": "Thông báo",
     "open_profile": "Mở hồ sơ của bạn",
     "progress_loading": "Đang tải tiến độ học",
@@ -249,15 +263,22 @@
     "streak": "CHUỖI",
     "streak_message": "Tuyệt vời! Bạn đang duy trì chuỗi {{count}} ngày học!",
     "streak_unavailable_a11y": "Mở thống kê học tập. Chưa có dữ liệu chuỗi học.",
+    "study_cards": "Học {{count}} thẻ",
     "study_modes": "Chế độ học tập",
     "tab_label": "Trang chủ",
+    "today_loading": "Đang tải phiên học…",
+    "today_session": "Phiên hôm nay",
     "vocabulary_chart_label": "Phân bố trạng thái từ vựng",
     "vocabulary_title": "Từ vựng của bạn",
     "wallet_a11y": "Mở ví. Số xu hiện có: {{amount}}",
+    "wallet_unknown": "Mở ví. Chưa có dữ liệu số dư.",
     "welcome": "Chào mừng đến với SnapVocab",
+    "word_tools": "Từ vựng",
     "words": "TỪ VỰNG",
+    "words_error": "Chưa tải được từ đã lưu",
     "words_in_storage": "từ trong kho",
     "words_in_storage_progress": "từ trong kho ({{learned}} đã học · {{mastered}} thuần thục)",
+    "words_loading": "Đang tải từ đã lưu…",
     "xp": "{{count}} XP",
     "xp_loading": "Đang tải XP",
     "xp_progress_a11y": "Mở tiến độ cấp độ. {{amount}} XP.",
@@ -337,19 +358,27 @@
       "discard_body": "Những gì bạn vừa nhập chưa được lưu.",
       "discard_title": "Bỏ thay đổi?",
       "duplicate_error": "Từ này đã có trong chủ đề {{topic}}.",
+      "duplicate_inline": "“{{word}}” đã có trong chủ đề {{topic}}.",
       "edit_title": "Chỉnh sửa từ vựng",
       "enter": "Nhập",
+      "filled_inline": "Đã điền nghĩa, phiên âm và ví dụ của “{{word}}” từ từ điển. Bạn có thể sửa trước khi lưu.",
       "keep_editing": "Tiếp tục nhập",
+      "lookup_button": "Tra từ điển và tự điền",
       "lookup_error": "Không thể tra từ lúc này.",
+      "lookup_error_inline": "Chưa tra được từ điển cho “{{word}}”. Kiểm tra kết nối rồi thử lại.",
       "lookup_not_found": "Không tìm thấy thông tin từ điển cho từ này.",
       "lookup_success": "Đã tự động điền thông tin từ điển!",
       "missing_topic_id": "Thiếu mã chủ đề (Topic ID)",
+      "not_found_inline": "Từ điển chưa có “{{word}}”. Hãy tự điền các trường còn lại.",
       "required_field": "Vui lòng nhập {{field}}",
       "retry": "Thử lại",
       "save_and_next": "Lưu & thêm từ khác",
       "schema_error": "Không thể tải cấu trúc thuộc tính của chủ đề.",
       "schema_not_ready": "Cấu trúc dữ liệu chưa sẵn sàng.",
       "submit_button": "LƯU TỪ VỰNG",
+      "suggestion_fill": "Tự điền",
+      "target_hint": "Chọn một gợi ý để tự điền nghĩa, phiên âm và ví dụ.",
+      "target_placeholder": "Gõ từ tiếng Anh, ví dụ: apple",
       "title": "Thêm từ vựng",
       "topic_label": "Chủ đề: {{name}}",
       "update_button": "LƯU THAY ĐỔI",
@@ -357,7 +386,7 @@
       "update_success": "Cập nhật từ vựng thành công!",
       "validation_failed": "Vui lòng điền đầy đủ các thông tin bắt buộc (*)"
     },
-    "choose_activity": "Chọn chuyến khám phá tiếp theo.",
+    "choose_lesson": "Chọn bài luyện",
     "collection_detail": {
       "card_counter": "{{current}} / {{total}} thẻ",
       "card_not_found": "Không tìm thấy dữ liệu thẻ",
@@ -413,6 +442,7 @@
       "title": "Bộ sưu tập",
       "update_error": "Không thể cập nhật bộ sưu tập. Vui lòng thử lại."
     },
+    "collections_intro": "Học thẻ theo bộ hoặc chủ đề.",
     "continue_deck": "Tiếp tục bộ thẻ",
     "create_topic": {
       "banner_desc": "Hệ thống sẽ tự động gán sẵn Bố cục thẻ chuẩn (gồm từ vựng, phát âm, bản dịch và câu ví dụ).",
@@ -536,9 +566,12 @@
       "title": "Bộ từ của bạn",
       "words": "{{count}} từ"
     },
-    "open_collections": "Khám phá bộ sưu tập",
+    "open_collections": "Mở bộ sưu tập",
+    "open_story": "Mở truyện",
     "play_quiz": "Chơi quiz",
-    "quiz_subtitle": "Thử sức với vốn từ vựng của bạn.",
+    "practice_heading": "Luyện tập",
+    "pronunciation_intro": "Nghe mẫu rồi ghi âm giọng của bạn.",
+    "quiz_subtitle": "Trả lời câu hỏi theo chủ đề.",
     "session": {
       "back_to_learn": "Về màn Học",
       "done": "Xong",
@@ -569,6 +602,8 @@
       "summary_xp": "+{{xp}} XP · Ôn {{count}} từ",
       "today_title": "Phiên hôm nay"
     },
+    "session_on_home": "Phiên thẻ ở Trang chủ",
+    "story_intro": "Đọc truyện và điền từ còn thiếu.",
     "tab_label": "Học",
     "title": "Học tập",
     "today": {
@@ -623,6 +658,46 @@
     },
     "view_all": "Xem tất cả"
   },
+  "levels": {
+    "chip": "Lv {{level}}",
+    "earn": {
+      "badges": "Đạt huy hiệu",
+      "badges_xp": "+50–300 XP",
+      "boost_note": "XP Booster trong Cửa hàng nhân đôi XP từ ôn thẻ, Quiz và phát âm trong thời gian hiệu lực.",
+      "boost_tag": "x2 khi bật Booster",
+      "missions": "Nhiệm vụ hằng ngày",
+      "missions_xp": "+10–40 XP",
+      "pronunciation": "Luyện phát âm",
+      "pronunciation_xp": "+2–15 XP",
+      "quiz": "Mỗi câu Quiz đúng",
+      "quiz_xp": "+10 XP",
+      "review": "Ôn một thẻ",
+      "review_xp": "+2 XP",
+      "title": "Cách kiếm XP"
+    },
+    "modal": {
+      "a11y": "Lên cấp {{level}}: {{title}}",
+      "continue": "Tiếp tục",
+      "pill": "Lên cấp!",
+      "pill_many": "Lên {{count}} cấp!",
+      "rewards": "Phần thưởng",
+      "title": "Cấp {{level}}",
+      "view": "Xem lộ trình cấp độ"
+    },
+    "reward": {
+      "coin": "+{{count}} xu",
+      "owned": "Bạn đã có vật phẩm này",
+      "owned_fallback": "Đã có sẵn, đổi thành +{{count}} xu"
+    },
+    "roadmap": {
+      "collapse": "Thu gọn",
+      "expand": "Xem cả {{count}} cấp",
+      "needs": "Còn {{xp}} XP",
+      "reached": "Đã đạt",
+      "subtitle": "Mỗi lần lên cấp nhận xu, các mốc lớn tặng thêm vật phẩm.",
+      "title": "Lộ trình cấp độ"
+    }
+  },
   "login": {
     "banned": "Tài khoản này đã bị khóa. Vui lòng liên hệ hỗ trợ SnapVocab.",
     "biometric_a11y": "Đăng nhập bằng vân tay",
@@ -657,6 +732,7 @@
     "action": {
       "add_word": "Chọn bộ từ",
       "booster": "Kích hoạt booster",
+      "pronunciation": "Luyện phát âm",
       "quiz": "Mở thiết lập quiz",
       "scan": "Mở Camera",
       "shop": "Tới cửa hàng",
@@ -670,6 +746,7 @@
     "cached_error": "Lỗi kết nối. Đang hiển thị nhiệm vụ đã lưu; kết nối lại để cập nhật.",
     "category": {
       "FLASHCARD": "Ôn thẻ",
+      "PRONUNCIATION": "Phát âm",
       "QUIZ": "Quiz",
       "RETENTION": "Chuỗi học",
       "SCAN": "Quét ảnh",
@@ -775,6 +852,7 @@
   "my_words": {
     "actions_hint": "Xóa từ khỏi danh sách đã lưu. Các mục đã tạo trong chủ đề vẫn được giữ.",
     "add_collection": "Thêm vào bộ sưu tập",
+    "add_short": "Thêm",
     "add_word_to_collection": "Thêm {{word}} vào bộ sưu tập",
     "adding_word": "Từ đang thêm",
     "browse_subtopics": "Xem chủ đề con",
@@ -792,7 +870,7 @@
     "go_up": "Quay lại một cấp",
     "in_topics": "Đã có trong: {{topics}}",
     "library_hint": "Từ đã lưu từ từ điển và ảnh",
-    "list_hint": "Chạm từ để xem chi tiết, chọn thư mục để thêm vào chủ đề.",
+    "list_hint": "Chạm từ để xem chi tiết, bấm “Thêm” để đưa từ vào một chủ đề.",
     "load_error": "Chưa tải được danh sách từ. Nhấn để thử lại.",
     "lookup_more": "Tra thêm",
     "no_mapping": "Mẫu này chưa gán vai trò cho các trường. Bạn hãy điền thông tin từ bên dưới.",
@@ -800,13 +878,16 @@
     "no_subtopics": "Chưa có chủ đề con. Bạn có thể thêm từ vào chủ đề này.",
     "open": "Mở từ của tôi",
     "open_word": "Xem chi tiết từ {{word}}",
+    "or_choose_topic": "Hoặc chọn bộ sưu tập khác",
     "own_collections": "Bộ sưu tập của bạn",
     "prefill_hint": "Dữ liệu được điền theo mẫu của chủ đề. Bạn có thể chỉnh sửa trước khi lưu.",
     "prefill_retry": "Điền lại từ từ điển",
+    "recent_topic": "Chủ đề lưu gần nhất",
     "remove": "Xóa khỏi từ của tôi",
     "removed": "Đã xóa khỏi từ của tôi",
     "save": "Thêm vào từ của tôi",
     "save_error": "Chưa cập nhật được từ. Bạn thử lại nhé.",
+    "save_here": "Lưu nhanh vào đây",
     "saved": "Đã thêm vào từ của tôi",
     "saved_count": "{{count}} từ đã lưu",
     "select_destination_hint": "Chọn một chủ đề để tiếp tục",
@@ -839,6 +920,7 @@
     "mark_all_read": "Đọc tất cả",
     "mark_all_read_error": "Chưa đánh dấu được tất cả. Vui lòng thử lại.",
     "mark_read_error": "Chưa cập nhật được trạng thái đã đọc. Vui lòng thử lại.",
+    "open_level": "Xem cấp độ",
     "open_missions": "Xem nhiệm vụ",
     "open_scan_result": "Xem kết quả quét",
     "open_settings": "Mở Cài đặt",
@@ -1020,6 +1102,234 @@
     "xpSourceSaveWord": "Lưu từ vựng mới",
     "xpSourceWeeklyChest": "Rương thưởng tuần"
   },
+  "pronunciation": {
+    "accuracy": "Chính xác",
+    "analyzing": "AI đang chấm từng âm tiết...",
+    "attempts_count": "{{count}} lượt đạt chuẩn",
+    "best_score": "Cao nhất {{score}}%",
+    "completeness": "Đủ từ",
+    "daily_cta": "Luyện ngay",
+    "daily_done_all": "Luyện lại",
+    "daily_empty": "Chưa có từ gợi ý. Hãy thử luyện một bài học IPA bên dưới.",
+    "daily_progress": "{{done}}/{{total}} từ hôm nay",
+    "daily_subtitle": "Từ bạn dễ nhầm khi phát âm hoặc ôn tập SRS",
+    "daily_title": "Hôm nay",
+    "error_assess": "Không chấm được phát âm. Vui lòng thử thu âm lại to và rõ hơn.",
+    "error_load": "Không tải được dữ liệu phát âm. Kiểm tra mạng và thử lại.",
+    "error_permission": "Cần cấp quyền Micro để ghi âm và chấm phát âm.",
+    "exercise_title": "Bài tập {{index}}",
+    "feedback_excellent": "Xuất sắc",
+    "feedback_fair": "Khá",
+    "feedback_good": "Tốt",
+    "feedback_retry": "Cần sửa",
+    "fluency": "Trôi chảy",
+    "hub_action": "Mở phòng luyện nói",
+    "hub_badge": "AI Phát âm",
+    "hub_lessons_done": "{{done}}/{{total}} bài hoàn thành",
+    "hub_subtitle": "7 chủ đề · 36 bài học IPA chuẩn & gợi ý cá nhân mỗi ngày",
+    "hub_title": "Luyện phát âm",
+    "item_progress": "Câu {{current}}/{{total}}",
+    "lessons": {
+      "ae_vs_e": {
+        "tip": "Âm /æ/ (e bẹt) cần hạ hàm dưới mở rộng và ép nhẹ đầu lưỡi sau răng dưới. Âm /e/ mở miệng vừa phải như 'e' và đọc dứt khoát.",
+        "title": "Cặp âm /æ/ và /e/"
+      },
+      "ch_vs_j": {
+        "tip": "Chu tròn môi và ép mặt lưỡi lên vòm miệng trên rồi bật dứt khoát: /tʃ/ bật gió mạnh không rung cổ, /dʒ/ bật kèm rung thanh quản.",
+        "title": "Cặp âm tắc xát /tʃ/ và /dʒ/"
+      },
+      "diphthong_ai": {
+        "tip": "Mở miệng rộng ở âm /ɑ/ rồi khép dần lên /ɪ/. Chú ý giữ đầy đủ âm cuối sau /aɪ/ như /t/, /m/, /v/ để không bị cụt.",
+        "title": "Nguyên âm đôi /aɪ/"
+      },
+      "diphthong_au": {
+        "tip": "Hạ hàm mở rộng như chữ /a/ rồi nhanh chóng chu tròn môi khép về /ʊ/. Giữ rõ âm cuối /s/, /d/, /n/ sau âm trượt.",
+        "title": "Nguyên âm đôi /aʊ/"
+      },
+      "diphthong_ei": {
+        "tip": "Bắt đầu ở khẩu hình /e/ rồi lướt nhanh lên /ɪ/ bằng cách hơi nâng lưỡi và kéo nhẹ khóe miệng. Tránh đọc phẳng thành 'ê' tiếng Việt.",
+        "title": "Nguyên âm đôi /eɪ/"
+      },
+      "diphthong_oi": {
+        "tip": "Chu tròn môi ở âm /ɔː/ rồi giãn nhanh sang hai bên để trượt lên /ɪ/. Luôn kết thúc rõ phụ âm đi sau nếu có.",
+        "title": "Nguyên âm đôi /ɔɪ/"
+      },
+      "diphthong_ou": {
+        "tip": "Không đọc cứng thành 'ô'. Hãy bắt đầu từ /o/ hơi thả lỏng rồi khép dần môi tròn nhỏ lại sang âm /ʊ/ ở cuối.",
+        "title": "Nguyên âm đôi /oʊ/"
+      },
+      "ending_ed": {
+        "tip": "Đọc /ɪd/ sau /t, d/ (wanted, needed); đọc /t/ sau âm vô thanh (worked, watched); đọc /d/ sau âm hữu thanh (played, lived).",
+        "title": "Quy tắc đuôi -ed (/t, d, ɪd/)"
+      },
+      "ending_fricatives": {
+        "tip": "Kéo dài nhẹ luồng gió hoặc độ rung ở cuối từ khoảng nửa nhịp để AI và người nghe nhận ra chính xác âm cuối.",
+        "title": "Âm xát cuối /s, z, ʃ, f, v/"
+      },
+      "ending_s_es": {
+        "tip": "Đọc /s/ sau âm bật vô thanh (books, cups); đọc /z/ sau âm hữu thanh (dogs, bags); thêm vần /ɪz/ sau nhóm âm xì/chờ (watches, boxes).",
+        "title": "Quy tắc đuôi -s/-es (/s, z, ɪz/)"
+      },
+      "ending_stops": {
+        "tip": "Phát âm đủ phụ âm cuối bằng một nhịp bật hơi nhẹ ngay sau nguyên âm; tránh thêm nguyên âm thừa kiểu 'cát-tờ' hay bỏ hẳn âm cuối.",
+        "title": "Âm bật cuối /t, d, k, p/"
+      },
+      "er_and_schwa": {
+        "tip": "Âm /ɜːr/ nhấn trọng âm: hơi chu môi và cong nhẹ đầu lưỡi vào trong. Âm /ə/ không bao giờ mang trọng âm: thả lỏng hoàn toàn, đọc lướt nhẹ như 'ơ' ngắn.",
+        "title": "Âm /ɜːr/ và Âm giảm /ə/ (Schwa)"
+      },
+      "f_vs_v": {
+        "tip": "Đặt nhẹ hàng răng cửa trên chạm vào lòng môi dưới rồi đẩy hơi qua khe: /f/ chỉ có gió; /v/ rung rõ ở môi dưới và cổ họng.",
+        "title": "Cặp âm răng môi /f/ và /v/"
+      },
+      "final_clusters": {
+        "tip": "Đừng bỏ rơi phụ âm cuối cùng trong cụm 2 phụ âm cuối. Hãy giữ nhẹ âm đầu cụm (/n/, /s/, /k/) rồi kết bằng cú bật gọn (/t/, /d/, /s/).",
+        "title": "Cụm phụ âm cuối (/ks, kt, nt, nd, st/)"
+      },
+      "h_and_silent_h": {
+        "tip": "Âm /h/ chỉ là luồng hơi nhẹ bật từ cổ họng, không chà xát thành 'khờ'. Ghi nhớ một số từ quen thuộc có chữ 'h' câm (hour, honest, honor).",
+        "title": "Âm hơi /h/ và Chữ 'h' câm"
+      },
+      "i_long_short": {
+        "tip": "Với /iː/, kéo nhẹ khóe miệng sang hai bên như mỉm cười và giữ hơi dài. Với /ɪ/, thả lỏng môi, miệng hơi hé và phát âm ngắn gọn.",
+        "title": "Cặp âm /iː/ và /ɪ/"
+      },
+      "initial_2_clusters": {
+        "tip": "Không chêm âm 'ờ' hay 'ơ' vào giữa hai phụ âm (tránh 'sờ-tát'). Hãy xì nhẹ /s/ rồi nối thẳng sang phụ âm kế tiếp trong một hơi.",
+        "title": "Cụm 2 phụ âm đầu (/st, sp, tr, pr.../)"
+      },
+      "initial_3_clusters": {
+        "tip": "Lướt thật nhanh phụ âm /s/ dẫn đầu, dồn lực bật vào âm giữa (/t, p, k/) rồi uốn lưỡi sang /r/ hoặc chạm lợi /l/ mượt mà.",
+        "title": "Cụm 3 phụ âm đầu (/str, spr, scr, spl/)"
+      },
+      "k_vs_g": {
+        "tip": "Nâng phần cuống lưỡi chạm vòm mềm phía sau rồi bật hơi xuống: /k/ bật mạnh vô thanh, /ɡ/ giữ rung ở thanh quản.",
+        "title": "Cặp âm cuống lưỡi /k/ và /ɡ/"
+      },
+      "linking_everyday": {
+        "tip": "Khi từ trước kết thúc bằng phụ âm và từ sau bắt đầu bằng nguyên âm (pick_it_up, check_it_out), hãy nối liền chúng như một từ liên tục.",
+        "title": "Nối âm & Câu giao tiếp thực tế"
+      },
+      "multi_syllable_stress": {
+        "tip": "Tìm đúng trọng âm chính (ˈ) làm đỉnh cao giọng trong cả từ, các âm còn lại lướt nhẹ nhàng; đuôi -tion, -ic, -graphy thường kéo trọng âm về ngay trước nó.",
+        "title": "Trọng âm từ 3+ âm tiết"
+      },
+      "nasals_m_n_ng": {
+        "tip": "Cả 3 âm đều đẩy hơi lên khoang mũi: /m/ khép hai môi; /n/ đầu lưỡi chạm lợi; /ŋ/ nâng cuống lưỡi ra sau và mở hàm (không nuốt thành 'n').",
+        "title": "Nhóm âm mũi /m, n, ŋ/"
+      },
+      "open_o_vs_open_a": {
+        "tip": "Âm /ɔː/ thu tròn môi vừa phải và hơi đẩy ra trước. Âm /ɑː/ mở rộng hàm theo chiều dọc và không chu môi.",
+        "title": "Cặp âm /ɔː/ và /ɑː/"
+      },
+      "p_vs_b": {
+        "tip": "Mím hai môi rồi bật mở đột ngột: /p/ đẩy một luồng gió mạnh và không rung cổ; /b/ bật nhẹ hơn kèm rung cổ họng.",
+        "title": "Cặp âm bật môi /p/ và /b/"
+      },
+      "r_colored_diphthongs": {
+        "tip": "Sau nguyên âm chính (/ɪ/, /e/, /ʊ/), hãy uốn nhẹ đầu lưỡi về phía sau để tạo độ vang /r/ mượt mà (đặc trưng Anh-Mỹ).",
+        "title": "Nhóm nguyên âm lướt /ɪr, er, ʊr/"
+      },
+      "r_vs_l_dark_l": {
+        "tip": "Đọc /r/: uốn lưỡi vào trong, KHÔNG chạm vòm miệng, môi hơi chu. Đọc /l/: đầu lưỡi phải chạm chắc gờ lợi sau răng trên (kể cả khi /l/ đứng cuối).",
+        "title": "Cặp âm /r/, /l/ và Dark /l/"
+      },
+      "s_vs_z": {
+        "tip": "Kéo dẹt khóe miệng và thổi luồng hơi mảnh qua kẽ răng: /s/ không rung cổ (tiếng rắn xì), /z/ rung mạnh ở cổ họng (tiếng ong vo ve).",
+        "title": "Cặp âm xì /s/ và /z/"
+      },
+      "sh_vs_zh": {
+        "tip": "Chu tròn môi về phía trước như đang ra dấu 'suỵt' và thổi hơi dày qua vòm miệng: /ʃ/ vô thanh không rung, /ʒ/ hữu thanh rung rõ cổ họng.",
+        "title": "Cặp âm cong môi /ʃ/ và /ʒ/"
+      },
+      "silent_letters": {
+        "tip": "Nhiều chữ cái xuất hiện trên mặt chữ nhưng hoàn toàn KHÔNG phát âm: 'k' trong know, 's' trong island, 't' trong listen, 'b' trong climb & doubt.",
+        "title": "Âm câm kinh điển (Silent Letters)"
+      },
+      "t_vs_d_flap": {
+        "tip": "Đặt đầu lưỡi chạm lợi sau răng trên rồi bật xuống: /t/ bật gió không rung, /d/ rung cổ. Trong giọng Mỹ, 't' giữa 2 nguyên âm (water, better) đọc lướt nhẹ như 'đ'.",
+        "title": "Cặp âm /t/, /d/ và Flap T (/ɾ/)"
+      },
+      "th_voiced": {
+        "tip": "Khẩu hình đặt đầu lưỡi giữa hai hàm răng giống hệt /θ/, nhưng đẩy hơi kèm tiếng rung rõ ở cổ họng.",
+        "title": "Âm 'th' hữu thanh /ð/"
+      },
+      "th_voiceless": {
+        "tip": "Đưa nhẹ đầu lưỡi ra giữa hai hàm răng cửa rồi thổi luồng hơi ra ngoài; tuyệt đối không bật thành âm 'th' tiếng Việt và không rung dây thanh.",
+        "title": "Âm 'th' vô thanh /θ/"
+      },
+      "two_syllable_stress": {
+        "tip": "Âm tiết mang trọng âm (ˈ) đọc cao hơn, to hơn và kéo dài hơn; âm không mang trọng âm hạ nhỏ về /ə/. Danh từ thường nhấn âm 1, động từ nhấn âm 2.",
+        "title": "Trọng âm từ 2 âm tiết"
+      },
+      "u_long_short": {
+        "tip": "Với /uː/, chu tròn môi rõ về phía trước và kéo hơi dài. Với /ʊ/, môi chỉ hơi tròn, hàm thả lỏng và bật âm thật ngắn.",
+        "title": "Cặp âm /uː/ và /ʊ/"
+      },
+      "w_vs_j": {
+        "tip": "Với /w/, chu môi tròn nhỏ như sắp huýt sáo rồi mở nhanh sang nguyên âm sau. Với /j/, nâng thân lưỡi sát ngạc cứng như 'dờ' nhẹ.",
+        "title": "Bán nguyên âm /w/ và /j/"
+      },
+      "wedge_vs_open_a": {
+        "tip": "Âm /ʌ/ đặt lưỡi ở giữa miệng, bật ngắn như 'ă' gọn. Âm /ɑː/ hạ sâu hàm dưới, mở rộng cuống họng.",
+        "title": "Cặp âm /ʌ/ và /ɑː/"
+      }
+    },
+    "listen_sample": "Nghe mẫu",
+    "load_more": "Tải thêm từ luyện tập",
+    "loading_more": "Đang tải thêm từ...",
+    "next_exercise": "Bài tiếp theo",
+    "next_item": "Từ tiếp theo",
+    "passed_badge": "Đạt chuẩn",
+    "phoneme_breakdown": "Chi tiết từng âm IPA",
+    "phoneme_legend_good": "Chuẩn (≥85%)",
+    "phoneme_legend_ok": "Gần đạt (70-84%)",
+    "phoneme_legend_weak": "Cần sửa (<70%)",
+    "practice_button": "Luyện đọc",
+    "prev_item": "Trước",
+    "quick_sheet_title": "Luyện phát âm",
+    "recording_hint": "Đang ghi âm... Chạm để dừng & chấm điểm ({{sec}}s)",
+    "retry": "Đọc lại",
+    "sentence_badge": "Câu ứng dụng",
+    "session_done_cta": "Về danh sách bài học",
+    "session_done_desc": "Bạn đã luyện hết lượt từ này. Phát âm thường xuyên giúp tăng độ trôi chảy rõ rệt!",
+    "session_done_title": "Hoàn thành bài luyện phát âm!",
+    "tap_to_record": "Chạm micro để đọc to",
+    "tip_label": "Mẹo khẩu hình",
+    "units": {
+      "affricates_nasals_liquids": {
+        "description": "Khắc phục triệt để lỗi lẫn /r/ - /l/, bật căng /tʃ/ - /dʒ/ và đọc rõ âm mũi cuối /ŋ/.",
+        "title": "Âm mũi & Lỏng"
+      },
+      "clusters_silent": {
+        "description": "Nối liền các cụm phụ âm đầu/cuối không chêm âm thừa và nhận diện âm câm quen thuộc.",
+        "title": "Cụm phụ âm"
+      },
+      "diphthongs": {
+        "description": "Luyện chuyển khẩu hình mượt mà từ âm gốc sang âm trượt để nói có độ vang bản xứ.",
+        "title": "Nguyên âm đôi"
+      },
+      "ending_sounds": {
+        "description": "Khắc phục hoàn toàn thói quen nuốt âm cuối, bao gồm quy tắc phát âm đuôi -ed và -s/-es.",
+        "title": "Âm cuối"
+      },
+      "monophthongs": {
+        "description": "Làm chủ độ căng, độ mở hàm và trường độ của 12 nguyên âm đơn tiếng Anh.",
+        "title": "Nguyên âm đơn"
+      },
+      "stops_fricatives": {
+        "description": "Phân biệt chuẩn xác cặp phụ âm vô thanh (bật gió/xì hơi) và hữu thanh (rung cổ họng).",
+        "title": "Âm bật & Xát"
+      },
+      "stress_linking_fluency": {
+        "description": "Tạo nhịp điệu lên xuống tự nhiên, nối âm mượt mà khi nói nguyên cụm và câu giao tiếp.",
+        "title": "Trọng âm & Nối âm"
+      }
+    },
+    "units_title": "Chủ đề IPA",
+    "weak_phonemes_title": "Âm IPA bạn cần cải thiện",
+    "xp_earned": "+{{xp}} XP"
+  },
   "quiz": {
     "accuracy": "Chính xác",
     "accuracy_label": "Độ chính xác:",
@@ -1053,14 +1363,14 @@
     "continue_existing": "Tiếp tục bài cũ",
     "correct": "đúng",
     "correct_answer": "Đáp án đúng:",
-    "correct_celebration": "Chính xác! Tuyệt vời lắm! 🎉",
+    "correct_celebration": "Chính xác!",
     "create_error": "Không thể tạo bài Quiz. Vui lòng kiểm tra kết nối và thử lại.",
     "create_failed": "Không thể tạo bài Quiz lúc này. Vui lòng thử lại sau.",
     "default_topic": "Chủ đề từ vựng",
     "direction": "Chiều ôn tập",
-    "direction_en_vi": "🇬🇧 ➔ 🇻🇳 Anh - Việt",
+    "direction_en_vi": "EN → VI · Anh - Việt",
     "direction_hint": "Chọn cách hiển thị câu hỏi và đáp án",
-    "direction_vi_en": "🇻🇳 ➔ 🇬🇧 Việt - Anh",
+    "direction_vi_en": "VI → EN · Việt - Anh",
     "distractors_missing": "Không đủ đáp án phân biệt để tạo lựa chọn trắc nghiệm cho chủ đề này.",
     "duration": "Thời gian làm bài",
     "english": "Tiếng Anh",
@@ -1074,8 +1384,8 @@
     "exit_body": "Tiến trình làm bài này sẽ bị hủy. Bạn có muốn thoát không?",
     "exit_title": "Dừng làm bài Quiz?",
     "fill_blank": "Điền từ vào chỗ trống",
-    "fill_correct": "Xuất sắc! Bạn đã điền chính xác! 🎉",
-    "fill_incorrect": "Chưa chính xác rồi! Cùng xem đáp án nhé! 🤔",
+    "fill_correct": "Xuất sắc! Bạn đã điền chính xác.",
+    "fill_incorrect": "Chưa chính xác. Cùng xem đáp án nhé.",
     "fill_missing_word": "Điền từ còn thiếu",
     "fill_placeholder": "Gõ từ hoặc cụm từ bị che...",
     "fill_prompt": "Gõ từ thích hợp vào chỗ trống!",
@@ -1093,7 +1403,7 @@
     "history_title": "Lịch sử Quiz",
     "home": "Về Home",
     "incorrect": "chưa đạt",
-    "incorrect_encouragement": "Chưa chính xác rồi! 🤔",
+    "incorrect_encouragement": "Chưa chính xác",
     "insufficient_minimum": "Chủ đề chỉ có {{eligible}} từ đủ điều kiện, cần ít nhất 5 từ để tạo Quiz. Hãy thêm từ hoặc chọn chủ đề khác.",
     "insufficient_requested": "Chủ đề chỉ có {{eligible}} từ đủ điều kiện, chưa đủ cho Quiz {{requested}} câu. Hãy chọn {{smaller}} câu hoặc thêm từ vựng.",
     "keep_playing": "Tiếp tục làm bài",
@@ -1108,14 +1418,14 @@
     "loading_desc": "Tải câu hỏi từ máy chủ",
     "loading_title": "Đang chuẩn bị bài Quiz...",
     "match_correct_no_score": "Đã ghép đúng. Cặp này không tính điểm vì lần đầu chưa đúng.",
-    "match_first_try_correct": "Đúng ngay lần đầu! ✨",
+    "match_first_try_correct": "Đúng ngay lần đầu!",
     "match_first_try_wrong": "Chưa đúng! Cặp này không được tính điểm, nhưng hãy ghép lại cho đúng nhé.",
     "match_send_error": "Không gửi được cặp ghép. Hãy chọn lại.",
-    "match_try_again": "Chưa chính xác! Thử lại nhé! 🤔",
+    "match_try_again": "Chưa chính xác. Thử lại nhé!",
     "match_unconfirmed": "Chưa xác nhận được cặp ghép. Kiểm tra kết nối rồi gửi lại cặp này.",
     "matching": "Ghép đôi từ vựng",
     "matching_scoring_rule": "Điểm tính theo lần ghép đầu tiên của mỗi từ. Vẫn cần ghép đúng hết để hoàn tất.",
-    "meaning_to_word": "Nghĩa ➔ Phản xạ từ",
+    "meaning_to_word": "Nghĩa → Phản xạ từ",
     "mode": "Chế độ Quiz",
     "mode_fill_blank_desc": "Gõ từ còn thiếu trong ngữ cảnh câu",
     "mode_listening_desc": "Nghe phát âm rồi chọn đúng từ trong 4 từ nghe gần giống nhau",
@@ -1180,7 +1490,7 @@
     "unfinished_title": "Bạn có một bài Quiz đang làm dở",
     "vietnamese": "Tiếng Việt",
     "vietnamese_to_english": "Việt → Anh",
-    "word_to_meaning": "Từ vựng ➔ Nghĩa đúng",
+    "word_to_meaning": "Từ vựng → Nghĩa đúng",
     "xp_booster_bonus": "x2 Booster (+{{amount}})",
     "you_heard": "Bạn vừa nghe",
     "your_answer": "Bạn đã trả lời:"
@@ -1260,7 +1570,7 @@
       "exhausted_subtitle": "Bạn đã dùng hết {{limit}} lượt hôm nay. Lượt scan sẽ được làm mới lúc {{time}}.",
       "exhausted_title": "Hết lượt Scan hôm nay",
       "info": "Bạn còn {{remaining}}/{{limit}} lượt hôm nay. Lượt bị lỗi không bị trừ. Lượt scan được làm mới lúc {{time}}.",
-      "review_saved": "Ôn tập từ đã lưu",
+      "review_saved": "Mở phiên hôm nay",
       "title": "Lượt Scan hằng ngày"
     },
     "reliability": {
@@ -1277,6 +1587,7 @@
       "change_topic_a11y": "Đổi chủ đề lưu từ, hiện là {{path}}",
       "default_topic": "Chủ đề mặc định",
       "destination_gone": "Chủ đề bạn chọn lần trước không còn nữa. Từ được lưu vào chủ đề mặc định.",
+      "destination_gone_pick": "Chủ đề lưu lần trước không còn nữa. Hãy chọn chủ đề khác.",
       "duplicate": "Đã có trong chủ đề",
       "empty_subtitle": "AI không tìm thấy vật thể nào rõ ràng trong ảnh.",
       "empty_title": "Không nhận diện được vật thể",
@@ -1657,8 +1968,10 @@
     "rewardHeading": "Chọn phần thưởng tiếp theo",
     "rewardSubtitle": "Tiếp sức học tập, thêm chất riêng.",
     "sourceAdmin": "Điều chỉnh tài khoản",
+    "sourceBadge": "Thưởng huy hiệu",
     "sourceDailyChest": "Rương hằng ngày",
     "sourceGeneric": "Giao dịch Coin",
+    "sourceLevel": "Thưởng lên cấp",
     "sourceMission": "Thưởng nhiệm vụ",
     "sourcePurchase": "Mua vật phẩm",
     "sourceWeeklyChest": "Rương hằng tuần",
@@ -1725,7 +2038,7 @@
     "mode_english_desc": "Đọc trọn vẹn tiếng Anh",
     "mode_label": "Hình thức đọc",
     "my_words_1tap_subtitle": "Dệt câu chuyện ngắn từ các từ mới lưu gần đây",
-    "my_words_1tap_title": "Đọc truyện chêm với Từ của tôi",
+    "my_words_1tap_title": "Đọc truyện ngắn",
     "no_matching_words": "Không tìm thấy từ khớp từ khóa.",
     "open_lab": "Đọc truyện ngay",
     "pick_custom_words_desc": "Xem nghĩa tiếng Việt & tick đúng các từ muốn đưa vào truyện (tối đa {{max}} từ)",
@@ -1760,7 +2073,7 @@
     "tab_system_topic": "Chủ đề hệ thống",
     "tap_word_hint": "Chạm vào bất kỳ từ tiếng Anh nổi bật nào trong truyện để nghe phát âm. Hãy thử đoán nghĩa qua mạch truyện trước khi mở gợi ý!",
     "topic_1tap_subtitle": "Xem & chọn từ vựng trong chủ đề này để dệt truyện nhớ lâu",
-    "topic_1tap_title": "Đọc truyện chêm chủ đề này",
+    "topic_1tap_title": "Đọc truyện ngắn",
     "topic_empty_hint": "Chưa có bộ từ nào. Tạo bộ từ hoặc chuyển sang Tự nhập.",
     "topic_loading_words": "Đang tải bộ từ chuẩn của chủ đề...",
     "topic_open_hint": "Mở Bộ từ vựng để chọn chủ đề hoặc nhập từ trực tiếp.",
@@ -2031,6 +2344,7 @@
     "no_meanings_body": "Từ điển chưa có nghĩa của từ này. Hãy thử tra một từ gần nghĩa hoặc dạng khác của từ.",
     "no_meanings_title": "Chưa có nghĩa cho từ này",
     "not_found": "Không tìm thấy thông tin từ vựng",
+    "practice_pronunciation": "Luyện đọc",
     "pronounce": "Phát âm",
     "related_words": "Từ liên quan",
     "retry": "Thử lại",

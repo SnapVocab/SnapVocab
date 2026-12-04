@@ -1,145 +1,128 @@
-import type { Href } from 'expo-router';
-import type { TodayState } from './today-state';
-import type { SnapyPose } from '@/components/ui/snapy';
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import { Snapy } from '@/components/Snapy';
 import { Button, Text } from '@/components/ui';
-import { Snapy } from '@/components/ui/snapy';
 import { translate } from '@/lib/i18n';
 import { useStudyToday } from './api';
 import { StudyCountLabels } from './study-count-labels';
-import { EXPLORE_HREF, sessionMinutes, todayState } from './today-state';
+import { EXPLORE_HREF } from './today-state';
 
-type Copy = {
-  /** Big numeral + label, or a title when a number would only add pressure (backlog, break, done). */
-  value?: number;
-  label?: string;
-  title?: string;
-  desc?: string;
-  cta?: string;
-  foot?: string;
-  /** Snapy only where it has a job: new learner, coming back, done (learn_ui.md principle 7). */
-  pose?: SnapyPose;
-};
+const actionStyle = 'h-auto min-h-12 py-2.5';
+const actionText = 'shrink text-center normal-case tracking-normal';
 
-function copyFor(state: TodayState): Copy {
-  switch (state.kind) {
-    case 'empty':
-      return {
-        title: translate('learn.today.empty_title'),
-        desc: translate('learn.today.empty_desc'),
-        cta: translate('learn.today.cta_explore'),
-        pose: 'welcome',
-      };
-    case 'backlog':
-      return {
-        title: translate('learn.today.backlog_title'),
-        desc: translate('learn.today.backlog_desc'),
-        cta: translate('learn.today.cta_review', { count: state.count }),
-        foot: translate('learn.today.backlog_foot'),
-      };
-    case 'returning':
-      return {
-        title: translate('learn.today.returning_title'),
-        desc: translate('learn.today.returning_desc', { count: state.count }),
-        cta: translate('learn.today.cta_review', { count: state.count }),
-        pose: 'welcome',
-      };
-    case 'in_progress':
-      return {
-        value: state.due,
-        label: translate('learn.today.in_progress_label'),
-        desc: translate('learn.today.in_progress_desc', { count: state.studied }),
-        cta: translate('learn.today.cta_continue', { count: state.count }),
-        foot: translate('learn.today.minutes', { count: sessionMinutes(state.count) }),
-      };
-    case 'due':
-      return {
-        value: state.due,
-        label: state.newCount
-          ? translate('learn.today.due_with_new', { count: state.newCount })
-          : translate('learn.today.due_label'),
-        cta: translate('learn.today.cta_start', { count: state.count }),
-        foot: translate('learn.today.minutes', { count: sessionMinutes(state.count) }),
-      };
-    case 'new':
-      return {
-        value: state.newCount,
-        label: translate('learn.today.new_label'),
-        desc: state.afterReview ? translate('learn.today.new_after_review') : undefined,
-        cta: translate('learn.today.cta_new', { count: state.newCount }),
-        foot: translate('learn.today.minutes', { count: sessionMinutes(state.newCount) }),
-      };
-    case 'done':
-      return {
-        title: translate('learn.today.done_title'),
-        desc: state.dueTomorrow
-          ? translate('learn.today.done_tomorrow', { count: state.dueTomorrow })
-          : translate('learn.today.done_nothing'),
-        pose: 'happy',
-      };
-  }
-}
-
-/**
- * The "Hôm nay" block (learn_ui.md §8.2 B): one sentence, at most one green button, one tap to the first card.
- * Learn shows it in full; Home shows the compact form. Both read the same query (principle 8).
- */
-export function TodayBlock({ compact = false }: { compact?: boolean }) {
+export function TodayBlock({
+  displayName,
+  savedCount,
+}: {
+  displayName: string;
+  savedCount?: number;
+}) {
   const router = useRouter();
   const today = useStudyToday();
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 360 || fontScale > 1.2;
+  const plan = today.data;
+  let title = translate('home.today_session');
+  let detail;
+  let actions;
 
-  if (today.isLoading)
-    return <View className={compact ? 'mb-4 h-28 rounded-3xl bg-neutral-100 dark:bg-neutral-800' : 'mx-5 mb-6 h-44 rounded-3xl bg-neutral-100 dark:bg-neutral-800'} />;
-
-  if (today.isError || !today.data) {
-    return (
-      <Pressable
-        onPress={() => void today.refetch()}
-        accessibilityRole="button"
-        className={compact ? 'mb-4 rounded-3xl bg-neutral-100 p-5 dark:bg-neutral-800' : 'mx-5 mb-6 rounded-3xl bg-neutral-100 p-5 dark:bg-neutral-800'}
-      >
-        <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">{translate('learn.today.error')}</Text>
-        <Text className="mt-1 font-inter text-sm font-bold text-primary-600 dark:text-primary-400">{translate('learn.today.retry')}</Text>
-      </Pressable>
+  if (today.isError) {
+    detail = (
+      <Text className="text-sm text-neutral-700 dark:text-neutral-200" tx="learn.today.error" />
     );
-  }
-
-  const state = todayState(today.data);
-  const copy = copyFor(state);
-  const hasCards = today.data.dueCount + today.data.newCount > 0;
-  const cta = hasCards ? translate('learn.today.cta_start', { count: today.data.sessionCount }) : copy.cta;
-  const onPress = state.kind === 'empty'
-    ? () => router.push(EXPLORE_HREF)
-    : () => router.push('/(app)/study/session' as Href);
-
-  if (compact) {
-    return (
-      <View className="mb-4 rounded-3xl border-2 border-b-[5px] border-emerald-300 border-b-emerald-500 bg-emerald-50 p-5 dark:border-emerald-800 dark:border-b-emerald-700 dark:bg-emerald-950/40">
-        <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white">
-          {hasCards ? translate('study_limits.today') : copy.title ?? `${copy.value} ${copy.label}`}
+    actions = (
+      <Button
+        variant="white"
+        className={actionStyle}
+        textClassName={actionText}
+        tx="study_limits.retry"
+        onPress={() => void today.refetch()}
+      />
+    );
+  } else if (!plan) {
+    detail = (
+      <Text
+        accessibilityState={{ busy: true }}
+        className="text-sm text-neutral-600 dark:text-neutral-300"
+        tx="home.today_loading"
+      />
+    );
+  } else if (plan.sessionCount > 0) {
+    detail = <StudyCountLabels counts={plan} />;
+    actions = (
+      <Button
+        className={actionStyle}
+        textClassName={actionText}
+        label={translate('home.study_cards', { count: plan.sessionCount })}
+        onPress={() => router.push('/(app)/study/session')}
+      />
+    );
+  } else if (plan.totalWords === 0) {
+    title = translate('home.no_study_cards');
+    actions = (
+      <>
+        {savedCount === 0 && (
+          <Button
+            className={actionStyle}
+            textClassName={actionText}
+            tx="home.capture_first"
+            onPress={() => router.navigate('/camera')}
+          />
+        )}
+        {savedCount !== undefined && savedCount > 0 && (
+          <Button
+            className={actionStyle}
+            textClassName={actionText}
+            tx="home.choose_saved_word"
+            onPress={() => router.push('/my-words')}
+          />
+        )}
+        <Button
+          variant={savedCount === undefined ? 'primary' : 'white'}
+          className={actionStyle}
+          textClassName={actionText}
+          tx="learn.today.cta_explore"
+          onPress={() => router.push(EXPLORE_HREF)}
+        />
+      </>
+    );
+  } else {
+    title = translate(plan.studiedToday > 0 ? 'home.finished_cards' : 'home.no_cards_due');
+    if (plan.dueTomorrow > 0)
+      detail = (
+        <Text className="text-sm text-neutral-700 dark:text-neutral-200">
+          {translate('learn.today.done_tomorrow', { count: plan.dueTomorrow })}
         </Text>
-        {hasCards && <StudyCountLabels counts={today.data} className="mt-2" />}
-        {!!copy.desc && <Text className="mt-1 font-inter text-sm text-neutral-600 dark:text-neutral-300">{copy.desc}</Text>}
-        {!!cta && <Button className="mt-4 h-auto min-h-14 py-3" textClassName="flex-1" label={cta} variant="primary" onPress={onPress} />}
-      </View>
+      );
+    actions = (
+      <Button
+        variant="white"
+        className={actionStyle}
+        textClassName={actionText}
+        tx="home.choose_activity"
+        onPress={() => router.navigate('/learn')}
+      />
     );
   }
 
   return (
-    <View className="px-5 pt-2 pb-6">
-      {!!copy.pose && <Snapy pose={copy.pose} animation="none" className="mb-3 size-20" />}
-      {hasCards ? <StudyCountLabels counts={today.data} className="py-2" /> : copy.value !== undefined
-        ? (
-            <View accessible accessibilityLabel={`${copy.value} ${copy.label}`}>
-              <Text className="font-nunito text-6xl font-black text-mascot-navy dark:text-white">{copy.value}</Text>
-              <Text className="font-inter text-base font-semibold text-neutral-500 dark:text-neutral-400">{copy.label}</Text>
-            </View>
-          )
-        : <Text className="font-nunito text-2xl font-black text-mascot-navy dark:text-white">{copy.title}</Text>}
-      {!!copy.desc && <Text className="mt-1 font-inter text-sm text-neutral-500 dark:text-neutral-400">{copy.desc}</Text>}
-      {!!cta && <Button className="mt-5" label={cta} variant="primary" onPress={onPress} testID="today-cta" />}
-      {!!copy.foot && <Text className="mt-2 text-center font-inter text-xs text-neutral-400">{hasCards ? translate('learn.today.minutes', { count: sessionMinutes(today.data.sessionCount) }) : copy.foot}</Text>}
+    <View className="mb-4 rounded-3xl border border-b-4 border-primary-200 border-b-primary-300 bg-primary-50 p-4 dark:border-line dark:border-b-edge dark:bg-surface-raised">
+      <View className="flex-row items-center gap-3">
+        <View className="min-w-0 flex-1 gap-1">
+          <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
+            {translate('home.hello_name', { name: displayName })}
+          </Text>
+          <Text
+            accessibilityRole="header"
+            className="font-nunito text-lg font-extrabold text-mascot-navy dark:text-white"
+          >
+            {title}
+          </Text>
+          {detail}
+        </View>
+        <Snapy pose="reading" animation="none" className={compact ? 'size-12' : 'size-20'} />
+      </View>
+      {actions && <View className="mt-3 gap-2">{actions}</View>}
     </View>
   );
 }

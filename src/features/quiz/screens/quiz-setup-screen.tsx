@@ -6,20 +6,21 @@ import type { TxKeyPath } from '@/lib/i18n';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BouncingDots, ScreenHeader, showDialog } from '@/components/ui';
+import { BouncingDots, Pressable, ScreenHeader, showDialog, Text, useSurface } from '@/components/ui';
 import {
   AlertTriangleIcon,
   ArrowRightIcon,
+  BookIcon,
   CheckCircleIcon,
   ChevronRightIcon,
   EditIcon,
   LayersIcon,
   LayoutGridIcon,
+  TargetIcon,
   VolumeIcon,
 } from '@/components/ui/icons';
-import { useColorMode } from '@/components/ui/surface';
 import { translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
@@ -41,7 +42,6 @@ export const QUIZ_MODES = [
     id: 'MCQ' as QuizMode,
     label: 'quiz.multiple_choice',
     desc: 'quiz.mode_mcq_desc',
-    badge: 'quiz.recommended',
     icon: LayoutGridIcon,
     available: true,
   },
@@ -49,7 +49,6 @@ export const QUIZ_MODES = [
     id: 'MATCHING' as QuizMode,
     label: 'quiz.matching',
     desc: 'quiz.mode_matching_desc',
-    badge: 'quiz.popular',
     icon: LayersIcon,
     available: true,
   },
@@ -57,7 +56,6 @@ export const QUIZ_MODES = [
     id: 'FILL_BLANK' as QuizMode,
     label: 'quiz.fill_blank',
     desc: 'quiz.mode_fill_blank_desc',
-    badge: 'quiz.challenge',
     icon: EditIcon,
     available: true,
   },
@@ -65,7 +63,6 @@ export const QUIZ_MODES = [
     id: 'LISTENING' as QuizMode,
     label: 'quiz.listening',
     desc: 'quiz.mode_listening_desc',
-    badge: 'quiz.new_badge',
     icon: VolumeIcon,
     available: true,
   },
@@ -73,7 +70,6 @@ export const QUIZ_MODES = [
   id: QuizMode;
   label: TxKeyPath;
   desc: TxKeyPath;
-  badge: TxKeyPath;
   icon: React.ComponentType<any>;
   available: boolean;
 }[];
@@ -86,7 +82,8 @@ export function hasDirection(mode: QuizMode) {
 }
 
 export function QuizSetupScreen() {
-  const isDark = useColorMode() === 'dark';
+  const surface = useSurface();
+  const isDark = surface.isDark;
   const router = useRouter();
   const params = useLocalSearchParams<{
     topicId?: string;
@@ -301,12 +298,8 @@ export function QuizSetupScreen() {
     );
   };
 
-  // Calculate active fill percentage for question slider
-  const selectedIdx = PRESET_COUNTS.indexOf(questionCount);
-  const activePercent = (selectedIdx / (PRESET_COUNTS.length - 1)) * 100;
-
   return (
-    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background dark:bg-neutral-950" edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background" edges={['top', 'bottom']}>
 
       {/* 1. HEADER */}
       <ScreenHeader title={translate('quiz.setup_title')} onBack={navigateBackSafely} />
@@ -329,7 +322,7 @@ export function QuizSetupScreen() {
         {/* SECTION 1: CHỦ ĐỀ HIỆN TẠI */}
         <View className="mb-8">
           <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.topic')}</Text>
-          <Text className="mb-3 font-inter text-[13px] font-medium text-neutral-500 dark:text-neutral-400">
+          <Text className="mb-3 font-inter text-[13px] font-medium text-muted-foreground">
             {translate('quiz.topic_hint')}
           </Text>
 
@@ -338,7 +331,13 @@ export function QuizSetupScreen() {
               <Text className="flex-1 font-inter text-[13px] font-semibold text-red-700 dark:text-red-300">
                 {translate('quiz.topics_load_error')}
               </Text>
-              <Pressable onPress={() => void refetchTopics()} className="min-h-10 justify-center px-2 active:opacity-60">
+              <Pressable
+                onPress={() => void refetchTopics()}
+                accessibilityRole="button"
+                accessibilityLabel={translate('quiz.retry')}
+                hitSlop={6}
+                className="min-h-11 justify-center px-2 active:opacity-60"
+              >
                 <Text className="font-nunito text-[13px] font-extrabold text-red-700 dark:text-red-300">{translate('quiz.retry')}</Text>
               </Pressable>
             </View>
@@ -347,11 +346,13 @@ export function QuizSetupScreen() {
           {selectedTopicId && selectedTopicName ? (
             <Pressable
               onPress={handleOpenTopicPicker}
-              className="flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-primary-500 bg-primary-50/80 p-3.5 active:translate-y-px dark:border-[#7FA35E] dark:bg-primary-500/15"
+              accessibilityRole="button"
+              accessibilityLabel={`${translate('quiz.topic')}: ${selectedTopicName}`}
+              className="flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-primary-500 border-b-primary-600 bg-primary-50/80 p-3.5 active:translate-y-[2px] dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15"
             >
               <View className="flex-1 flex-row items-center gap-3 pr-2">
-                <View className="size-11 items-center justify-center rounded-xl border border-primary-200 bg-surface shadow-xs dark:border-primary-800">
-                  <Text className="text-[22px]">🎯</Text>
+                <View className="size-11 items-center justify-center rounded-xl border border-primary-200 bg-surface dark:border-primary-800">
+                  <TargetIcon size={20} color={surface.action} />
                 </View>
                 <View className="flex-1">
                   <Text className="mb-0.5 font-nunito text-[15px] font-extrabold text-primary-800 dark:text-primary-200" numberOfLines={1}>
@@ -364,32 +365,34 @@ export function QuizSetupScreen() {
                   </Text>
                 </View>
               </View>
-              <View className="flex-row items-center gap-1 rounded-xl border border-primary-200 bg-surface/90 px-2.5 py-1.5 shadow-xs dark:border-primary-800">
+              <View className="flex-row items-center gap-1 rounded-xl border border-primary-200 bg-surface px-2.5 py-1.5 dark:border-primary-800">
                 <Text className="font-nunito text-[12px] font-extrabold text-primary-700 dark:text-primary-200">{translate('quiz.change')}</Text>
-                <ChevronRightIcon size={14} className="text-primary-600 dark:text-primary-300" />
+                <ChevronRightIcon size={14} color={surface.action} />
               </View>
             </Pressable>
           ) : (
             <Pressable
               onPress={handleOpenTopicPicker}
+              accessibilityRole="button"
+              accessibilityLabel={translate('quiz.choose_topic')}
               className="flex-row items-center justify-between rounded-2xl border-2 border-dashed border-edge bg-surface p-4 active:bg-pressed"
             >
               <View className="flex-1 flex-row items-center gap-3 pr-2">
-                <View className="size-11 items-center justify-center rounded-xl border border-dashed border-edge bg-neutral-50 dark:bg-neutral-800">
-                  <Text className="text-[22px]">📚</Text>
+                <View className="size-11 items-center justify-center rounded-xl border border-dashed border-edge bg-surface-raised">
+                  <BookIcon size={20} color={surface.textMuted} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-white">
                     {translate('quiz.choose_topic')}
                   </Text>
-                  <Text className="font-inter text-[12px] font-medium text-neutral-500 dark:text-neutral-400">
+                  <Text className="font-inter text-[12px] font-medium text-muted-foreground">
                     {translate('quiz.choose_topic_hint')}
                   </Text>
                 </View>
               </View>
-              <View className="flex-row items-center gap-1 rounded-xl bg-neutral-100 px-2.5 py-1.5 dark:bg-neutral-800">
+              <View className="flex-row items-center gap-1 rounded-xl bg-surface-raised px-2.5 py-1.5">
                 <Text className="font-nunito text-[12px] font-bold text-neutral-600 dark:text-neutral-200">{translate('quiz.choose')}</Text>
-                <ChevronRightIcon size={14} className="text-neutral-500 dark:text-neutral-400" />
+                <ChevronRightIcon size={14} color={surface.textMuted} />
               </View>
             </Pressable>
           )}
@@ -399,7 +402,7 @@ export function QuizSetupScreen() {
         {hasDirection(quizMode) && (
           <View className="mb-8">
             <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.direction')}</Text>
-            <Text className="mb-3 font-inter text-[13px] font-medium text-neutral-500 dark:text-neutral-400">
+            <Text className="mb-3 font-inter text-[13px] font-medium text-muted-foreground">
               {translate('quiz.direction_hint')}
             </Text>
 
@@ -407,18 +410,19 @@ export function QuizSetupScreen() {
               {/* Option EN -> VI */}
               <Pressable
                 onPress={() => handleDirectionChange('EN_VI')}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: direction === 'EN_VI' }}
                 className={cn(
-                  'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 transition-all',
+                  'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-[2px]',
                   direction === 'EN_VI'
-                    ? 'border-primary-500 bg-primary-50/80 active:translate-y-px active:border-b-[3px] dark:border-[#7FA35E] dark:bg-primary-500/15'
-                    : 'border-line bg-surface active:translate-y-[2px] active:border-b-2 active:bg-pressed',
+                    ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                    : 'border-line border-b-edge bg-surface active:bg-pressed',
                 )}
               >
-                {/* One Text per flag: some fonts drop a flag that follows an arrow glyph in the same run. */}
-                <View className="mb-1.5 flex-row items-center gap-1.5">
-                  <Text className="text-[20px]">🇬🇧</Text>
-                  <ArrowRightIcon size={16} className="text-neutral-500 dark:text-neutral-300" />
-                  <Text className="text-[20px]">🇻🇳</Text>
+                <View className="mb-2 flex-row items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1">
+                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">EN</Text>
+                  <ArrowRightIcon size={13} color={surface.textMuted} />
+                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">VI</Text>
                 </View>
                 <Text
                   className={cn(
@@ -431,7 +435,7 @@ export function QuizSetupScreen() {
                 <Text
                   className={cn(
                     'text-center font-inter text-[11px] font-medium',
-                    direction === 'EN_VI' ? 'text-primary-700 dark:text-primary-300' : 'text-neutral-400 dark:text-neutral-400',
+                    direction === 'EN_VI' ? 'text-primary-700 dark:text-primary-300' : 'text-muted-foreground',
                   )}
                 >
                   {translate('quiz.word_to_meaning')}
@@ -441,17 +445,19 @@ export function QuizSetupScreen() {
               {/* Option VI -> EN */}
               <Pressable
                 onPress={() => handleDirectionChange('VI_EN')}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: direction === 'VI_EN' }}
                 className={cn(
-                  'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 transition-all',
+                  'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-[2px]',
                   direction === 'VI_EN'
-                    ? 'border-primary-500 bg-primary-50/80 active:translate-y-px active:border-b-[3px] dark:border-[#7FA35E] dark:bg-primary-500/15'
-                    : 'border-line bg-surface active:translate-y-[2px] active:border-b-2 active:bg-pressed',
+                    ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                    : 'border-line border-b-edge bg-surface active:bg-pressed',
                 )}
               >
-                <View className="mb-1.5 flex-row items-center gap-1.5">
-                  <Text className="text-[20px]">🇻🇳</Text>
-                  <ArrowRightIcon size={16} className="text-neutral-500 dark:text-neutral-300" />
-                  <Text className="text-[20px]">🇬🇧</Text>
+                <View className="mb-2 flex-row items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1">
+                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">VI</Text>
+                  <ArrowRightIcon size={13} color={surface.textMuted} />
+                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">EN</Text>
                 </View>
                 <Text
                   className={cn(
@@ -464,7 +470,7 @@ export function QuizSetupScreen() {
                 <Text
                   className={cn(
                     'text-center font-inter text-[11px] font-medium',
-                    direction === 'VI_EN' ? 'text-primary-700 dark:text-primary-300' : 'text-neutral-400 dark:text-neutral-400',
+                    direction === 'VI_EN' ? 'text-primary-700 dark:text-primary-300' : 'text-muted-foreground',
                   )}
                 >
                   {translate('quiz.meaning_to_word')}
@@ -488,11 +494,13 @@ export function QuizSetupScreen() {
                 <Pressable
                   key={mode.id}
                   onPress={() => handleModeChange(mode.id)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isSelected }}
                   className={cn(
-                    'flex-row items-center justify-between rounded-2xl border-2 border-b-4 p-4 transition-all',
+                    'flex-row items-center justify-between rounded-2xl border-2 border-b-4 p-4 active:translate-y-[2px]',
                     isSelected
-                      ? 'border-primary-500 bg-primary-50/80 active:translate-y-px active:border-b-[3px] dark:border-[#7FA35E] dark:bg-primary-500/15'
-                      : 'border-line bg-surface active:translate-y-[2px] active:border-b-2 active:bg-pressed',
+                      ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                      : 'border-line border-b-edge bg-surface active:bg-pressed',
                   )}
                 >
                   <View className="flex-1 flex-row items-center gap-3.5 pr-2">
@@ -503,29 +511,21 @@ export function QuizSetupScreen() {
                       )}
                     >
                       {/* Icons take their color from `color`, not className. */}
-                      <Icon size={22} color={isSelected ? '#1B2416' : isDark ? '#D4D4D8' : '#71717A'} />
+                      <Icon size={22} color={isSelected ? surface.onBrand : surface.textMuted} />
                     </View>
                     <View className="flex-1">
-                      {/* Wraps the badge under a long mode name (English) instead of pushing it off the card. */}
-                      <View className="mb-0.5 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-                        <Text
-                          className={cn(
-                            'shrink font-nunito text-[15px] font-extrabold',
-                            isSelected ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-white',
-                          )}
-                        >
-                          {translate(mode.label)}
-                        </Text>
-                        <View className="rounded-sm border border-primary-200 bg-primary-100 px-1.5 py-0.5 text-[10px] dark:border-primary-800 dark:bg-primary-500/15">
-                          <Text className="font-inter text-[10px] font-bold text-primary-700 dark:text-primary-200">
-                            {translate(mode.badge)}
-                          </Text>
-                        </View>
-                      </View>
+                      <Text
+                        className={cn(
+                          'mb-0.5 font-nunito text-[15px] font-extrabold',
+                          isSelected ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-white',
+                        )}
+                      >
+                        {translate(mode.label)}
+                      </Text>
                       <Text
                         className={cn(
                           'font-inter text-[12px] font-medium',
-                          isSelected ? 'text-primary-700 dark:text-primary-300' : 'text-neutral-400 dark:text-neutral-400',
+                          isSelected ? 'text-primary-700 dark:text-primary-300' : 'text-muted-foreground',
                         )}
                       >
                         {translate(mode.desc)}
@@ -539,7 +539,7 @@ export function QuizSetupScreen() {
                       isSelected ? 'border-brand bg-brand' : 'border-edge',
                     )}
                   >
-                    {isSelected && <CheckCircleIcon size={14} className="text-on-brand" />}
+                    {isSelected && <CheckCircleIcon size={14} color={surface.onBrand} />}
                   </View>
                 </Pressable>
               );
@@ -549,44 +549,36 @@ export function QuizSetupScreen() {
 
         {/* SECTION 4: SỐ CÂU HỎI (5 | 10 | 20) */}
         <View className="mb-4">
-          <Text className="mb-4 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.question_count')}</Text>
+          <Text className="mb-3 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.question_count')}</Text>
 
-          <View className="items-center rounded-3xl border-2 border-line bg-surface p-6 shadow-sm shadow-black/5">
-            <Text className="mb-6 text-center font-nunito text-[38px] font-extrabold text-mascot-navy dark:text-white">
+          <View className="rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface p-4">
+            <Text className="mb-4 text-center font-nunito text-[36px] font-black text-mascot-navy tabular-nums dark:text-white">
               {questionCount}
               {' '}
-              <Text className="font-inter text-[18px] text-neutral-400">{translate('quiz.questions')}</Text>
+              <Text className="font-inter text-[16px] font-semibold text-muted-foreground">{translate('quiz.questions')}</Text>
             </Text>
 
-            <View className="relative w-full flex-row items-center justify-between px-6">
-              {/* Background Track */}
-              <View className="absolute inset-x-10 top-1/2 h-2 -translate-y-1/2 rounded-full bg-neutral-100 dark:bg-neutral-700" />
-
-              {/* Active Filled Track */}
-              <View
-                className="absolute top-1/2 left-10 h-2 -translate-y-1/2 rounded-full bg-primary-500 transition-all duration-200"
-                style={{ width: `${(activePercent * 0.78)}%` }}
-              />
-
-              {/* The Steps */}
+            <View className="flex-row gap-2.5">
               {PRESET_COUNTS.map((preset) => {
                 const isSelected = questionCount === preset;
                 return (
                   <Pressable
                     key={preset}
                     onPress={() => handleCountChange(preset)}
-                    className="z-10 w-12 items-center"
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${preset} ${translate('quiz.questions')}`}
+                    accessibilityState={{ selected: isSelected }}
+                    className={cn(
+                      'min-h-12 flex-1 items-center justify-center rounded-xl border-2 border-b-4 active:translate-y-[2px]',
+                      isSelected
+                        ? 'border-primary-500 border-b-primary-600 bg-primary-50 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                        : 'border-line border-b-edge bg-surface-raised active:bg-pressed',
+                    )}
                   >
-                    <View
-                      className={cn(
-                        'size-7 items-center justify-center rounded-full border-4 border-white shadow-sm transition-all dark:border-neutral-800',
-                        isSelected ? 'scale-125 bg-primary-500 shadow-primary-500/40' : 'bg-neutral-300 dark:bg-neutral-600',
-                      )}
-                    />
                     <Text
                       className={cn(
-                        'mt-3 font-inter text-[14px] font-bold',
-                        isSelected ? 'font-extrabold text-primary-600 dark:text-primary-300' : 'text-neutral-400 dark:text-neutral-400',
+                        'font-nunito text-[16px] font-black tabular-nums',
+                        isSelected ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-neutral-200',
                       )}
                     >
                       {preset}
@@ -602,7 +594,7 @@ export function QuizSetupScreen() {
 
       {/* STICKY BOTTOM CTA */}
       <View
-        className="border-t border-line bg-surface p-5 shadow-lg shadow-black/5"
+        className="border-t border-line bg-surface p-5"
       >
         <Pressable
           onPress={handleStartQuiz}
@@ -611,26 +603,26 @@ export function QuizSetupScreen() {
           accessibilityLabel={selectedTopicId ? translate('quiz.start_counted', { count: questionCount }) : translate('quiz.select_topic_to_start')}
           accessibilityState={{ disabled: !selectedTopicId || isBusy, busy: isBusy }}
           className={cn(
-            'h-14 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4 transition-all',
+            'h-14 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4',
             !selectedTopicId
-              ? 'border-edge bg-muted'
-              : 'border-brand-edge bg-brand active:translate-y-[2px] active:border-b-2 active:bg-brand-pressed',
+              ? 'border-disabled-edge bg-disabled'
+              : 'border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed',
             isBusy && 'opacity-70',
           )}
         >
           {isBusy ? (
-            <BouncingDots color={isDark ? '#1B2416' : '#FFFFFF'} />
+            <BouncingDots color={surface.onBrand} />
           ) : (
             <>
               <Text
                 className={cn(
                   'font-nunito text-[16px] font-extrabold tracking-wider uppercase',
-                  !selectedTopicId ? 'text-neutral-400' : 'text-on-brand',
+                  !selectedTopicId ? 'text-on-disabled' : 'text-on-brand',
                 )}
               >
                 {selectedTopicId ? translate('quiz.start_counted', { count: questionCount }) : translate('quiz.select_topic_to_start')}
               </Text>
-              {selectedTopicId && <ArrowRightIcon size={20} className="text-on-brand" />}
+              {selectedTopicId && <ArrowRightIcon size={20} color={surface.onBrand} />}
             </>
           )}
         </Pressable>

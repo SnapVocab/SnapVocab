@@ -1,10 +1,11 @@
 import type { SchemaAttributeGroupDTO, TopicSchemaDTO } from '@/features/template-builder/types';
 import * as React from 'react';
-import { showErrorMessage, showSuccessMessage } from '@/components/ui';
 import { client } from '@/lib/api';
-import { translate } from '@/lib/i18n';
 import { initializeFormData } from './add-word-helpers';
-import { prefillLookup } from './lookup-prefill';
+import { filledFields, prefillLookup, withoutFill } from './lookup-prefill';
+
+/** filled: the card was filled from the dictionary; not_found: the dictionary has no such word. */
+export type LookupOutcome = 'filled' | 'not_found' | 'error';
 
 type MultipleFieldChangeParams = {
   groupName: string;
@@ -23,6 +24,9 @@ export function useAddWordForm(
   );
   const [errors, setErrors] = React.useState<Record<string, any>>({});
   const [isLookingUp, setIsLookingUp] = React.useState(false);
+  // What the last dictionary fill wrote, so picking another word replaces it
+  // instead of keeping the old meaning.
+  const lastFill = React.useRef<Record<string, string>>({});
 
   const initializedFormKeyRef = React.useRef<string | null>(null);
 
@@ -129,9 +133,9 @@ export function useAddWordForm(
   }, []);
 
   const handleQuickLookup = React.useCallback(
-    async (wordText: string, wordId?: number) => {
+    async (wordText: string, wordId?: number): Promise<LookupOutcome | null> => {
       if (!wordText?.trim() || !topicSchema?.groups)
-        return;
+        return null;
 
       try {
         setIsLookingUp(true);
@@ -140,17 +144,19 @@ export function useAddWordForm(
         });
 
         const data = res.data?.data;
-        if (!data) {
-          showErrorMessage(translate('learn.add_word.lookup_not_found'));
-          return;
-        }
+        if (!data)
+          return 'not_found';
 
-        setFormData(prev => prefillLookup(topicSchema, prev, data));
-
-        showSuccessMessage(translate('learn.add_word.lookup_success'));
+        setFormData((prev) => {
+          const base = withoutFill(topicSchema, prev, lastFill.current);
+          const next = prefillLookup(topicSchema, base, data);
+          lastFill.current = filledFields(topicSchema, base, next);
+          return next;
+        });
+        return 'filled';
       }
-      catch {
-        showErrorMessage(translate('learn.add_word.lookup_error'));
+      catch (error: any) {
+        return error?.response?.status === 404 ? 'not_found' : 'error';
       }
       finally {
         setIsLookingUp(false);
@@ -163,6 +169,7 @@ export function useAddWordForm(
   const resetForm = React.useCallback(() => {
     setFormData(initializeFormData(topicSchema));
     setErrors({});
+    lastFill.current = {};
   }, [topicSchema]);
 
   return {

@@ -2,7 +2,7 @@ import type { PronunciationLookup } from '../types';
 import * as React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { VolumeIcon } from '@/components/ui/icons';
+import { MicIcon, VolumeIcon } from '@/components/ui/icons';
 import { useTts } from '@/lib/hooks';
 
 import { translate } from '@/lib/i18n/utils';
@@ -11,9 +11,10 @@ export type WordHeaderProps = {
   word: string;
   ipa?: string;
   pronunciations?: PronunciationLookup[];
+  onPractice?: () => void;
 };
 
-export function WordHeader({ word, ipa, pronunciations }: WordHeaderProps) {
+export function WordHeader({ word, ipa, pronunciations, onPractice }: WordHeaderProps) {
   const { speak, isPlaying } = useTts({ lang: 'en' });
   const displayIpa = ipa ?? pronunciations?.[0]?.ipa;
 
@@ -23,7 +24,7 @@ export function WordHeader({ word, ipa, pronunciations }: WordHeaderProps) {
         {word}
       </Text>
 
-      <View className="mt-2.5 flex-row items-center gap-3">
+      <View className="mt-2.5 flex-row flex-wrap items-center gap-2.5">
         {displayIpa && (
           <Text className="font-inter text-base font-medium text-neutral-500 dark:text-neutral-400">
             {displayIpa}
@@ -34,7 +35,7 @@ export function WordHeader({ word, ipa, pronunciations }: WordHeaderProps) {
         <TouchableOpacity
           onPress={() => speak(word, { lang: 'en' })}
           activeOpacity={0.7}
-          className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 active:bg-sky-100 dark:bg-sky-950/40 ${
+          className={`min-h-[38px] flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 active:bg-sky-100 dark:bg-sky-950/40 ${
             isPlaying
               ? 'border-sky-400 bg-sky-100 dark:border-sky-600'
               : 'border-sky-200/80 bg-sky-50 dark:border-sky-800'
@@ -45,6 +46,19 @@ export function WordHeader({ word, ipa, pronunciations }: WordHeaderProps) {
             {translate('word_detail.pronounce')}
           </Text>
         </TouchableOpacity>
+
+        {onPractice && (
+          <TouchableOpacity
+            onPress={onPractice}
+            activeOpacity={0.7}
+            className="min-h-[38px] flex-row items-center gap-1.5 rounded-full border border-teal-300 bg-teal-50 px-3 py-1.5 active:bg-teal-100 dark:border-teal-600/60 dark:bg-teal-950/40"
+          >
+            <MicIcon color="#0D9488" width={15} height={15} />
+            <Text className="font-inter text-xs font-bold text-teal-700 dark:text-teal-300">
+              {translate('word_detail.practice_pronunciation')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

@@ -1,8 +1,8 @@
 import type { BuilderField, BuilderSection, CardSide } from '../types';
 import * as React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable, Text, useSurface } from '@/components/ui';
 import { PlusIcon, SettingsIcon } from '@/components/ui/icons';
-import { Text } from '@/components/ui/text';
 import { FieldItemCard } from './field-item-card';
 
 type SectionCardProps = {
@@ -20,12 +20,13 @@ export function SectionCard({
   onFieldPress,
   onAddFieldPress,
 }: SectionCardProps) {
+  const surface = useSurface();
   const isTwoColumns = section.columns === 2;
   const col1Fields = isTwoColumns ? section.fields.filter(f => f.column === 1) : section.fields;
   const col2Fields = isTwoColumns ? section.fields.filter(f => f.column === 2) : [];
 
   return (
-    <View className="mb-4 rounded-2xl border-2 border-line bg-white p-4 shadow-sm dark:bg-neutral-800/90">
+    <View className="mb-4 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface p-4">
       {/* Section Header */}
       <View className="flex-row items-center justify-between border-b border-line pb-3">
         <View className="flex-1 flex-row items-center">
@@ -37,29 +38,31 @@ export function SectionCard({
           </Text>
 
           {section.repeatable && (
-            <View className="ml-2 rounded-md bg-purple-100 px-2 py-0.5 dark:bg-purple-950/50">
+            <View className="ml-2 rounded-md bg-info-50 px-2 py-0.5 dark:bg-info-500/15">
               <Text
                 tx="template_builder.repeatable_badge"
-                className="font-inter text-[10px] font-extrabold text-purple-700 dark:text-purple-300"
+                className="font-inter text-[11px] font-extrabold text-info-700 dark:text-info-300"
               />
             </View>
           )}
 
-          <View className="ml-2 rounded-md bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-700">
+          <View className="ml-2 rounded-md bg-surface-raised px-1.5 py-0.5">
             <Text
               tx={isTwoColumns ? 'template_builder.two_column_badge' : 'template_builder.one_column_badge'}
-              className="font-inter text-[10px] font-semibold text-neutral-500 dark:text-neutral-400"
+              className="font-inter text-[11px] font-semibold text-muted-foreground"
             />
           </View>
         </View>
 
-        <TouchableOpacity
+        <Pressable
           onPress={() => onSectionSettingsPress(section)}
-          className="size-8 items-center justify-center rounded-xl bg-neutral-100 active:opacity-70 dark:bg-neutral-700"
-          activeOpacity={0.7}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={section.name}
+          className="size-10 items-center justify-center rounded-xl bg-surface-raised active:bg-pressed"
         >
-          <SettingsIcon color="#6B7280" width={16} height={16} />
-        </TouchableOpacity>
+          <SettingsIcon color={surface.textMuted} width={16} height={16} />
+        </Pressable>
       </View>
 
       {/* Section Fields Area */}
@@ -70,7 +73,7 @@ export function SectionCard({
             <View className="flex-1">
               <Text
                 tx="template_builder.col1_left"
-                className="mb-2 font-inter text-[11px] font-extrabold tracking-wider text-neutral-400 uppercase"
+                className="mb-2 font-inter text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase"
               />
               <View className="gap-2">
                 {col1Fields.map(field => (
@@ -84,24 +87,24 @@ export function SectionCard({
                   />
                 ))}
               </View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => onAddFieldPress(section.id, 1)}
-                className="mt-2 flex-row items-center justify-center rounded-xl border border-dashed border-edge py-2.5 active:opacity-70"
-                activeOpacity={0.7}
+                accessibilityRole="button"
+                className="mt-2 min-h-11 flex-row items-center justify-center rounded-xl border border-dashed border-edge py-2.5 active:bg-pressed"
               >
-                <PlusIcon color="#9CA3AF" width={14} height={14} />
+                <PlusIcon color={surface.textMuted} width={14} height={14} />
                 <Text
                   tx="template_builder.add_to_col1"
-                  className="ml-1 font-inter text-[11px] font-bold text-neutral-500 dark:text-neutral-400"
+                  className="ml-1 font-inter text-[11px] font-bold text-muted-foreground"
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {/* Column 2 */}
             <View className="flex-1">
               <Text
                 tx="template_builder.col2_right"
-                className="mb-2 font-inter text-[11px] font-extrabold tracking-wider text-neutral-400 uppercase"
+                className="mb-2 font-inter text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase"
               />
               <View className="gap-2">
                 {col2Fields.map(field => (
@@ -115,17 +118,17 @@ export function SectionCard({
                   />
                 ))}
               </View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => onAddFieldPress(section.id, 2)}
-                className="mt-2 flex-row items-center justify-center rounded-xl border border-dashed border-edge py-2.5 active:opacity-70"
-                activeOpacity={0.7}
+                accessibilityRole="button"
+                className="mt-2 min-h-11 flex-row items-center justify-center rounded-xl border border-dashed border-edge py-2.5 active:bg-pressed"
               >
-                <PlusIcon color="#9CA3AF" width={14} height={14} />
+                <PlusIcon color={surface.textMuted} width={14} height={14} />
                 <Text
                   tx="template_builder.add_to_col2"
-                  className="ml-1 font-inter text-[11px] font-bold text-neutral-500 dark:text-neutral-400"
+                  className="ml-1 font-inter text-[11px] font-bold text-muted-foreground"
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         ) : (
@@ -139,17 +142,17 @@ export function SectionCard({
                 onPress={() => onFieldPress(field, section.id)}
               />
             ))}
-            <TouchableOpacity
+            <Pressable
               onPress={() => onAddFieldPress(section.id, 1)}
-              className="mt-1 flex-row items-center justify-center rounded-xl border border-dashed border-emerald-500/40 bg-emerald-50/50 py-3 active:opacity-70 dark:border-emerald-700/50 dark:bg-emerald-950/30"
-              activeOpacity={0.7}
+              accessibilityRole="button"
+              className="mt-1 min-h-11 flex-row items-center justify-center rounded-xl border border-dashed border-primary-500/40 bg-primary-50/70 py-3 active:bg-pressed dark:border-primary-500/30 dark:bg-primary-500/10"
             >
-              <PlusIcon color="#16A34A" width={16} height={16} />
+              <PlusIcon color={surface.action} width={16} height={16} />
               <Text
                 tx="template_builder.add_field_to_section"
-                className="ml-1.5 font-inter text-xs font-black text-emerald-600 dark:text-emerald-400"
+                className="ml-1.5 font-inter text-xs font-black text-action"
               />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
       </View>

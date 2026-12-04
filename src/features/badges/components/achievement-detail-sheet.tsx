@@ -18,7 +18,7 @@ type Props = {
   item: BadgeItem | null;
   stale: boolean;
   onClose: () => void;
-  onNavigate: (route: '/study/quiz-setup' | '/collections') => void;
+  onNavigate: (route: '/study/quiz-setup' | '/collections' | '/pronunciation') => void;
 };
 
 /** Second layer: full status, the metric's rule note and at most one action (§6). */
@@ -90,6 +90,7 @@ function RewardBox({ item }: { item: BadgeItem }) {
 }
 
 function SheetBody({ item, stale, onClose, onNavigate }: Omit<Props, 'item' | 'onClose'> & { item: BadgeItem; onClose: () => void }) {
+  const surface = useSurface();
   const recording = isRecording(item);
   const route = !item.earned && !recording ? metricRoute(item.metric) : null;
   const cta = route ? ctaOf(item.metric) : null;
@@ -138,12 +139,12 @@ function SheetBody({ item, stale, onClose, onNavigate }: Omit<Props, 'item' | 'o
       )}
 
       {recording && (
-        <View className="mb-4 w-full items-center rounded-2xl border-2 border-b-4 border-reward-200 bg-reward-50 p-4">
-          <Text className="font-inter text-[15px] font-semibold text-[#8A5A00] dark:text-[#8A5A00]">{translate('badges.sheet.eligible')}</Text>
+        <View className="mb-4 w-full items-center rounded-2xl border-2 border-b-4 border-reward-border bg-reward-surface p-4">
+          <Text className="font-inter text-[15px] font-semibold text-on-reward-surface">{translate('badges.sheet.eligible')}</Text>
           {!stale && (
             <View className="mt-1 flex-row items-center gap-1.5">
-              <ActivityIndicator size="small" color="#A87400" />
-              <Text className="font-inter text-[14px] text-neutral-500">{translate('badges.recording')}</Text>
+              <ActivityIndicator size="small" color={surface.isDark ? '#F5BF4F' : '#B45309'} />
+              <Text className="font-inter text-[14px] text-muted-foreground">{translate('badges.recording')}</Text>
             </View>
           )}
         </View>
@@ -177,9 +178,9 @@ function SheetBody({ item, stale, onClose, onNavigate }: Omit<Props, 'item' | 'o
             onClose();
             onNavigate(route);
           }}
-          className="w-full items-center justify-center rounded-2xl border-b-4 border-primary-700 bg-primary-500 py-3.5 active:translate-y-[2px] active:border-b-2"
+          className="w-full items-center justify-center rounded-2xl border-b-4 border-brand-edge bg-brand py-3.5 active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <Text className="font-nunito text-[15px] font-extrabold tracking-wider text-white uppercase">{cta}</Text>
+          <Text className="font-nunito text-[15px] font-extrabold tracking-wider text-on-brand uppercase">{cta}</Text>
         </Pressable>
       )}
     </View>

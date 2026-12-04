@@ -316,10 +316,11 @@ export default function InventoryScreen() {
               {t('shopUi.inventoryErrorBody')}
             </Text>
             <Pressable
+              accessibilityRole="button"
               onPress={() => refetch()}
-              className="flex-row items-center gap-2 rounded-xl bg-brand px-5 py-2.5 active:bg-brand-pressed"
+              className="min-h-11 flex-row items-center gap-2 rounded-xl bg-brand px-5 py-2.5 active:bg-brand-pressed"
             >
-              <RefreshCwIcon size={16} color="white" />
+              <RefreshCwIcon size={16} color={s.onBrand} />
               <Text className="font-nunito text-[14px] font-extrabold text-on-brand uppercase">
                 {t('shopUi.retry')}
               </Text>
@@ -336,10 +337,11 @@ export default function InventoryScreen() {
               {t('shopUi.inventoryEmptyBody')}
             </Text>
             <Pressable
+              accessibilityRole="button"
               onPress={() => router.dismissTo('/shop')}
-              className="flex-row items-center gap-2 rounded-2xl border-b-4 border-brand-edge bg-brand px-6 py-3 active:border-b-2"
+              className="min-h-12 flex-row items-center gap-2 rounded-2xl border-b-4 border-brand-edge bg-brand px-6 py-3 active:translate-y-[2px] active:bg-brand-pressed"
             >
-              <PackageIcon size={18} color="white" />
+              <PackageIcon size={18} color={s.onBrand} />
               <Text className="font-nunito text-[14px] font-extrabold tracking-wide text-on-brand uppercase">
                 {t('shopUi.goToShop')}
               </Text>

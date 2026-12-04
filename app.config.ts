@@ -89,6 +89,12 @@ const plugins: ExpoConfig['plugins'] = [
     },
   ],
   ['expo-camera', { cameraPermission: CAMERA_PERMISSION, recordAudioAndroid: false }],
+  [
+    'expo-audio',
+    {
+      microphonePermission: 'Allow $(PRODUCT_NAME) to access your microphone for pronunciation practice.',
+    },
+  ],
   // Review reminders (notification.md §3.9); FCM v1 and APNs keys live on EAS, not in the repo.
   'expo-notifications',
   [
@@ -141,7 +147,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     softwareKeyboardLayoutMode: 'resize',
     // expo-image-picker's requestCameraPermissionsAsync() checks this at runtime;
     // without it declared, the permission request silently always resolves denied.
-    permissions: ['android.permission.CAMERA'],
+    permissions: ['android.permission.CAMERA', 'android.permission.RECORD_AUDIO'],
   },
   web: {
     favicon: './assets/favicon.png',

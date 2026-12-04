@@ -163,6 +163,7 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('shopUi.inventory')}
+              hitSlop={6}
               onPress={() => router.push('/profile/inventory' as any)}
               style={{ backgroundColor: s.surfaceMuted, borderColor: s.border }}
               className="size-10 items-center justify-center rounded-full border active:scale-95"
@@ -230,8 +231,8 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refreshFromGesture}
-            colors={['#2563EB']}
-            tintColor="#2563EB"
+            colors={[s.action]}
+            tintColor={s.action}
           />
         )}
       >
@@ -247,10 +248,11 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
               {t('shopUi.networkRetry')}
             </Text>
             <Pressable
+              accessibilityRole="button"
               onPress={() => refetchCatalog()}
-              className="flex-row items-center gap-2 rounded-xl bg-brand px-5 py-2.5 active:bg-brand-pressed"
+              className="min-h-11 flex-row items-center gap-2 rounded-xl bg-brand px-5 py-2.5 active:bg-brand-pressed"
             >
-              <RefreshCwIcon size={16} color="white" />
+              <RefreshCwIcon size={16} color={s.onBrand} />
               <Text className="font-nunito text-[14px] font-extrabold text-on-brand uppercase">
                 {t('shopUi.retry')}
               </Text>

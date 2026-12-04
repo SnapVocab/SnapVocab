@@ -3,7 +3,8 @@ import type { StudyCounts } from '@/features/study/api';
 import * as React from 'react';
 import { TextInput, View } from 'react-native';
 import { Button, Pressable, Text } from '@/components/ui';
-import { ChevronRightIcon, CloseIcon, SearchIcon, SparklesIcon } from '@/components/ui/icons';
+import { BookIcon, ChevronRightIcon, CloseIcon, SearchIcon } from '@/components/ui/icons';
+import { useSurface } from '@/components/ui/surface';
 import { StudyCountLabels } from '@/features/study/study-count-labels';
 import { translate } from '@/lib/i18n';
 import SubtopicSection from './subtopic-section';
@@ -39,6 +40,7 @@ export function CollectionDetailListHeader({
   countsError,
   onRetryCounts,
 }: Props) {
+  const surface = useSurface();
   return (
     <View className="mb-3">
       <Text className="mb-2 font-nunito text-base font-extrabold text-mascot-navy dark:text-white" tx="study_limits.today" />
@@ -59,21 +61,17 @@ export function CollectionDetailListHeader({
       />
       {isInsideTopic && (totalCount >= 3 || subtopics.length > 0) && onStoryTopic && (
         <Pressable
+          accessibilityRole="button"
           onPress={onStoryTopic}
-          className="mb-3 flex-row items-center justify-between rounded-2xl border-2 border-b-4 border-amber-300 border-b-amber-400 bg-amber-50 px-4 py-3 active:translate-y-px dark:border-amber-500/40 dark:border-b-amber-600/50 dark:bg-amber-500/15"
+          className="mb-3 min-h-12 flex-row items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 active:bg-pressed"
         >
           <View className="flex-1 flex-row items-center gap-2.5 pr-2">
-            <SparklesIcon width={18} height={18} color="#D97706" />
-            <View className="flex-1">
-              <Text className="font-nunito text-sm font-black text-amber-900 dark:text-amber-200">
-                {translate('story.topic_1tap_title')}
-              </Text>
-              <Text className="font-inter text-xs text-amber-800/80 dark:text-amber-200/80" numberOfLines={1}>
-                {translate('story.topic_1tap_subtitle')}
-              </Text>
-            </View>
+            <BookIcon width={18} height={18} color={surface.action} />
+            <Text className="font-nunito text-sm font-black text-mascot-navy dark:text-white" numberOfLines={1}>
+              {translate('story.topic_1tap_title')}
+            </Text>
           </View>
-          <ChevronRightIcon width={18} height={18} color="#B45309" />
+          <ChevronRightIcon width={18} height={18} color={surface.textMuted} />
         </Pressable>
       )}
       {/* Search Box */}

@@ -45,6 +45,13 @@ const artwork = {
       <Path d="M11.2 16.8 H14.8 C16.6 16.8 17.4 15.7 17.4 14.3 C17.4 12.9 16.5 12 14.9 12 H11.7 M13.5 10.2 L11.5 12 L13.5 13.9" fill="none" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" stroke="#1D3547" />
     </>
   ),
+  PRONUNCIATION: (
+    <>
+      <Path d="M12 3 Q15.4 3 15.4 6.4 V10.6 Q15.4 14 12 14 Q8.6 14 8.6 10.6 V6.4 Q8.6 3 12 3 Z" stroke="none" fill="#FFB352" />
+      <Path d="M12 3 Q15.4 3 15.4 6.4 V10.6 Q15.4 14 12 14 Q8.6 14 8.6 10.6 V6.4 Q8.6 3 12 3 Z" fill="none" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" stroke="#1D3547" />
+      <Path d="M5.6 10.8 C5.6 14.6 8.4 17.4 12 17.4 C15.6 17.4 18.4 14.6 18.4 10.8 M12 17.4 V20.8 M8.8 20.8 H15.2" fill="none" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" stroke="#1D3547" />
+    </>
+  ),
   SHOP: (
     <Path d="M4 8h16l-1 12H5L4 8ZM8.5 8V6a3.5 3.5 0 0 1 7 0v2" fill="#FFF5DE" stroke="#1D3547" strokeWidth={1.65} strokeLinejoin="round" />
   ),

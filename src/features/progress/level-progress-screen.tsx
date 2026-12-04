@@ -3,6 +3,7 @@ import * as React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { XPOrb3D } from '@/components/snapvocab';
 import { FocusAwareStatusBar, SafeAreaView, ScreenHeader, Text } from '@/components/ui';
+import { EarnXpGuide, LevelRoadmapSection, useLevelRoadmap } from '@/features/levels';
 import { translate } from '@/lib/i18n';
 import { useXpOverview } from './api';
 import { RatioBar, RecentXpEventsList, SectionError } from './components';
@@ -10,6 +11,11 @@ import { RatioBar, RecentXpEventsList, SectionError } from './components';
 export function LevelProgressScreen() {
   const router = useRouter();
   const { data: xpOverview, isLoading, isError, refetch, isRefetching } = useXpOverview();
+  const roadmap = useLevelRoadmap();
+  const refresh = () => {
+    void refetch();
+    void roadmap.refetch();
+  };
 
   // Only read inside the loaded branch below; a null level stays "no level", never level 1.
   const totalXp = xpOverview?.totalXp ?? 0;
@@ -22,7 +28,7 @@ export function LevelProgressScreen() {
   const remainingXp = nextXp ? Math.max(0, nextXp - totalXp) : 0;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background dark:bg-neutral-950">
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background">
       <FocusAwareStatusBar />
 
       <ScreenHeader title={translate('progressUx.levelExperienceTitle')} onBack={() => router.back()} />
@@ -32,7 +38,7 @@ export function LevelProgressScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerClassName="px-5 pt-5 pb-12"
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#58CC02" />
+          <RefreshControl refreshing={isRefetching} onRefresh={refresh} tintColor="#58CC02" />
         }
       >
         {isLoading ? (
@@ -90,6 +96,10 @@ export function LevelProgressScreen() {
                 </Text>
               )}
             </View>
+
+            {/* What each next level pays, then how to earn the XP for it. */}
+            {roadmap.data && <LevelRoadmapSection roadmap={roadmap.data} />}
+            <EarnXpGuide />
 
             {/* Recent XP Events */}
             <RecentXpEventsList events={xpOverview.recentEvents} />

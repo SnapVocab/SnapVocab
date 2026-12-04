@@ -28,13 +28,13 @@ export function WordExamples({ meanings }: WordExamplesProps) {
       {examples.map((item, idx) => (
         <View
           key={`example-${idx}-${item.example?.slice(0, 10)}`}
-          className="mb-3 rounded-3xl border border-line bg-slate-50/90 p-4 dark:bg-neutral-800/80"
+          className="mb-3 rounded-2xl border border-line bg-surface-raised p-4"
         >
-          <Text className="font-inter text-sm font-bold text-slate-900 dark:text-white">
+          <Text className="font-inter text-sm font-bold text-foreground">
             {`"${item.example}"`}
           </Text>
           {item.definition && (
-            <Text className="mt-1.5 font-inter text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            <Text className="mt-1.5 font-inter text-xs font-medium text-muted-foreground">
               {item.definition}
             </Text>
           )}

@@ -206,7 +206,7 @@ export function CardFieldRenderer({
         <Pressable
           onPress={handleSpeak}
           hitSlop={10}
-          className={`flex-row items-center gap-2 rounded-2xl border-2 border-b-[3px] px-4 py-2.5 shadow-2xs active:translate-y-px active:border-b-2 ${
+          className={`flex-row items-center gap-2 rounded-2xl border-2 border-b-[3px] px-4 py-2.5 shadow-2xs active:translate-y-px ${
             isPlaying
               ? 'border-lime-500 bg-lime-500'
               : 'border-lime-200/90 border-b-lime-300 bg-lime-50 active:bg-lime-100 dark:border-lime-800 dark:border-b-lime-900 dark:bg-lime-950/70'
@@ -280,7 +280,7 @@ export function CardFieldRenderer({
           <Pressable
             onPress={handleSpeak}
             hitSlop={10}
-            className={`size-8 items-center justify-center rounded-full border-2 border-b-[3px] shadow-2xs active:translate-y-px active:border-b-2 ${
+            className={`size-8 items-center justify-center rounded-full border-2 border-b-[3px] shadow-2xs active:translate-y-px ${
               isPlaying
                 ? 'border-lime-600 bg-lime-500'
                 : 'border-lime-300 border-b-lime-400 bg-lime-100 active:bg-lime-200 dark:border-lime-800 dark:border-b-lime-900 dark:bg-lime-950/80'
