@@ -36,7 +36,7 @@
     "build:production:android:apk": "node scripts/build-eas-production-apk.cjs",
     "build:apk:prod": "node scripts/build-production-apk.cjs",
     "build:apk:prod:arm64": "node scripts/build-production-apk.cjs --arch=arm64-v8a",
-    "prepare": "lefthook install",
+    "prepare": "node scripts/install-git-hooks.cjs",
     "app-release": "cross-env SKIP_BRANCH_PROTECTION=true np --no-publish --no-cleanup --no-release-draft",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
