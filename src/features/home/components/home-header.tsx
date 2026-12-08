@@ -37,7 +37,7 @@ export function HomeHeader({
   // Same source as Home/Stats: the live streak (0 after a missed day), not users.streak_days.
   // "–" while loading or on error: unknown is not 0.
   const streakDays = useStreak().data?.currentStreak ?? '–';
-  const coins = user?.coin ?? 0;
+  const coins = user?.coin;
   // A dot, not a number (notification_ui.md UI-NOTIF-02); no dot while loading or on error without cache.
   const unread = useUnreadCount().data?.count ?? 0;
 
@@ -94,12 +94,12 @@ export function HomeHeader({
           <Pressable
             onPress={onCoinPress}
             accessibilityRole="button"
-            accessibilityLabel={t('home.wallet_a11y', { amount: coins })}
+            accessibilityLabel={coins == null ? t('home.wallet_unknown') : t('home.wallet_a11y', { amount: coins })}
             className="min-h-12 min-w-12 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-2 border-b-[3px] border-amber-200 border-b-amber-300 bg-amber-50 px-2.5 py-1.5 active:translate-y-px active:bg-amber-100 dark:border-amber-400/25 dark:border-b-amber-400/45 dark:bg-amber-400/10 dark:active:bg-amber-400/20"
           >
             <CoinIcon size={18} />
             <Text className="font-nunito text-xs font-black text-amber-700 dark:text-amber-400">
-              {formatCount(coins, i18n.language)}
+              {coins == null ? '–' : formatCount(coins, i18n.language)}
             </Text>
           </Pressable>
 

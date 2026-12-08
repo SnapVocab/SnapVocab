@@ -13,16 +13,74 @@ const ATTRIBUTE_ALIASES: Record<string, string[]> = {
   target_word: ['word', 'target_word', 'targetWord', 'term', 'front', 'vocab'],
   phonetic: ['phonetic', 'ipa', 'pronunciation', 'phien_am', 'phienAm'],
   ipa: ['phonetic', 'ipa', 'pronunciation', 'phien_am', 'phienAm'],
-  partofspeech: ['partOfSpeech', 'part_of_speech', 'pos', 'tag', 'type', 'word_class', 'wordClass', 'loai_tu', 'loaiTu'],
+  partofspeech: [
+    'partOfSpeech',
+    'part_of_speech',
+    'pos',
+    'tag',
+    'type',
+    'word_class',
+    'wordClass',
+    'loai_tu',
+    'loaiTu',
+  ],
   pos: ['partOfSpeech', 'part_of_speech', 'pos', 'tag', 'type', 'loai_tu', 'loaiTu'],
-  translation: ['translation', 'native_translation', 'nativeTranslation', 'vietnamese', 'dich', 'nghia'],
+  translation: [
+    'translation',
+    'native_translation',
+    'nativeTranslation',
+    'vietnamese',
+    'dich',
+    'nghia',
+  ],
   meaning: ['meaning', 'definition', 'explain', 'explanation', 'giai_nghia', 'giaiNghia'],
   definition: ['definition', 'dinh_nghia', 'dinhNghia', 'explain', 'explanation', 'meaning'],
-  definition_translation: ['definition_translation', 'definitionTranslation', 'dich_dinh_nghia', 'dichDinhNghia', 'definition_trans'],
-  content: ['content', 'sentence', 'example', 'example_sentence', 'exampleSentence', 'text', 'cau_vi_du', 'cauViDu'],
-  example: ['content', 'sentence', 'example', 'example_sentence', 'exampleSentence', 'text', 'cau_vi_du', 'cauViDu'],
-  sentence: ['content', 'sentence', 'example', 'example_sentence', 'exampleSentence', 'text', 'cau_vi_du', 'cauViDu'],
-  example_translation: ['example_translation', 'exampleTranslation', 'sentenceTranslation', 'sentence_translation', 'dich_vi_du', 'dichViDu', 'translation'],
+  definition_translation: [
+    'definition_translation',
+    'definitionTranslation',
+    'dich_dinh_nghia',
+    'dichDinhNghia',
+    'definition_trans',
+  ],
+  content: [
+    'content',
+    'sentence',
+    'example',
+    'example_sentence',
+    'exampleSentence',
+    'text',
+    'cau_vi_du',
+    'cauViDu',
+  ],
+  example: [
+    'content',
+    'sentence',
+    'example',
+    'example_sentence',
+    'exampleSentence',
+    'text',
+    'cau_vi_du',
+    'cauViDu',
+  ],
+  sentence: [
+    'content',
+    'sentence',
+    'example',
+    'example_sentence',
+    'exampleSentence',
+    'text',
+    'cau_vi_du',
+    'cauViDu',
+  ],
+  example_translation: [
+    'example_translation',
+    'exampleTranslation',
+    'sentenceTranslation',
+    'sentence_translation',
+    'dich_vi_du',
+    'dichViDu',
+    'translation',
+  ],
   audio: ['audio', 'audioUrl', 'audio_url', 'sound', 'voice'],
   image: ['image', 'imageUrl', 'image_url', 'picture', 'photo', 'illustration'],
   level: ['level', 'cefr', 'cap_do', 'capDo'],
@@ -30,18 +88,28 @@ const ATTRIBUTE_ALIASES: Record<string, string[]> = {
   antonyms: ['antonyms', 'antonym', 'trai_nghia', 'traiNghia'],
 };
 
-export function getValueFromObject(obj: Record<string, any>, key: string): any {
+type FieldValue = string | number | boolean;
+
+function isFieldValue(value: unknown): value is FieldValue {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+}
+
+export function getValueFromObject(
+  obj: Record<string, unknown>,
+  key: string,
+): FieldValue | undefined {
   if (!obj || typeof obj !== 'object') {
     return undefined;
   }
-  if (obj[key] !== undefined && obj[key] !== null) {
-    return obj[key];
+  const direct = obj[key];
+  if (isFieldValue(direct)) {
+    return direct;
   }
 
   // Case-insensitive lookup
   const lowerKey = key.toLowerCase();
   for (const [k, v] of Object.entries(obj)) {
-    if (k.toLowerCase() === lowerKey && v !== undefined && v !== null) {
+    if (k.toLowerCase() === lowerKey && isFieldValue(v)) {
       return v;
     }
   }
@@ -50,11 +118,12 @@ export function getValueFromObject(obj: Record<string, any>, key: string): any {
   const aliases = ATTRIBUTE_ALIASES[lowerKey];
   if (aliases) {
     for (const alias of aliases) {
-      if (obj[alias] !== undefined && obj[alias] !== null) {
-        return obj[alias];
+      const aliasValue = obj[alias];
+      if (isFieldValue(aliasValue)) {
+        return aliasValue;
       }
       for (const [k, v] of Object.entries(obj)) {
-        if (k.toLowerCase() === alias.toLowerCase() && v !== undefined && v !== null) {
+        if (k.toLowerCase() === alias.toLowerCase() && isFieldValue(v)) {
           return v;
         }
       }
@@ -94,7 +163,8 @@ export function resolveTargetWord(
   // 1. Look in single object groups for 'word' or 'target_word'
   for (const groupVal of Object.values(groups)) {
     if (groupVal && typeof groupVal === 'object' && !Array.isArray(groupVal)) {
-      const found = getValueFromObject(groupVal, 'word') || getValueFromObject(groupVal, 'target_word');
+      const found =
+        getValueFromObject(groupVal, 'word') || getValueFromObject(groupVal, 'target_word');
       if (found) {
         return String(found).trim();
       }
@@ -102,7 +172,7 @@ export function resolveTargetWord(
   }
 
   // 2. Direct root access
-  const direct = getValueFromObject(data as Record<string, any>, 'word') || (data as any)?.target_word;
+  const direct = getValueFromObject(data, 'word') || getValueFromObject(data, 'target_word');
   if (direct) {
     return String(direct).trim();
   }
@@ -124,7 +194,8 @@ export function resolveFieldValue(
   options: ResolveFieldOptions | number = 0,
 ): ResolvedFieldValue {
   const instanceIndex = typeof options === 'number' ? options : (options.instanceIndex ?? 0);
-  const isRepeatableSection = typeof options === 'number' ? false : (options.isRepeatableSection ?? false);
+  const isRepeatableSection =
+    typeof options === 'number' ? false : (options.isRepeatableSection ?? false);
 
   if (!data) {
     const mockVal = getMockFieldValue(field);
@@ -141,7 +212,7 @@ export function resolveFieldValue(
   const semanticRole = field.semanticRole;
   const groupName = field.groupName;
 
-  let value: any;
+  let value: FieldValue | undefined;
 
   // 1. Direct metadata lookup using field's parent Schema Group
   if (groupName && groups[groupName] !== undefined) {
@@ -151,8 +222,7 @@ export function resolveFieldValue(
       if (row && typeof row === 'object') {
         value = getValueFromObject(row, attrName);
       }
-    }
-    else if (targetGroup && typeof targetGroup === 'object') {
+    } else if (targetGroup && typeof targetGroup === 'object') {
       value = getValueFromObject(targetGroup, attrName);
     }
   }
@@ -173,8 +243,7 @@ export function resolveFieldValue(
           }
         }
       }
-    }
-    else {
+    } else {
       // Search inside single object groups ONLY
       for (const groupVal of Object.values(groups)) {
         if (groupVal && typeof groupVal === 'object' && !Array.isArray(groupVal)) {
@@ -188,10 +257,10 @@ export function resolveFieldValue(
     }
   }
 
-  // 3. Root object direct property fallback
+  // 3. Legacy flat cards can store a field at the root under the same name as a schema group.
   if (value === undefined) {
-    const directVal = (data as Record<string, any>)[attrName];
-    if (directVal !== undefined && (isRepeatableSection || !Array.isArray(directVal))) {
+    const directVal = (data as Record<string, unknown>)[attrName];
+    if (isFieldValue(directVal)) {
       value = directVal;
     }
   }
@@ -204,9 +273,11 @@ export function resolveFieldValue(
           const row = groupVal[instanceIndex];
           if (row && typeof row === 'object') {
             if (semanticRole === 'EXAMPLE_SENTENCE') {
-              value = getValueFromObject(row, 'content') || getValueFromObject(row, 'sentence') || getValueFromObject(row, 'example');
-            }
-            else if (semanticRole === 'NATIVE_TRANSLATION') {
+              value =
+                getValueFromObject(row, 'content') ||
+                getValueFromObject(row, 'sentence') ||
+                getValueFromObject(row, 'example');
+            } else if (semanticRole === 'NATIVE_TRANSLATION') {
               value = getValueFromObject(row, 'translation') || getValueFromObject(row, 'meaning');
             }
             if (value !== undefined) {
@@ -215,23 +286,20 @@ export function resolveFieldValue(
           }
         }
       }
-    }
-    else {
+    } else {
       for (const groupVal of Object.values(groups)) {
         if (groupVal && typeof groupVal === 'object' && !Array.isArray(groupVal)) {
           if (semanticRole === 'TARGET_WORD') {
-            value = getValueFromObject(groupVal, 'word') || getValueFromObject(groupVal, 'target_word');
-          }
-          else if (semanticRole === 'NATIVE_TRANSLATION') {
+            value =
+              getValueFromObject(groupVal, 'word') || getValueFromObject(groupVal, 'target_word');
+          } else if (semanticRole === 'NATIVE_TRANSLATION') {
             value = getValueFromObject(groupVal, 'translation');
-          }
-          else if (semanticRole === 'DEFINITION') {
-            value = getValueFromObject(groupVal, 'definition') || getValueFromObject(groupVal, 'meaning');
-          }
-          else if (semanticRole === 'AUDIO') {
+          } else if (semanticRole === 'DEFINITION') {
+            value =
+              getValueFromObject(groupVal, 'definition') || getValueFromObject(groupVal, 'meaning');
+          } else if (semanticRole === 'AUDIO') {
             value = getValueFromObject(groupVal, 'audio') || '';
-          }
-          else if (semanticRole === 'IMAGE') {
+          } else if (semanticRole === 'IMAGE') {
             value = getValueFromObject(groupVal, 'image');
           }
           if (value !== undefined) {
@@ -242,7 +310,7 @@ export function resolveFieldValue(
     }
   }
 
-  const strValue = value !== undefined && value !== null ? String(value).trim() : '';
+  const strValue = value === undefined ? '' : String(value).trim();
   const isEmpty = !strValue;
 
   return {
@@ -282,7 +350,12 @@ export function getSectionInstanceCount(
   for (const groupVal of Object.values(groups)) {
     if (Array.isArray(groupVal) && groupVal.length > 0) {
       const hasMatchingField = section.fields.some(f =>
-        groupVal.some(item => item && typeof item === 'object' && getValueFromObject(item, f.attributeName) !== undefined),
+        groupVal.some(
+          item =>
+            item &&
+            typeof item === 'object' &&
+            getValueFromObject(item, f.attributeName) !== undefined,
+        ),
       );
       if (hasMatchingField) {
         return groupVal.length;

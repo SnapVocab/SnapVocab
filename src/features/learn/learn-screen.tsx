@@ -1,123 +1,121 @@
 import type { Href } from 'expo-router';
+import type { TxKeyPath } from '@/lib/i18n';
 import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ScrollView } from 'react-native';
+import { ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FocusAwareStatusBar, Pressable, Text, useSurface, View } from '@/components/ui';
-import { BookIcon, ChevronRightIcon, MicIcon, ZapIcon } from '@/components/ui/icons';
+import { ArrowRightIcon, ChevronRightIcon } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
+
+type Activity = {
+  title: TxKeyPath;
+  description: TxKeyPath;
+  action: TxKeyPath;
+  route: Href;
+  image: number;
+  cardStyle: string;
+  actionStyle: string;
+  ink: string;
+};
+
+const collections: Activity = {
+  title: 'home.collections',
+  description: 'learn.collections_intro',
+  action: 'learn.open_collections',
+  route: '/collections',
+  image: require('../../assets/images/snapy-reading.png'),
+  cardStyle: 'border-primary-200 bg-primary-50 dark:border-primary-900 dark:bg-primary-900/30',
+  actionStyle: 'border-brand-edge bg-brand',
+  ink: '#1B2416',
+};
+
+const practice: Activity[] = [
+  {
+    title: 'home.quiz',
+    description: 'learn.quiz_subtitle',
+    action: 'learn.play_quiz',
+    route: '/study/quiz-setup',
+    image: require('../../assets/images/mascot/actions/snapy-nhay-len-trimmed.png'),
+    cardStyle: 'border-purple-100 bg-purple-50 dark:border-purple-700/60 dark:bg-purple-700/15',
+    actionStyle: 'border-purple-700 bg-purple-600',
+    ink: '#FFFFFF',
+  },
+  {
+    title: 'story.lab_title',
+    description: 'learn.story_intro',
+    action: 'learn.open_story',
+    route: '/story',
+    image: require('../../assets/images/mascot/actions/snapy-doc-sach-trimmed.png'),
+    cardStyle: 'border-reward-100 bg-reward-50 dark:border-reward-700/50 dark:bg-reward-700/15',
+    actionStyle: 'border-reward-700 bg-reward-500',
+    ink: '#352300',
+  },
+  {
+    title: 'pronunciation.hub_title',
+    description: 'learn.pronunciation_intro',
+    action: 'learn.choose_lesson',
+    route: '/pronunciation',
+    image: require('../../assets/images/snapy-speaking.webp'),
+    cardStyle: 'border-info-100 bg-info-50 dark:border-info-800 dark:bg-info-900/30',
+    actionStyle: 'border-info-900 bg-info-700',
+    ink: '#FFFFFF',
+  },
+];
+
+function ActivityCard({ activity, artSize }: { activity: Activity; artSize: number }) {
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={translate(activity.title)}
+      accessibilityHint={translate(activity.description)}
+      onPress={() => router.push(activity.route)}
+      className={`min-h-36 flex-row items-center gap-2 overflow-hidden rounded-2xl border px-4 py-4 active:opacity-85 ${activity.cardStyle}`}
+    >
+      <View className="min-w-0 flex-1 items-start">
+        <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">{translate(activity.title)}</Text>
+        <Text className="mt-1 font-inter text-sm/5 text-neutral-600 dark:text-neutral-200">{translate(activity.description)}</Text>
+        <View className={`mt-3 min-h-11 max-w-full flex-row items-center gap-2 rounded-xl border-b-4 px-3.5 py-2 ${activity.actionStyle}`}>
+          <Text style={{ color: activity.ink }} className="shrink font-nunito text-sm font-extrabold">{translate(activity.action)}</Text>
+          <ArrowRightIcon size={16} color={activity.ink} />
+        </View>
+      </View>
+      <ExpoImage accessible={false} source={activity.image} style={{ width: artSize, height: artSize }} contentFit="contain" cachePolicy="memory-disk" />
+    </Pressable>
+  );
+}
 
 export function LearnScreen() {
   const surface = useSurface();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-
-  const practiceActivities = [
-    {
-      id: 'quiz',
-      title: translate('home.quiz'),
-      description: translate('learn.quiz_subtitle'),
-      route: '/study/quiz-setup',
-      iconBg: 'bg-purple-500/12 dark:bg-purple-400/15',
-      icon: <ZapIcon width={20} height={20} color={surface.isDark ? '#C4B5FD' : '#7C3AED'} />,
-    },
-    {
-      id: 'story',
-      title: translate('story.lab_title'),
-      description: translate('story.lab_subtitle'),
-      route: '/story',
-      iconBg: 'bg-amber-500/12 dark:bg-amber-400/15',
-      icon: <BookIcon width={20} height={20} color={surface.isDark ? '#FCD34D' : '#D97706'} />,
-    },
-    {
-      id: 'pronunciation',
-      title: translate('pronunciation.hub_title'),
-      description: translate('pronunciation.hub_subtitle'),
-      route: '/pronunciation',
-      iconBg: 'bg-sky-500/12 dark:bg-sky-400/15',
-      icon: <MicIcon width={20} height={20} color={surface.isDark ? '#7DD3FC' : '#0284C7'} />,
-    },
-  ] as const;
+  const { width, fontScale } = useWindowDimensions();
+  const artSize = width / fontScale < 320 ? 64 : 100;
 
   return (
-    <View style={{ flex: 1, backgroundColor: surface.background }}>
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: surface.background }}>
       <FocusAwareStatusBar />
-      <View
-        style={{ paddingTop: insets.top + 14, backgroundColor: surface.headerBg, borderColor: surface.border }}
-        className="border-b px-5 pb-3.5"
-      >
-        <Text className="font-nunito text-2xl font-black text-mascot-navy dark:text-white">
-          {translate('learn.tab_label')}
-        </Text>
-        <Text className="mt-0.5 font-inter text-[13px] font-medium text-neutral-500 dark:text-neutral-400">
-          {translate('learn.choose_activity')}
-        </Text>
-      </View>
-
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 32, gap: 16 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Featured Primary Hub: Collections */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={translate('home.collections')}
-          accessibilityHint={translate('learn.collections.subtitle')}
-          onPress={() => router.push('/collections' as Href)}
-          className="flex-row items-center gap-3 overflow-hidden rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5 active:bg-pressed"
-        >
-          <View className="flex-1">
-            <Text className="font-nunito text-xl font-black text-mascot-navy dark:text-white">
-              {translate('home.collections')}
-            </Text>
-            <Text className="mt-1 font-inter text-xs/5 text-neutral-500 dark:text-neutral-400" numberOfLines={2}>
-              {translate('learn.collections.subtitle')}
-            </Text>
-            <View className="mt-3 flex-row items-center gap-1">
-              <Text style={{ color: surface.action }} className="font-nunito text-xs font-extrabold">
-                {translate('learn.open_collections')}
-              </Text>
-              <ChevronRightIcon width={15} height={15} color={surface.action} />
-            </View>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 }}>
+        <View className="w-full max-w-2xl self-center">
+          <Text accessibilityRole="header" className="font-nunito text-2xl font-black text-mascot-navy dark:text-white">
+            {translate('learn.tab_label')}
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.navigate('/')}
+            className="mb-2 min-h-12 max-w-full flex-row items-center gap-1 self-start rounded-lg active:opacity-75"
+          >
+            <Text className="shrink font-nunito text-base font-extrabold text-action">{translate('learn.session_on_home')}</Text>
+            <ChevronRightIcon size={17} color={surface.action} />
+          </Pressable>
+          <ActivityCard activity={collections} artSize={artSize} />
+          <Text accessibilityRole="header" className="mb-3 mt-5 font-nunito text-xl font-black text-mascot-navy dark:text-white">
+            {translate('learn.practice_heading')}
+          </Text>
+          <View className="gap-3">
+            {practice.map(activity => <ActivityCard key={activity.title} activity={activity} artSize={artSize} />)}
           </View>
-
-          <ExpoImage
-            accessible={false}
-            source={require('../../assets/images/snapy-reading.png')}
-            style={{ width: 84, height: 84 }}
-            contentFit="contain"
-            cachePolicy="memory-disk"
-          />
-        </Pressable>
-
-        {/* Grouped Practice Modes */}
-        <View className="overflow-hidden rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface">
-          {practiceActivities.map((item, idx) => (
-            <Pressable
-              key={item.id}
-              accessibilityRole="button"
-              accessibilityLabel={item.title}
-              accessibilityHint={item.description}
-              onPress={() => router.push(item.route as Href)}
-              className={`min-h-[72px] flex-row items-center gap-3.5 px-4 py-3.5 active:bg-pressed ${
-                idx > 0 ? 'border-t border-line' : ''
-              }`}
-            >
-              <View className={`size-11 items-center justify-center rounded-2xl ${item.iconBg}`}>
-                {item.icon}
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
-                  {item.title}
-                </Text>
-                <Text className="mt-0.5 font-inter text-xs/4 text-neutral-500 dark:text-neutral-400" numberOfLines={2}>
-                  {item.description}
-                </Text>
-              </View>
-              <ChevronRightIcon width={18} height={18} color={surface.textMuted} />
-            </Pressable>
-          ))}
         </View>
       </ScrollView>
     </View>

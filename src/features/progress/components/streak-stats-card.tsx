@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { StreakFlame3D } from '@/components/snapvocab';
 import { Text } from '@/components/ui';
 import { formatDate } from '../utils';
+import { CardSkeleton } from './progress-primitives';
 
 export type StreakStatsCardProps = {
   streak?: StreakDTO;
@@ -37,9 +38,7 @@ export function StreakStatsCard({ streak, isLoading }: StreakStatsCardProps) {
   const { t } = useTranslation();
 
   if (isLoading || !streak) {
-    return (
-      <View className="mb-4 h-20 rounded-3xl bg-neutral-100 dark:bg-neutral-800" />
-    );
+    return <CardSkeleton rows={1} />;
   }
 
   // The server never sends a streak below 1 (master 2026-10-31), so only a learner who never studied is inactive.
