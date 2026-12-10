@@ -16,12 +16,12 @@ export function metricKey(metric: BadgeMetric): MetricKey {
 }
 
 /** CTA target for a locked badge; `null` for metrics without a known activity. */
-export function metricRoute(metric: BadgeMetric): '/study/quiz-setup' | '/collections' | '/pronunciation' | null {
+export function metricRoute(
+  metric: BadgeMetric,
+): '/study/quiz-setup' | '/collections' | '/pronunciation' | null {
   const key = metricKey(metric);
-  if (key === 'words')
-    return '/collections';
-  if (key === 'pronunciation')
-    return '/pronunciation';
+  if (key === 'words') return '/collections';
+  if (key === 'pronunciation') return '/pronunciation';
   return key === 'other' ? null : '/study/quiz-setup';
 }
 
@@ -41,8 +41,7 @@ export function buildSeries(view: BadgesView): BadgeSeries[] {
     if (group) {
       group.items.push(item);
       group.minSort = Math.min(group.minSort, item.sortOrder);
-    }
-    else {
+    } else {
       groups.set(item.metric, { firstIndex: index, minSort: item.sortOrder, items: [item] });
     }
   });
@@ -65,6 +64,24 @@ export function shownProgress(item: BadgeItem): number {
   return Math.min(item.currentValue, item.threshold);
 }
 
+/** Choose the next milestone with the highest progress ratio. Ties use remaining effort, then shelf order. */
+export function nearestGoal(seriesList: BadgeSeries[]): BadgeItem | undefined {
+  let best: BadgeItem | undefined;
+  for (const series of seriesList) {
+    const next = series.items.find(item => !item.earned && !isRecording(item));
+    if (!next) continue;
+    const ratio = next.currentValue / next.threshold;
+    if (
+      !best ||
+      ratio > best.currentValue / best.threshold ||
+      (ratio === best.currentValue / best.threshold &&
+        next.threshold - next.currentValue < best.threshold - best.currentValue)
+    )
+      best = next;
+  }
+  return best;
+}
+
 /** Highest threshold of a series with at least two milestones (stronger unlock feedback, B6). */
 export function isSeriesFinal(item: BadgeItem, series: BadgeSeries): boolean {
   return series.items.length >= 2 && series.items[series.items.length - 1].id === item.id;
@@ -75,10 +92,12 @@ export function seriesOf(seriesList: BadgeSeries[], item: BadgeItem): BadgeSerie
 }
 
 /** 1-based position inside its series. */
-export function milestonePosition(seriesList: BadgeSeries[], item: BadgeItem): { index: number; count: number } {
+export function milestonePosition(
+  seriesList: BadgeSeries[],
+  item: BadgeItem,
+): { index: number; count: number } {
   const series = seriesOf(seriesList, item);
-  if (!series)
-    return { index: 1, count: 1 };
+  if (!series) return { index: 1, count: 1 };
   return { index: series.items.findIndex(i => i.id === item.id) + 1, count: series.items.length };
 }
 
@@ -92,7 +111,12 @@ export function inDisplayOrder(seriesList: BadgeSeries[], ids: Iterable<number>)
 export function recentEarned(view: BadgesView, limit = 3): BadgeItem[] {
   return view.badges
     .filter(b => b.earned && b.earnedAt)
-    .sort((a, b) => Date.parse(b.earnedAt!) - Date.parse(a.earnedAt!) || b.sortOrder - a.sortOrder || b.id - a.id)
+    .sort(
+      (a, b) =>
+        Date.parse(b.earnedAt!) - Date.parse(a.earnedAt!) ||
+        b.sortOrder - a.sortOrder ||
+        b.id - a.id,
+    )
     .slice(0, limit);
 }
 
@@ -103,25 +127,22 @@ export function unseenIds(view: BadgesView): number[] {
 export type ScreenState = 'NEW' | 'COMPLETE' | 'RECORDING' | 'EMPTY' | 'NORMAL';
 
 /** Priority NEW → COMPLETE → RECORDING → EMPTY → NORMAL (B9); RECORDING is suppressed while data is stale. */
-export function screenState(view: BadgesView, opts: { stale: boolean; newIds: number[] }): ScreenState {
-  if (opts.newIds.length > 0)
-    return 'NEW';
-  if (view.totalCount > 0 && view.earnedCount === view.totalCount)
-    return 'COMPLETE';
-  if (!opts.stale && view.badges.some(isRecording))
-    return 'RECORDING';
-  if (view.earnedCount === 0)
-    return 'EMPTY';
+export function screenState(
+  view: BadgesView,
+  opts: { stale: boolean; newIds: number[] },
+): ScreenState {
+  if (opts.newIds.length > 0) return 'NEW';
+  if (view.totalCount > 0 && view.earnedCount === view.totalCount) return 'COMPLETE';
+  if (!opts.stale && view.badges.some(isRecording)) return 'RECORDING';
+  if (view.earnedCount === 0) return 'EMPTY';
   return 'NORMAL';
 }
 
 /** "dd/MM/yyyy" in Asia/Ho_Chi_Minh (badges.md §2.2), independent of the device zone. */
 export function formatEarnedDate(iso: string | null): string {
-  if (!iso)
-    return '';
+  if (!iso) return '';
   const time = Date.parse(iso);
-  if (Number.isNaN(time))
-    return '';
+  if (Number.isNaN(time)) return '';
   const d = new Date(time + 7 * 3600_000);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { BookIcon, StarIcon, TrophyIcon, ZapIcon } from '@/components/ui/icons';
-import { translate } from '@/lib/i18n';
+import { getLanguage, translate } from '@/lib/i18n';
 
 export type RecentXpEventsListProps = {
   events: XpEvent[];
@@ -65,17 +65,13 @@ function getSourceInfo(sourceType: XpSourceType): {
 // Elapsed time, not calendar days: 25h ago can be two calendar days back, so never say "Hôm qua".
 function formatRelativeTime(dateStr: string): string {
   const time = new Date(dateStr).getTime();
-  if (Number.isNaN(time))
-    return dateStr;
+  if (Number.isNaN(time)) return dateStr;
   const diffMs = Date.now() - time;
   const diffMinutes = Math.floor(diffMs / 60000);
-  if (diffMinutes < 1)
-    return translate('progressUx.justNow');
-  if (diffMinutes < 60)
-    return translate('progressUx.minutesAgo', { count: diffMinutes });
+  if (diffMinutes < 1) return translate('progressUx.justNow');
+  if (diffMinutes < 60) return translate('progressUx.minutesAgo', { count: diffMinutes });
   const diffHours = Math.floor(diffMinutes / 60);
-  if (diffHours < 24)
-    return translate('progressUx.hoursAgo', { count: diffHours });
+  if (diffHours < 24) return translate('progressUx.hoursAgo', { count: diffHours });
   return translate('progressUx.daysAgo', { count: Math.floor(diffHours / 24) });
 }
 
@@ -87,7 +83,7 @@ export function RecentXpEventsList({ events }: RecentXpEventsListProps) {
           {translate('progressUx.recentXpTitle')}
         </Text>
         <View className="mt-4 items-center justify-center py-6">
-          <Text className="font-inter text-[13px] text-neutral-500">
+          <Text className="font-inter text-[13px] text-neutral-500 dark:text-neutral-400">
             {translate('progressUx.recentXpEmpty')}
           </Text>
         </View>
@@ -106,7 +102,10 @@ export function RecentXpEventsList({ events }: RecentXpEventsListProps) {
           const info = getSourceInfo(evt.sourceType);
 
           return (
-            <View key={`${evt.createdAt}-${idx}`} className="flex-row items-center justify-between py-3">
+            <View
+              key={`${evt.createdAt}-${idx}`}
+              className="flex-row items-center justify-between py-3"
+            >
               <View className="mr-2 flex-1 flex-row items-center gap-3">
                 <View className={`size-9 items-center justify-center rounded-xl ${info.bgColor}`}>
                   {info.icon(info.iconColor)}
@@ -124,10 +123,7 @@ export function RecentXpEventsList({ events }: RecentXpEventsListProps) {
 
               <View className="shrink-0 rounded-full bg-info-50 px-2.5 py-1 dark:bg-info-700/30">
                 <Text className="font-nunito text-xs font-black text-info-800 dark:text-info-400">
-                  +
-                  {evt.amount.toLocaleString()}
-                  {' '}
-                  XP
+                  {evt.amount.toLocaleString(getLanguage(), { signDisplay: 'exceptZero' })} XP
                 </Text>
               </View>
             </View>

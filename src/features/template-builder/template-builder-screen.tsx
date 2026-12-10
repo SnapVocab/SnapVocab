@@ -18,7 +18,7 @@ import {
   TabSegmentedBar,
   TemplateBuilderSkeleton,
 } from './components';
-import { builderSectionsToTemplateElements } from './mappers';
+import { selectTemplate } from './select-template';
 import { useSaveTemplate } from './use-save-template';
 import { useTemplateBuilderStore } from './use-template-builder-store';
 
@@ -27,7 +27,12 @@ export function TemplateBuilderScreen() {
    * topicId: that topic's layout. schemaId + templateId: a template from "Mẫu thẻ của tôi".
    * from=create-topic: the saved template becomes the layout of the topic being created.
    */
-  const params = useLocalSearchParams<{ topicId?: string; schemaId?: string; templateId?: string; from?: string }>();
+  const params = useLocalSearchParams<{
+    topicId?: string;
+    schemaId?: string;
+    templateId?: string;
+    from?: string;
+  }>();
 
   const topicId = params.topicId ? Number(params.topicId) : undefined;
   const schemaId = params.schemaId ? Number(params.schemaId) : undefined;
@@ -40,15 +45,15 @@ export function TemplateBuilderScreen() {
   const { data: allSchemas, isLoading: isAllSchemasLoading } = useSchemas();
 
   const isLoading =
-    isTopicSchemaLoading ||
-    isFullSchemaLoading ||
-    (!topicId && !schemaId && isAllSchemasLoading);
+    isTopicSchemaLoading || isFullSchemaLoading || (!topicId && !schemaId && isAllSchemasLoading);
 
   // Determine active schema and default template
   const { schema, defaultTemplate } = React.useMemo(() => {
     if (fullSchema) {
-      const defTpl = (templateId ? fullSchema.templates?.find(t => t.id === templateId) : undefined)
-        ?? fullSchema.templates?.find(t => t.isDefault) ?? fullSchema.templates?.[0];
+      const defTpl = selectTemplate(
+        fullSchema.templates,
+        templateId ?? topicSchema?.activeTemplateId,
+      );
       return {
         schema: {
           topicId: topicId ?? 0,
@@ -67,8 +72,7 @@ export function TemplateBuilderScreen() {
     if (allSchemas && allSchemas.length > 0) {
       const systemSchema =
         allSchemas.find(s => s.code === 'DEFAULT_ENGLISH' || s.isSystem) ?? allSchemas[0];
-      const defTpl =
-        systemSchema.templates?.find(t => t.isDefault) ?? systemSchema.templates?.[0];
+      const defTpl = selectTemplate(systemSchema.templates);
       return {
         schema: {
           topicId: 0,
@@ -122,10 +126,12 @@ export function TemplateBuilderScreen() {
   const [targetSectionIdForAdd, setTargetSectionIdForAdd] = React.useState<string | null>(null);
   const [targetColumnForAdd, setTargetColumnForAdd] = React.useState<1 | 2>(1);
 
-  // Initialize store when schema & template load
+  // Each route opens a fresh editor. A refetch on the same route keeps in-progress edits.
+  const firstLoad = React.useRef(true);
   React.useEffect(() => {
     if (schema) {
-      initBuilder({ topicId, schema, template: defaultTemplate });
+      initBuilder({ topicId, schema, template: defaultTemplate, force: firstLoad.current });
+      firstLoad.current = false;
     }
   }, [schema, topicId, defaultTemplate, initBuilder]);
 
@@ -216,9 +222,7 @@ export function TemplateBuilderScreen() {
       <View className="border-t border-line bg-surface p-4 shadow-lg">
         <Button
           label={
-            isDirty
-              ? translate('template_builder.save_config')
-              : translate('template_builder.done')
+            isDirty ? translate('template_builder.save_config') : translate('template_builder.done')
           }
           loading={save.saving !== null}
           onPress={save.start}
@@ -233,7 +237,7 @@ export function TemplateBuilderScreen() {
         bottomSheetRef={fieldSettingsRef}
         field={editingField}
         sectionColumns={editingFieldSection?.columns}
-        onSave={(updated) => {
+        onSave={updated => {
           saveFieldSettings(updated);
         }}
         onDelete={() => {
@@ -246,9 +250,10 @@ export function TemplateBuilderScreen() {
       <SectionSettingsBottomSheet
         bottomSheetRef={sectionSettingsRef}
         section={editingSection}
-        onSave={(updated) => {
+        onSave={updated => {
           saveSectionSettings({
-            name: updated.name ?? translate('template_builder.section_settings.default_new_section'),
+            name:
+              updated.name ?? translate('template_builder.section_settings.default_new_section'),
             columns: updated.columns ?? 1,
             repeatable: updated.repeatable ?? false,
           });

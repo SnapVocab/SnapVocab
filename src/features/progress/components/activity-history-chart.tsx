@@ -1,4 +1,4 @@
-import type { HistoryPeriod } from '../types';
+import type { HistoryBucket, HistoryPeriod } from '../types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, useWindowDimensions, View } from 'react-native';
@@ -30,7 +30,9 @@ function formatBucketLabel(date: string, language: string, style: 'weekday' | 'd
   }
   if (style === 'month') {
     // No-break space: a one-line label must never break "Tháng 12" and show only "Tháng".
-    return parsed.toLocaleDateString(language, { month: 'short', timeZone: 'UTC' }).replace(/ /g, ' ');
+    return parsed
+      .toLocaleDateString(language, { month: 'short', timeZone: 'UTC' })
+      .replace(/ /g, ' ');
   }
   if (style === 'date') {
     return formatDate(date).slice(0, 5);
@@ -60,7 +62,23 @@ export function ActivityHistoryChart() {
   const visible = [...(query.data?.buckets ?? [])]
     .sort((a, b) => a.periodStart.localeCompare(b.periodStart))
     .slice(-count);
-  const selected = visible.find(bucket => bucket.periodStart === selectedStart) ?? null;
+  const selectedIndex = visible.findIndex(bucket => bucket.periodStart === selectedStart);
+  const selected = visible[selectedIndex];
+  const describeBucket = (bucket: HistoryBucket) => {
+    let date = formatDate(bucket.periodStart);
+    if (period !== 'DAY') {
+      const end = new Date(`${bucket.periodStart}T12:00:00Z`);
+      if (period === 'WEEK') end.setUTCDate(end.getUTCDate() + 6);
+      else end.setUTCMonth(end.getUTCMonth() + 1, 0);
+      const last = end.toISOString().slice(0, 10);
+      date = formatRange(bucket.periodStart, last < span.to ? last : span.to);
+    }
+    return t('progressUx.bucket', {
+      date,
+      events: t('progressUx.eventCount', { count: bucket.eventCount }),
+      days: t('progressUx.activeDayCount', { count: bucket.activeDays }),
+    });
+  };
   const total = visible.reduce((sum, bucket) => sum + bucket.eventCount, 0);
   const max = Math.max(1, ...visible.map(bucket => bucket.eventCount));
 
@@ -86,7 +104,10 @@ export function ActivityHistoryChart() {
       </Text>
 
       {/* Range length */}
-      <View accessibilityRole="tablist" className="flex-row rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
+      <View
+        accessibilityRole="tablist"
+        className="flex-row rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800"
+      >
         {RANGES.map((range, index) => {
           const isActive = index === rangeIndex;
           return (
@@ -150,7 +171,9 @@ export function ActivityHistoryChart() {
         <SkeletonPulse className="gap-3 rounded-2xl border border-line bg-surface p-3.5">
           <Bone className="h-4 w-1/2" />
           <View className="h-27.5 flex-row items-end justify-around border-b border-line pb-1">
-            {SKELETON_BARS.map(height => <Bone key={height} className={`w-5 ${height}`} />)}
+            {SKELETON_BARS.map(height => (
+              <Bone key={height} className={`w-5 ${height}`} />
+            ))}
           </View>
         </SkeletonPulse>
       ) : query.isError ? (
@@ -187,11 +210,7 @@ export function ActivityHistoryChart() {
                   key={bucket.periodStart}
                   testID={`history-bucket-${bucket.periodStart}`}
                   accessibilityRole="button"
-                  accessibilityLabel={t('progressUx.bucket', {
-                    date: formatDate(bucket.periodStart),
-                    count: bucket.eventCount,
-                    days: bucket.activeDays,
-                  })}
+                  accessibilityLabel={describeBucket(bucket)}
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => setSelectedStart(bucket.periodStart)}
                   hitSlop={4}
@@ -210,14 +229,19 @@ export function ActivityHistoryChart() {
                   </Text>
 
                   {/* The axis line runs under the bars, above the labels. */}
-                  <View style={{ height: CHART_HEIGHT }} className="w-full items-center justify-end border-b border-line">
+                  <View
+                    style={{ height: CHART_HEIGHT }}
+                    className="w-full items-center justify-end border-b border-line"
+                  >
                     <View
                       style={{
                         height: barHeight,
                         width: '62%',
                         maxWidth: 24,
                         // No backgroundColor key at all for zero: an undefined one overrides the className color.
-                        ...(bucket.eventCount > 0 && { backgroundColor: isToday ? '#58CC02' : isSelected ? '#4CAD02' : '#7DD634' }),
+                        ...(bucket.eventCount > 0 && {
+                          backgroundColor: isToday ? '#58CC02' : isSelected ? '#4CAD02' : '#7DD634',
+                        }),
                       }}
                       className={`rounded-t-[3px] ${bucket.eventCount > 0 ? '' : 'bg-neutral-300 dark:bg-neutral-600'}`}
                     />
@@ -228,7 +252,9 @@ export function ActivityHistoryChart() {
                     style={{ width: `${(hasLabel ? labelEvery : 1) * 100}%` }}
                     className={`mt-1.5 ${pinRight ? 'items-end self-end' : 'items-center'}`}
                   >
-                    <View className={`rounded-md px-1 py-0.5 ${!hasLabel ? '' : isToday ? 'bg-primary-800' : isSelected ? 'bg-neutral-100 dark:bg-neutral-800' : ''}`}>
+                    <View
+                      className={`rounded-md px-1 py-0.5 ${!hasLabel ? '' : isToday ? 'bg-primary-800' : isSelected ? 'bg-neutral-100 dark:bg-neutral-800' : ''}`}
+                    >
                       <Text
                         numberOfLines={1}
                         className={`text-center font-inter text-[11px] font-bold ${
@@ -239,7 +265,9 @@ export function ActivityHistoryChart() {
                               : 'text-neutral-500 dark:text-neutral-400'
                         }`}
                       >
-                        {hasLabel ? formatBucketLabel(bucket.periodStart, i18n.language, labelStyle) : ' '}
+                        {hasLabel
+                          ? formatBucketLabel(bucket.periodStart, i18n.language, labelStyle)
+                          : ' '}
                       </Text>
                     </View>
                   </View>
@@ -249,17 +277,34 @@ export function ActivityHistoryChart() {
           </View>
 
           {selected && (
-            <View className="rounded-xl bg-neutral-50 p-2.5 dark:bg-neutral-800/60">
+            <View className="flex-row items-center rounded-xl bg-neutral-50 p-2.5 dark:bg-neutral-800/60">
               <Text
                 accessibilityLiveRegion="polite"
-                className="font-inter text-[13px] text-neutral-700 dark:text-neutral-200"
+                className="flex-1 font-inter text-[13px] text-neutral-700 dark:text-neutral-200"
               >
-                {t('progressUx.bucket', {
-                  date: formatDate(selected.periodStart),
-                  count: selected.eventCount,
-                  days: selected.activeDays,
-                })}
+                {describeBucket(selected)}
               </Text>
+              {column < 48 &&
+                visible.length > 1 &&
+                ([-1, 1] as const).map(step => {
+                  const target = visible[selectedIndex + step];
+                  const Icon = step < 0 ? ChevronLeftIcon : ChevronRightIcon;
+                  return (
+                    <Pressable
+                      key={step}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(
+                        step < 0 ? 'progressUx.previousBucket' : 'progressUx.nextBucket',
+                      )}
+                      accessibilityState={{ disabled: !target }}
+                      disabled={!target}
+                      className={`size-12 items-center justify-center ${target ? '' : 'opacity-40'}`}
+                      onPress={() => setSelectedStart(target.periodStart)}
+                    >
+                      <Icon width={16} height={16} color={surface.textMuted} />
+                    </Pressable>
+                  );
+                })}
             </View>
           )}
         </View>

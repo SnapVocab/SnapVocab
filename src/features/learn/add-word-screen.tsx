@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { AlertTriangleIcon, CheckCircleIcon, InfoIcon } from '@/components/ui/icons';
 import { useSchema, useTopicSchema } from '@/features/template-builder/api';
+import { selectTemplate } from '@/features/template-builder/select-template';
 import { apiErrorMessage } from '@/lib/api/error-message';
 import { useTts } from '@/lib/hooks/use-tts';
 import { translate } from '@/lib/i18n';
@@ -33,7 +34,17 @@ import { rememberSaveDestination, useSavedThroughForm } from './save-destination
 
 export function AddWordScreen() {
   const router = useRouter();
-  const { topicId, topicName = '', collectionId, collectionName, itemId, word, wordId, activeTemplateId, scanRequestId } = useLocalSearchParams<{
+  const {
+    topicId,
+    topicName = '',
+    collectionId,
+    collectionName,
+    itemId,
+    word,
+    wordId,
+    activeTemplateId,
+    scanRequestId,
+  } = useLocalSearchParams<{
     topicId?: string;
     topicName?: string;
     collectionId?: string;
@@ -58,12 +69,11 @@ export function AddWordScreen() {
   } = useTopicSchema(numTopicId);
   const schemaQuery = useSchema(rawTopicSchema?.schemaId);
   const topicSchema = React.useMemo(() => {
-    if (!rawTopicSchema)
-      return undefined;
-    const templates = schemaQuery.data?.templates ?? [];
-    const template = activeTemplateId
-      ? templates.find(item => item.id === Number(activeTemplateId))
-      : templates.find(item => item.isDefault);
+    if (!rawTopicSchema) return undefined;
+    const template = selectTemplate(
+      schemaQuery.data?.templates,
+      rawTopicSchema.activeTemplateId ?? Number(activeTemplateId),
+    );
     return withTemplateRoles(rawTopicSchema, template);
   }, [rawTopicSchema, schemaQuery.data, activeTemplateId]);
 
@@ -82,8 +92,19 @@ export function AddWordScreen() {
   const isFormError = isSchemaError || (isEditing && isItemError);
   const { speak } = useTts();
   const isResolvingPrefill = !!rawTopicSchema?.schemaId && schemaQuery.isPending;
-  const canPrefill = !!topicSchema?.groups.some(group => group.attributes.some(attribute =>
-    attribute.dataType === 'TEXT' && ['TARGET_WORD', 'PHONETIC', 'DEFINITION', 'NATIVE_TRANSLATION', 'EXAMPLE_SENTENCE'].includes(attribute.semanticRole ?? '')));
+  const canPrefill = !!topicSchema?.groups.some(group =>
+    group.attributes.some(
+      attribute =>
+        attribute.dataType === 'TEXT' &&
+        [
+          'TARGET_WORD',
+          'PHONETIC',
+          'DEFINITION',
+          'NATIVE_TRANSLATION',
+          'EXAMPLE_SENTENCE',
+        ].includes(attribute.semanticRole ?? ''),
+    ),
+  );
 
   const {
     formData,
@@ -113,8 +134,7 @@ export function AddWordScreen() {
 
   const prefilled = React.useRef(false);
   React.useEffect(() => {
-    if (!word || prefilled.current || !canPrefill || isResolvingPrefill)
-      return;
+    if (!word || prefilled.current || !canPrefill || isResolvingPrefill) return;
     prefilled.current = true;
     void pickWord(word, wordId ? Number(wordId) : undefined);
   }, [word, wordId, canPrefill, isResolvingPrefill, pickWord]);
@@ -143,12 +163,11 @@ export function AddWordScreen() {
 
     const mutationCallbacks = {
       onSuccess: () => {
-        showSuccessMessage(translate(isEditing
-          ? 'learn.add_word.update_success'
-          : 'learn.add_word.add_success'));
+        showSuccessMessage(
+          translate(isEditing ? 'learn.add_word.update_success' : 'learn.add_word.add_success'),
+        );
         // A scan result waiting behind this form marks its card as saved.
-        if (!isEditing && word)
-          useSavedThroughForm.getState().add(word);
+        if (!isEditing && word) useSavedThroughForm.getState().add(word);
         // "Topic gần nhất" (BF-07 step 2): the next save, from any screen, offers this topic first.
         if (!isEditing && numTopicId && collectionId) {
           rememberSaveDestination({
@@ -156,7 +175,9 @@ export function AddWordScreen() {
             collectionName: collectionName ?? '',
             topicId: numTopicId,
             topicName,
-            activeTemplateId: activeTemplateId ? Number(activeTemplateId) : null,
+            activeTemplateId:
+              rawTopicSchema?.activeTemplateId ??
+              (activeTemplateId ? Number(activeTemplateId) : null),
           });
         }
         if (addAnother.current) {
@@ -173,14 +194,18 @@ export function AddWordScreen() {
           showErrorMessage(translate('learn.add_word.duplicate_error', { topic: topicName }));
           return;
         }
-        showErrorMessage(apiErrorMessage(err, isEditing ? 'learn.add_word.update_error' : 'learn.add_word.add_error'));
+        showErrorMessage(
+          apiErrorMessage(
+            err,
+            isEditing ? 'learn.add_word.update_error' : 'learn.add_word.add_error',
+          ),
+        );
       },
     };
 
     if (isEditing && numItemId !== undefined) {
       updateTopicItem({ topicId: numTopicId, itemId: numItemId, data: payload }, mutationCallbacks);
-    }
-    else {
+    } else {
       addTopicItem({ topicId: numTopicId, data: payload, scanRequestId }, mutationCallbacks);
     }
   };
@@ -224,7 +249,7 @@ export function AddWordScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          refreshControl={(
+          refreshControl={
             <RefreshControl
               refreshing={isFormLoading}
               onRefresh={() => {
@@ -236,9 +261,8 @@ export function AddWordScreen() {
               }}
               colors={['#0284C7']}
             />
-          )}
+          }
         >
-
           {isFormLoading && <AddWordSkeleton />}
 
           {isFormError && (
@@ -268,14 +292,33 @@ export function AddWordScreen() {
             <View>
               {word && (
                 <View className="mb-5 gap-3">
-                  <Text className="font-nunito text-2xl font-extrabold text-mascot-navy dark:text-white">{word}</Text>
-                  {!isResolvingPrefill && !canPrefill && <Text className="text-sm text-neutral-600 dark:text-neutral-300" tx="my_words.no_mapping" />}
-                  {(canPrefill || isResolvingPrefill) && lookupStatus?.outcome !== 'filled' && <Button tx="my_words.prefill_retry" variant="white" loading={isLookingUp || isResolvingPrefill} onPress={() => void pickWord(word, wordId ? Number(wordId) : undefined)} />}
+                  <Text className="font-nunito text-2xl font-extrabold text-mascot-navy dark:text-white">
+                    {word}
+                  </Text>
+                  {!isResolvingPrefill && !canPrefill && (
+                    <Text
+                      className="text-sm text-neutral-600 dark:text-neutral-300"
+                      tx="my_words.no_mapping"
+                    />
+                  )}
+                  {(canPrefill || isResolvingPrefill) && lookupStatus?.outcome !== 'filled' && (
+                    <Button
+                      tx="my_words.prefill_retry"
+                      variant="white"
+                      loading={isLookingUp || isResolvingPrefill}
+                      onPress={() => void pickWord(word, wordId ? Number(wordId) : undefined)}
+                    />
+                  )}
                 </View>
               )}
               <LookupStatus pick={pick} topicName={topicName} typedWord={typedWord} />
-              {sortedGroups.length === 0 && <Text className="py-6 text-center text-base text-neutral-600 dark:text-neutral-300" tx="my_words.no_schema" />}
-              {sortedGroups.map((group) => {
+              {sortedGroups.length === 0 && (
+                <Text
+                  className="py-6 text-center text-base text-neutral-600 dark:text-neutral-300"
+                  tx="my_words.no_schema"
+                />
+              )}
+              {sortedGroups.map(group => {
                 if (!group.multiple) {
                   return (
                     <SingleGroupSection
@@ -283,7 +326,8 @@ export function AddWordScreen() {
                       group={group}
                       values={formData[group.name] || {}}
                       onChangeField={(fieldName, value) =>
-                        handleSingleFieldChange(group.name, fieldName, value)}
+                        handleSingleFieldChange(group.name, fieldName, value)
+                      }
                       errors={errors[group.name]}
                       onSpeak={speak}
                       onLookup={isEditing ? undefined : pick.onLookup}
@@ -302,7 +346,8 @@ export function AddWordScreen() {
                         index,
                         fieldName,
                         value,
-                      })}
+                      })
+                    }
                     onAddInstance={() => handleAddInstance(group)}
                     onRemoveInstance={idx => handleRemoveInstance(group.name, idx)}
                     errors={errors[group.name]}
@@ -330,7 +375,14 @@ export function AddWordScreen() {
 }
 
 /** Save, and for a word typed by hand "Lưu & thêm từ khác" (the form resets for the same topic). */
-function AddWordFooter({ isEditing, canAddAnother, submitting, disabled, onSave, onSaveAndNext }: {
+function AddWordFooter({
+  isEditing,
+  canAddAnother,
+  submitting,
+  disabled,
+  onSave,
+  onSaveAndNext,
+}: {
   isEditing: boolean;
   canAddAnother: boolean;
   submitting: 'save' | 'next' | null;
@@ -341,7 +393,9 @@ function AddWordFooter({ isEditing, canAddAnother, submitting, disabled, onSave,
   return (
     <View className="gap-2 border-t border-line bg-surface px-4 pt-3 pb-4">
       <Button
-        label={translate(isEditing ? 'learn.add_word.update_button' : 'learn.add_word.submit_button')}
+        label={translate(
+          isEditing ? 'learn.add_word.update_button' : 'learn.add_word.submit_button',
+        )}
         loading={submitting === 'save'}
         disabled={disabled}
         onPress={onSave}
@@ -371,7 +425,9 @@ type FormGroup = {
 };
 
 function targetWordIn(groups: FormGroup[], formData: Record<string, any>): string | null {
-  const group = groups.find(item => !item.multiple && item.attributes.some(attr => attr.semanticRole === 'TARGET_WORD'));
+  const group = groups.find(
+    item => !item.multiple && item.attributes.some(attr => attr.semanticRole === 'TARGET_WORD'),
+  );
   const attribute = group?.attributes.find(attr => attr.semanticRole === 'TARGET_WORD');
   return group && attribute ? String(formData[group.name]?.[attribute.name] ?? '') : null;
 }
@@ -380,19 +436,26 @@ function targetWordIn(groups: FormGroup[], formData: Record<string, any>): strin
  * One line under the header: what the dictionary filled, that it has no such word, or that
  * the topic already has it.
  */
-function LookupStatus({ pick, topicName, typedWord }: {
+function LookupStatus({
+  pick,
+  topicName,
+  typedWord,
+}: {
   pick: { lookupStatus: LookupStatusValue; duplicateWord: string | null };
   topicName: string;
   /** The word in the field now: a line about a word the learner has since typed over is stale. */
   typedWord: string | null;
 }) {
-  const current = (text: string | null | undefined) => !!text
-    && (typedWord === null || text.trim().toLowerCase() === typedWord.trim().toLowerCase());
+  const current = (text: string | null | undefined) =>
+    !!text && (typedWord === null || text.trim().toLowerCase() === typedWord.trim().toLowerCase());
   const status = current(pick.lookupStatus?.word) ? pick.lookupStatus : null;
   const duplicateWord = current(pick.duplicateWord) ? pick.duplicateWord : null;
   if (duplicateWord) {
     return (
-      <View className="mb-4 flex-row items-start gap-2.5 rounded-2xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/40 dark:bg-warning-500/15" testID="add-word-duplicate">
+      <View
+        className="mb-4 flex-row items-start gap-2.5 rounded-2xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/40 dark:bg-warning-500/15"
+        testID="add-word-duplicate"
+      >
         <AlertTriangleIcon width={18} height={18} color="#D97706" />
         <Text className="flex-1 text-sm/5 font-semibold text-warning-800 dark:text-warning-200">
           {translate('learn.add_word.duplicate_inline', { word: duplicateWord, topic: topicName })}
@@ -400,20 +463,28 @@ function LookupStatus({ pick, topicName, typedWord }: {
       </View>
     );
   }
-  if (!status)
-    return null;
+  if (!status) return null;
   const filled = status.outcome === 'filled';
   const Icon = filled ? CheckCircleIcon : InfoIcon;
   return (
     <View
-      className={filled
-        ? 'mb-4 flex-row items-start gap-2.5 rounded-2xl border border-success-200 bg-success-50 p-3 dark:border-success-500/40 dark:bg-success-500/15'
-        : 'mb-4 flex-row items-start gap-2.5 rounded-2xl border border-line bg-surface p-3'}
+      className={
+        filled
+          ? 'mb-4 flex-row items-start gap-2.5 rounded-2xl border border-success-200 bg-success-50 p-3 dark:border-success-500/40 dark:bg-success-500/15'
+          : 'mb-4 flex-row items-start gap-2.5 rounded-2xl border border-line bg-surface p-3'
+      }
       testID="add-word-lookup-status"
     >
       <Icon width={18} height={18} color={filled ? '#16A34A' : '#0B8FCE'} />
       <Text className="flex-1 text-sm/5 text-neutral-700 dark:text-neutral-200">
-        {translate(filled ? 'learn.add_word.filled_inline' : status.outcome === 'not_found' ? 'learn.add_word.not_found_inline' : 'learn.add_word.lookup_error_inline', { word: status.word })}
+        {translate(
+          filled
+            ? 'learn.add_word.filled_inline'
+            : status.outcome === 'not_found'
+              ? 'learn.add_word.not_found_inline'
+              : 'learn.add_word.lookup_error_inline',
+          { word: status.word },
+        )}
       </Text>
     </View>
   );

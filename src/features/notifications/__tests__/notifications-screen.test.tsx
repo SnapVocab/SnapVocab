@@ -1,10 +1,12 @@
 import type { NotificationItem } from '../api';
+import type { TextProps } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as React from 'react';
 import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from '../api';
 import { NotificationsScreen } from '../notifications-screen';
 
 const mockPush = jest.fn();
+jest.mock('uniwind', () => ({ withUniwind: (Component: unknown) => Component }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));
 jest.mock('../api', () => ({
@@ -15,13 +17,17 @@ jest.mock('../api', () => ({
   reloadFirstPage: jest.fn(),
   notificationErrorCode: () => undefined,
 }));
-jest.mock('@/features/profile/api', () => ({ useUserSettings: () => ({ data: { srsReminderAt: null } }) }));
+jest.mock('@/features/profile/api', () => ({
+  useUserSettings: () => ({ data: { srsReminderAt: null } }),
+}));
 jest.mock('@/features/progress', () => {
   const RN = require('react-native');
   return {
     SRS_ENABLED: false,
     SectionError: ({ message, onRetry }: { message: string; onRetry: () => void }) => (
-      <RN.Pressable onPress={onRetry}><RN.Text>{message}</RN.Text></RN.Pressable>
+      <RN.Pressable onPress={onRetry}>
+        <RN.Text>{message}</RN.Text>
+      </RN.Pressable>
     ),
   };
 });
@@ -35,14 +41,20 @@ jest.mock('@/components/ui', () => {
     FocusAwareStatusBar: () => null,
     showErrorMessage: jest.fn(),
     useColorMode: () => 'light',
-    Text: ({ tx, children }: { tx?: string; children?: React.ReactNode }) => <RN.Text>{tx ?? children}</RN.Text>,
+    Text: ({ tx, children, ...props }: TextProps & { tx?: string }) => (
+      <RN.Text {...props}>{tx ?? children}</RN.Text>
+    ),
     ScreenHeader: ({ title, right }: { title: string; right?: React.ReactNode }) => (
       <RN.View>
         <RN.Text>{title}</RN.Text>
         {right}
       </RN.View>
     ),
-    Button: ({ tx, onPress }: { tx: string; onPress: () => void }) => <RN.Pressable accessibilityRole="button" onPress={onPress}><RN.Text>{tx}</RN.Text></RN.Pressable>,
+    Button: ({ tx, onPress }: { tx: string; onPress: () => void }) => (
+      <RN.Pressable accessibilityRole="button" onPress={onPress}>
+        <RN.Text>{tx}</RN.Text>
+      </RN.Pressable>
+    ),
   };
 });
 
@@ -67,7 +79,13 @@ const message: NotificationItem = {
   readAt: null,
   createdAt: new Date(now.getTime() - 10 * 86_400_000).toISOString(),
 };
-const read: NotificationItem = { ...message, id: 2, route: null, isRead: true, readAt: message.createdAt };
+const read: NotificationItem = {
+  ...message,
+  id: 2,
+  route: null,
+  isRead: true,
+  readAt: message.createdAt,
+};
 
 type ListState = Partial<ReturnType<typeof useNotifications>>;
 const markRead = jest.fn();
@@ -87,16 +105,29 @@ function mockList(state: ListState, unread = 0) {
     refetch,
     ...state,
   } as unknown as ReturnType<typeof useNotifications>);
-  jest.mocked(useUnreadCount).mockReturnValue({ data: { count: unread }, refetch: jest.fn() } as unknown as ReturnType<typeof useUnreadCount>);
+  jest
+    .mocked(useUnreadCount)
+    .mockReturnValue({ data: { count: unread }, refetch: jest.fn() } as unknown as ReturnType<
+      typeof useUnreadCount
+    >);
 }
 
-const page = (items: NotificationItem[], nextCursor: number | null = null) => ({ pages: [{ items, nextCursor }], pageParams: [null] });
+const page = (items: NotificationItem[], nextCursor: number | null = null) => ({
+  pages: [{ items, nextCursor }],
+  pageParams: [null],
+});
 
 describe('notification inbox (MH-PROFILE-04)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(useMarkRead).mockReturnValue({ mutate: markRead } as unknown as ReturnType<typeof useMarkRead>);
-    jest.mocked(useMarkAllRead).mockReturnValue({ mutate: markAllRead, isPending: false } as unknown as ReturnType<typeof useMarkAllRead>);
+    jest
+      .mocked(useMarkRead)
+      .mockReturnValue({ mutate: markRead } as unknown as ReturnType<typeof useMarkRead>);
+    jest
+      .mocked(useMarkAllRead)
+      .mockReturnValue({ mutate: markAllRead, isPending: false } as unknown as ReturnType<
+        typeof useMarkAllRead
+      >);
   });
 
   it('shows a skeleton while the first page loads and no read-all without unread', () => {
@@ -132,7 +163,11 @@ describe('notification inbox (MH-PROFILE-04)', () => {
     render(<NotificationsScreen />);
     expect(screen.getByText('notifications.section_today')).toBeTruthy();
     expect(screen.getByText('notifications.section_earlier')).toBeTruthy();
-    expect(screen.getByLabelText(`notifications.unread_a11y. ${reminder.title}. ${reminder.content}. notifications.time_just_now`)).toBeTruthy();
+    expect(
+      screen.getByLabelText(
+        `notifications.unread_a11y. ${reminder.title}. ${reminder.content}. notifications.time_just_now`,
+      ),
+    ).toBeTruthy();
 
     fireEvent.press(screen.getByTestId('notification-9'));
     expect(markRead).toHaveBeenCalledWith(9, expect.anything());
@@ -158,5 +193,20 @@ describe('notification inbox (MH-PROFILE-04)', () => {
     render(<NotificationsScreen />);
     fireEvent.press(screen.getByText('notifications.load_more_error'));
     expect(fetchNextPage).toHaveBeenCalled();
+  });
+
+  it('pressing visible message text expands and collapses the full title and body', () => {
+    mockList({ data: page([message, reminder]) } as ListState, 2);
+    render(<NotificationsScreen />);
+    expect(screen.getByText(reminder.content).props.numberOfLines).toBe(3);
+    expect(screen.getByText(message.title).props.numberOfLines).toBe(2);
+    expect(screen.getByText(message.content).props.numberOfLines).toBe(2);
+    fireEvent.press(screen.getByText(message.content));
+    expect(markRead).toHaveBeenCalledWith(message.id, expect.anything());
+    expect(screen.getByText(message.title).props.numberOfLines).toBeUndefined();
+    expect(screen.getByText(message.content).props.numberOfLines).toBeUndefined();
+    fireEvent.press(screen.getByText(message.title));
+    expect(screen.getByText(message.content).props.numberOfLines).toBe(2);
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

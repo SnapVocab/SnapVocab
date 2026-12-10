@@ -53,13 +53,9 @@ export async function createQuiz(
 export function useCreateQuiz() {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    QuizPlayDTO,
-    AxiosError<ApiResponse<unknown>>,
-    CreateQuizParams
-  >({
+  return useMutation<QuizPlayDTO, AxiosError<ApiResponse<unknown>>, CreateQuizParams>({
     mutationFn: ({ data, idempotencyKey }) => createQuiz(data, idempotencyKey),
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(['quiz', data.quizId], data);
       queryClient.invalidateQueries({ queryKey: quizHistoryKey });
     },
@@ -116,11 +112,7 @@ export async function checkQuestion(
 }
 
 export function useCheckQuestion() {
-  return useMutation<
-    QuestionCheckDTO,
-    AxiosError<ApiResponse<unknown>>,
-    CheckQuestionParams
-  >({
+  return useMutation<QuestionCheckDTO, AxiosError<ApiResponse<unknown>>, CheckQuestionParams>({
     mutationFn: ({ questionId, data, idempotencyKey }) =>
       checkQuestion(questionId, data, idempotencyKey),
   });
@@ -179,13 +171,9 @@ export async function completeQuiz(quizId: number): Promise<QuizResultDTO> {
 export function useCompleteQuiz() {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    QuizResultDTO,
-    AxiosError<ApiResponse<unknown>>,
-    number
-  >({
+  return useMutation<QuizResultDTO, AxiosError<ApiResponse<unknown>>, number>({
     mutationFn: (quizId: number) => completeQuiz(quizId),
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(['quiz-result', data.quizId], data);
       queryClient.invalidateQueries({ queryKey: ['quiz', data.quizId] });
       queryClient.invalidateQueries({ queryKey: quizHistoryKey });
@@ -223,13 +211,9 @@ export async function cancelQuiz(
 export function useCancelQuiz() {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    QuizLifecycleDTO,
-    AxiosError<ApiResponse<unknown>>,
-    CancelQuizParams
-  >({
+  return useMutation<QuizLifecycleDTO, AxiosError<ApiResponse<unknown>>, CancelQuizParams>({
     mutationFn: ({ quizId, idempotencyKey }) => cancelQuiz(quizId, idempotencyKey),
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['quiz', data.quizId] });
       queryClient.invalidateQueries({ queryKey: quizHistoryKey });
     },
@@ -248,10 +232,7 @@ export async function getQuizResult(quizId: number): Promise<QuizResultDTO> {
   return response.data.data ?? (response.data as unknown as QuizResultDTO);
 }
 
-export function useQuizResult(
-  quizId?: number | null,
-  options?: { enabled?: boolean },
-) {
+export function useQuizResult(quizId?: number | null, options?: { enabled?: boolean }) {
   return useQuery<QuizResultDTO, AxiosError<ApiResponse<unknown>>>({
     queryKey: ['quiz-result', quizId],
     queryFn: () => getQuizResult(quizId as number),
@@ -292,9 +273,8 @@ export function useInfiniteQuizHistory(size = 20, mode?: QuizMode) {
     queryKey: [...quizHistoryKey, 'infinite', size, mode ?? 'ALL'],
     queryFn: ({ pageParam = 0 }) => getQuizHistory({ page: pageParam, size, mode }),
     initialPageParam: 0,
-    getNextPageParam: (lastPage) => {
-      if (!lastPage?.meta)
-        return undefined;
+    getNextPageParam: lastPage => {
+      if (!lastPage?.meta) return undefined;
       const { page, pages } = lastPage.meta;
       return page + 1 < pages ? page + 1 : undefined;
     },
@@ -305,20 +285,23 @@ export function useInfiniteQuizHistory(size = 20, mode?: QuizMode) {
 // 8. Available Topics for Quiz Setup
 // ---------------------------------------------------------------------------
 
-export type QuizAvailableTopic = TopicDTO & {
+type QuizTopicBranch = TopicDTO & { parentName?: string | null; wordCount?: number };
+
+export type QuizAvailableTopic = QuizTopicBranch & {
   collectionName: string;
-  /** "Noun" for "Body and Health": the path above a subtopic, null for a top-level topic. */
-  parentName?: string | null;
 };
 
 /** One level of a collection's topics (top level without `parentId`), page by page (the endpoint is paged). */
-export async function fetchCollectionTopics(collectionId: number, parentId?: number): Promise<TopicDTO[]> {
+export async function fetchCollectionTopics(
+  collectionId: number,
+  parentId?: number,
+): Promise<TopicDTO[]> {
   const list: TopicDTO[] = [];
   for (let page = 0, pages = 1; page < pages; page++) {
     const res = await client<ApiResponse<PaginateResponse<TopicDTO>>>({
       url: `/api/collections/${collectionId}/topics`,
       method: 'GET',
-      params: parentId === undefined ? { page, size: 100 } : { page, size: 100, parentId },
+      params: { page, size: 100, parentId, currentWordCounts: true },
     });
     list.push(...(res.data?.data?.data ?? []));
     pages = res.data?.data?.meta?.pages ?? 0;
@@ -330,15 +313,26 @@ export async function fetchCollectionTopics(collectionId: number, parentId?: num
  * Every topic of a collection, subtopics included right after their parent. The endpoint only lists one level,
  * and most system words live in subtopics ("Noun" › "Body and Health"), so a top-level list alone hides them.
  */
-export async function fetchCollectionTopicTree(collectionId: number, parentId?: number, parentName: string | null = null): Promise<(TopicDTO & { parentName: string | null })[]> {
+export async function fetchCollectionTopicTree(
+  collectionId: number,
+  parentId?: number,
+  parentName: string | null = null,
+): Promise<QuizTopicBranch[]> {
   const level = await fetchCollectionTopics(collectionId, parentId);
-  const branches = await Promise.all(level.map(async (topic) => {
-    const self = { ...topic, parentName };
-    if (!topic.hasChildren)
-      return [self];
-    const path = parentName ? `${parentName} › ${topic.name}` : topic.name;
-    return [self, ...await fetchCollectionTopicTree(collectionId, topic.id, path)];
-  }));
+  const branches = await Promise.all(
+    level.map(async topic => {
+      const path = parentName ? `${parentName} › ${topic.name}` : topic.name;
+      const children = topic.hasChildren
+        ? await fetchCollectionTopicTree(collectionId, topic.id, path)
+        : [];
+      // Sum direct counts once per visible topic. An older server may omit them.
+      const counts = [topic, ...children].map(t => t.directWordCount);
+      const wordCount = counts.every((n): n is number => typeof n === 'number')
+        ? counts.reduce((sum, n) => sum + n, 0)
+        : undefined;
+      return [{ ...topic, parentName, wordCount }, ...children];
+    }),
+  );
   return branches.flat();
 }
 
@@ -349,12 +343,11 @@ export function useQuizAvailableTopics() {
   const query = useQuery<QuizAvailableTopic[]>({
     queryKey: ['quiz-available-topics', collections.map(c => c.id)],
     queryFn: async () => {
-      if (!collections || collections.length === 0)
-        return [];
+      if (!collections || collections.length === 0) return [];
 
       const topicLists = await Promise.all(
         // A failed collection fails the query: a network error must not read as "no topics".
-        collections.map(async (col) => {
+        collections.map(async col => {
           const list = await fetchCollectionTopicTree(col.id);
           return list.map(t => ({
             ...t,

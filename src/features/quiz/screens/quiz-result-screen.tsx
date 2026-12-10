@@ -2,23 +2,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  Easing,
-  ScrollView,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Animated, Dimensions, Easing, ScrollView, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, Text, useSurface } from '@/components/ui';
-import {
-  CheckCircleIcon,
-  HomeIcon,
-  RotateCcwIcon,
-  XCircleIcon,
-} from '@/components/ui/icons';
+import { CheckCircleIcon, ClockIcon, HomeIcon, XCircleIcon } from '@/components/ui/icons';
 import { RewardIcon } from '@/components/ui/rewards/reward-icon';
 import { Snapy } from '@/components/ui/snapy';
 import { QuizResultBadgeRow } from '@/features/badges';
@@ -62,7 +50,7 @@ export function QuizResultScreen() {
 
   const confettiPieces = useMemo(() => {
     return Array.from({ length: 18 }, (_, i) => ({
-      left: ((i * 67 + 19) % 94) / 100 * width,
+      left: (((i * 67 + 19) % 94) / 100) * width,
       size: 7 + (i % 4) * 2,
       rotate: (i * 47) % 360,
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
@@ -135,7 +123,11 @@ export function QuizResultScreen() {
       );
     });
 
-    return <View pointerEvents="none" className="absolute inset-0 z-50 overflow-hidden">{pieces}</View>;
+    return (
+      <View pointerEvents="none" className="absolute inset-0 z-50 overflow-hidden">
+        {pieces}
+      </View>
+    );
   };
 
   const handleGoHome = () => {
@@ -170,7 +162,9 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.retry')}
           className="min-h-12 justify-center rounded-2xl border-b-4 border-brand-edge bg-brand px-6 active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-on-brand">{translate('quiz.retry')}</Text>
+          <Text className="font-nunito text-[15px] font-extrabold text-on-brand">
+            {translate('quiz.retry')}
+          </Text>
         </Pressable>
         <Pressable
           onPress={handleGoHome}
@@ -178,7 +172,9 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.home')}
           className="min-h-12 justify-center px-6 active:opacity-60"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-neutral-50">{translate('quiz.home')}</Text>
+          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-neutral-50">
+            {translate('quiz.home')}
+          </Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -191,7 +187,9 @@ export function QuizResultScreen() {
       <SafeAreaView className="flex-1 items-center justify-center gap-4 bg-background px-6">
         <Snapy pose="suy_nghi" animation="idle" style={{ width: 110, height: 110 }} />
         <Text className="text-center font-nunito text-[20px] font-extrabold text-mascot-navy dark:text-neutral-50">
-          {result.status === 'CANCELLED' ? translate('quiz.cancelled_title') : translate('quiz.error_expired_title')}
+          {result.status === 'CANCELLED'
+            ? translate('quiz.cancelled_title')
+            : translate('quiz.error_expired_title')}
         </Text>
         <Text className="text-center font-inter text-[14px] leading-relaxed text-muted-foreground">
           {topicName}
@@ -204,7 +202,9 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.history_title')}
           className="min-h-12 justify-center rounded-2xl border-b-4 border-brand-edge bg-brand px-6 active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-on-brand">{translate('quiz.history_title')}</Text>
+          <Text className="font-nunito text-[15px] font-extrabold text-on-brand">
+            {translate('quiz.history_title')}
+          </Text>
         </Pressable>
         <Pressable
           onPress={handleGoHome}
@@ -212,7 +212,9 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.home')}
           className="min-h-12 justify-center px-6 active:opacity-60"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-neutral-50">{translate('quiz.home')}</Text>
+          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-neutral-50">
+            {translate('quiz.home')}
+          </Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -220,7 +222,6 @@ export function QuizResultScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-
       {/* 1. CONFETTI (Background overlay) */}
       {renderConfetti()}
 
@@ -237,12 +238,14 @@ export function QuizResultScreen() {
             className="mb-2"
           />
           <Text className="px-4 text-center font-nunito text-[26px] leading-tight font-extrabold text-mascot-navy dark:text-neutral-50">
-            {isPerfect ? translate('quiz.perfect') : accuracy >= 70 ? translate('quiz.completed_well') : translate('quiz.completed')}
+            {isPerfect
+              ? translate('quiz.perfect')
+              : accuracy >= 70
+                ? translate('quiz.completed_well')
+                : translate('quiz.completed')}
           </Text>
           <Text className="mt-1 px-4 text-center font-inter text-[14px] font-medium text-muted-foreground">
-            {isPerfect
-              ? translate('quiz.perfect_body')
-              : translate('quiz.completed_body')}
+            {isPerfect ? translate('quiz.perfect_body') : translate('quiz.completed_body')}
           </Text>
         </View>
 
@@ -261,7 +264,9 @@ export function QuizResultScreen() {
                   ? translate('quiz.listening')
                   : result?.mode === 'FILL_BLANK'
                     ? translate('quiz.fill_blank')
-                    : direction === 'VI_EN' ? translate('quiz.direction_vi_en') : translate('quiz.direction_en_vi')}
+                    : direction === 'VI_EN'
+                      ? translate('quiz.direction_vi_en')
+                      : translate('quiz.direction_en_vi')}
               </Text>
             </View>
           </View>
@@ -282,18 +287,28 @@ export function QuizResultScreen() {
           {/* Compact 3-column metrics */}
           <View className="flex-row items-center pb-4">
             <View className="flex-1 items-center border-r border-line pr-2">
-              <Text className="font-nunito text-[22px] font-black text-success-600 tabular-nums dark:text-success-300">{score}</Text>
-              <Text className="font-inter text-[12px] font-semibold text-muted-foreground">{translate('quiz.correct')}</Text>
+              <Text className="font-nunito text-[22px] font-black text-success-600 tabular-nums dark:text-success-300">
+                {score}
+              </Text>
+              <Text className="font-inter text-[12px] font-semibold text-muted-foreground">
+                {translate('quiz.correct')}
+              </Text>
             </View>
             <View className="flex-1 items-center border-r border-line px-2">
-              <Text className="font-nunito text-[22px] font-black text-error-600 tabular-nums dark:text-error-300">{total - score}</Text>
-              <Text className="font-inter text-[12px] font-semibold text-muted-foreground">{translate('quiz.incorrect')}</Text>
+              <Text className="font-nunito text-[22px] font-black text-error-600 tabular-nums dark:text-error-300">
+                {total - score}
+              </Text>
+              <Text className="font-inter text-[12px] font-semibold text-muted-foreground">
+                {translate('quiz.incorrect')}
+              </Text>
             </View>
             <View className="flex-1 items-center pl-2">
               <Text className="font-nunito text-[20px] font-black text-mascot-navy tabular-nums dark:text-neutral-50">
                 {formatQuizDuration(result?.durationSeconds)}
               </Text>
-              <Text className="font-inter text-[12px] font-semibold text-muted-foreground">{translate('quiz.duration')}</Text>
+              <Text className="font-inter text-[12px] font-semibold text-muted-foreground">
+                {translate('quiz.duration')}
+              </Text>
             </View>
           </View>
 
@@ -307,7 +322,12 @@ export function QuizResultScreen() {
                 <Text className="font-inter text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
                   {translate('quiz.rewards_heading')}
                 </Text>
-                <Text className={cn('font-nunito text-[17px] font-black tabular-nums', xpEarned > 0 ? 'text-action' : 'text-muted-foreground')}>
+                <Text
+                  className={cn(
+                    'font-nunito text-[17px] font-black tabular-nums',
+                    xpEarned > 0 ? 'text-action' : 'text-muted-foreground',
+                  )}
+                >
                   {`+${xpEarned} XP`}
                 </Text>
               </View>
@@ -334,19 +354,26 @@ export function QuizResultScreen() {
           {/* 5. WRONG ANSWERS SECTION */}
           {wrongAnswers.length > 0 ? (
             <View className="mb-6 px-5">
-              <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-neutral-50">{translate('quiz.review_section')}</Text>
+              <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-neutral-50">
+                {translate('quiz.review_section')}
+              </Text>
               <Text className="mb-3 font-inter text-[13px] font-semibold text-muted-foreground">
-                {translate('quiz.review_count_prefix')}
-                {' '}
-                {wrongAnswers.length}
-                {' '}
+                {translate('quiz.review_count_prefix')} {wrongAnswers.length}{' '}
                 {translate('quiz.review_count_suffix')}
               </Text>
 
               <View className="gap-3">
                 {wrongAnswers.map((wrong, idx) => (
-                  <View key={wrong.questionId || `w_${idx}`} className="rounded-2xl border-2 border-b-4 border-error-200 border-b-error-300 bg-surface p-4 dark:border-error-500/40 dark:border-b-error-500/50">
-                    <Text className={cn('font-nunito text-[17px] font-extrabold text-mascot-navy dark:text-neutral-50', wrong.meaning ? 'mb-0.5' : 'mb-2.5')}>
+                  <View
+                    key={wrong.questionId || `w_${idx}`}
+                    className="rounded-2xl border-2 border-b-4 border-error-200 border-b-error-300 bg-surface p-4 dark:border-error-500/40 dark:border-b-error-500/50"
+                  >
+                    <Text
+                      className={cn(
+                        'font-nunito text-[17px] font-extrabold text-mascot-navy dark:text-neutral-50',
+                        wrong.meaning ? 'mb-0.5' : 'mb-2.5',
+                      )}
+                    >
                       {wrong.prompt}
                     </Text>
                     {/* Listening: the heard word and the answer are the same, so its meaning says what it was. */}
@@ -358,12 +385,16 @@ export function QuizResultScreen() {
                     <View className="gap-2">
                       <View className="flex-row items-start gap-2.5">
                         <View className="mt-0.5 size-5 items-center justify-center rounded-full border border-success-200 bg-success-100 dark:border-success-500/40 dark:bg-success-500/15">
-                          <CheckCircleIcon size={14} color={surface.isDark ? '#86EFAC' : '#16A34A'} />
+                          <CheckCircleIcon
+                            size={14}
+                            color={surface.isDark ? '#86EFAC' : '#16A34A'}
+                          />
                         </View>
                         <Text className="flex-1 font-inter text-[14px] font-medium text-neutral-600 dark:text-neutral-300">
-                          {translate('quiz.correct_answer')}
-                          {' '}
-                          <Text className="font-bold text-success-700 dark:text-success-300">{wrong.correctAnswer}</Text>
+                          {translate('quiz.correct_answer')}{' '}
+                          <Text className="font-bold text-success-700 dark:text-success-300">
+                            {wrong.correctAnswer}
+                          </Text>
                         </Text>
                       </View>
                       {wrong.learnerAnswer && (
@@ -372,9 +403,10 @@ export function QuizResultScreen() {
                             <XCircleIcon size={14} color={surface.isDark ? '#FCA5A5' : '#DC2626'} />
                           </View>
                           <Text className="flex-1 font-inter text-[14px] font-medium text-neutral-600 dark:text-neutral-300">
-                            {translate('quiz.your_answer')}
-                            {' '}
-                            <Text className="font-bold text-error-700 dark:text-error-300">{wrong.learnerAnswer}</Text>
+                            {translate('quiz.your_answer')}{' '}
+                            <Text className="font-bold text-error-700 dark:text-error-300">
+                              {wrong.learnerAnswer}
+                            </Text>
                           </Text>
                         </View>
                       )}
@@ -396,7 +428,6 @@ export function QuizResultScreen() {
               </Text>
             </View>
           )}
-
         </Animated.View>
       </ScrollView>
 
@@ -423,13 +454,12 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.history_title')}
           className="h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <RotateCcwIcon size={20} color={surface.onBrand} />
+          <ClockIcon size={20} color={surface.onBrand} />
           <Text className="font-nunito text-[15px] font-extrabold text-on-brand uppercase">
             {translate('quiz.history_title')}
           </Text>
         </Pressable>
       </View>
-
     </SafeAreaView>
   );
 }

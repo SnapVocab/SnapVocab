@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 import type { ShopItemDTO } from './types';
 import type { ShopCategory } from '@/components/shop/shop-category-tabs';
 import { router } from 'expo-router';
@@ -5,13 +6,7 @@ import { PackageIcon, RefreshCwIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BoosterActivateModal } from '@/components/shop/booster-activate-modal';
 import { FramePreviewModal } from '@/components/shop/item-preview-modal';
@@ -25,11 +20,7 @@ import { Snapy } from '@/components/Snapy';
 import { FocusAwareStatusBar, Pressable, ScreenHeader, useSurface } from '@/components/ui';
 import { ShopCatalogSkeleton } from './components/shop-catalog-skeleton';
 import { useShopActions } from './hooks/use-shop-actions';
-import {
-  useCoinBalance,
-  useInventory,
-  useShopCatalog,
-} from './hooks/use-shop-queries';
+import { useCoinBalance, useInventory, useShopCatalog } from './hooks/use-shop-queries';
 import { isEquippable, isKnownItemType } from './types';
 import { isBoosterLive } from './utils/booster-timer';
 import { shopItemTitle } from './utils/item-presentation';
@@ -55,7 +46,12 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
     refetch: refetchCatalog,
   } = useShopCatalog(activeCategory === 'all' ? undefined : activeCategory);
 
-  const { balance: coinBalance, refetch: refetchWallet, isLoading: isWalletLoading, isError: isWalletError } = useCoinBalance();
+  const {
+    balance: coinBalance,
+    refetch: refetchWallet,
+    isLoading: isWalletLoading,
+    isError: isWalletError,
+  } = useCoinBalance();
   const purchaseDisabled = isWalletLoading || isWalletError;
   const { data: inventoryData, refetch: refetchInventory, serverOffset } = useInventory();
 
@@ -66,18 +62,27 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
     if (!catalogItems) {
       return [];
     }
-    const visible = catalogItems.filter((item) => {
-      if (!isKnownItemType(item.type)) {
-        return false;
-      }
-      return true;
-    }).map(item => ({ ...item, name: shopItemTitle(item, t) }));
-    visible.sort((a, b) => ITEM_ORDER[a.type] - ITEM_ORDER[b.type]
-      || (a.type === 'XP_BOOSTER' && b.type === 'XP_BOOSTER'
-        ? (a.config?.durationMinutes ?? 30) - (b.config?.durationMinutes ?? 30) : 0));
+    const visible = catalogItems
+      .filter(item => {
+        if (!isKnownItemType(item.type)) {
+          return false;
+        }
+        return true;
+      })
+      .map(item => ({ ...item, name: shopItemTitle(item, t) }));
+    visible.sort(
+      (a, b) =>
+        ITEM_ORDER[a.type] - ITEM_ORDER[b.type] ||
+        (a.type === 'XP_BOOSTER' && b.type === 'XP_BOOSTER'
+          ? (a.config?.durationMinutes ?? 30) - (b.config?.durationMinutes ?? 30)
+          : 0),
+    );
     return visible;
   }, [catalogItems, t]);
 
+  const previewFrame =
+    filteredItems.find(item => item.itemId === previewFrameItem?.itemId) ?? previewFrameItem;
+  const detail = filteredItems.find(item => item.itemId === detailItem?.itemId) ?? detailItem;
   // Actions & Mutations Hook
   const {
     outOfCoinItem,
@@ -104,19 +109,15 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
   });
 
   const refreshFromGesture = async () => {
-    if (isRefreshing)
-      return;
+    if (isRefreshing) return;
     setIsRefreshing(true);
     const epoch = ++refreshEpoch.current;
     try {
       await handleRefresh();
-    }
-    catch {
+    } catch {
       setErrorMessage(t('shopUi.refreshError'));
-    }
-    finally {
-      if (epoch === refreshEpoch.current)
-        setIsRefreshing(false);
+    } finally {
+      if (epoch === refreshEpoch.current) setIsRefreshing(false);
     }
   };
 
@@ -130,8 +131,7 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
   const handlePreview = useCallback((i: ShopItemDTO) => {
     if (isEquippable(i.type)) {
       setPreviewFrameItem(i);
-    }
-    else {
+    } else {
       setDetailItem(i);
     }
   }, []);
@@ -147,11 +147,15 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
         title={t('shop.title')}
         // As the Shop tab it is a root destination: no back. Pushed from elsewhere it keeps one.
         onBack={isShopTab ? undefined : () => router.back()}
-        right={(
+        right={
           <View className="flex-row items-center gap-2">
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={purchaseDisabled ? t('shopUi.walletUnavailable') : t('shopUi.walletBalance', { count: coinBalance })}
+              accessibilityLabel={
+                purchaseDisabled
+                  ? t('shopUi.walletUnavailable')
+                  : t('shopUi.walletBalance', { count: coinBalance })
+              }
               onPress={() => router.push('/profile/wallet' as any)}
               className="flex-row items-center gap-1.5 rounded-full border border-reward-200 bg-reward-50 px-3 py-1.5 active:scale-95 dark:border-amber-400/25 dark:bg-amber-400/10"
             >
@@ -171,7 +175,7 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
               <PackageIcon size={18} color={s.text} />
             </Pressable>
           </View>
-        )}
+        }
       />
 
       {/* Errors that outlive the purchase modal; while it is open they show inside it. */}
@@ -197,26 +201,47 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
         </View>
       )}
 
-      <View style={{ backgroundColor: s.headerBg }} className="flex-row items-center gap-3 px-4 pb-3">
+      <View
+        style={{ backgroundColor: s.headerBg }}
+        className="flex-row items-center gap-3 px-4 pb-3"
+      >
         <View className="flex-1 gap-1">
-          <Text style={{ color: s.text }} className="font-nunito text-lg font-black">{t('shopUi.rewardHeading')}</Text>
-          <Text style={{ color: s.textMuted }} className="font-inter text-[13px]">{t('shopUi.rewardSubtitle')}</Text>
+          <Text style={{ color: s.text }} className="font-nunito text-lg font-black">
+            {t('shopUi.rewardHeading')}
+          </Text>
+          <Text style={{ color: s.textMuted }} className="font-inter text-[13px]">
+            {t('shopUi.rewardSubtitle')}
+          </Text>
         </View>
         <Snapy pose="proud" animation="none" className="size-16" />
       </View>
       <ShopCategoryTabs value={activeCategory} onChange={changeCategory} />
       {/* Buying waits for the balance: say so instead of silently disabled buttons. */}
       {isWalletLoading && (
-        <View accessibilityRole="progressbar" accessibilityLabel={t('shopUi.balanceLoading')} className="flex-row items-center gap-3 px-4 py-2">
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={t('shopUi.balanceLoading')}
+          className="flex-row items-center gap-3 px-4 py-2"
+        >
           <ActivityIndicator size="small" color={s.textMuted} />
-          <Text style={{ color: s.textMuted }} className="flex-1 font-inter text-xs">{t('shopUi.balanceLoading')}</Text>
+          <Text style={{ color: s.textMuted }} className="flex-1 font-inter text-xs">
+            {t('shopUi.balanceLoading')}
+          </Text>
         </View>
       )}
       {isWalletError && (
         <View className="flex-row items-center gap-3 px-4 py-2">
-          <Text style={{ color: s.textMuted }} className="flex-1 font-inter text-xs">{t('shopUi.walletLoadError')}</Text>
-          <Pressable accessibilityRole="button" onPress={() => refetchWallet()} className="min-h-11 justify-center px-2">
-            <Text style={{ color: s.text }} className="font-nunito text-sm font-bold">{t('shopUi.retry')}</Text>
+          <Text style={{ color: s.textMuted }} className="flex-1 font-inter text-xs">
+            {t('shopUi.walletLoadError')}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => refetchWallet()}
+            className="min-h-11 justify-center px-2"
+          >
+            <Text style={{ color: s.text }} className="font-nunito text-sm font-bold">
+              {t('shopUi.retry')}
+            </Text>
           </Pressable>
         </View>
       )}
@@ -227,24 +252,30 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
         style={{ backgroundColor: s.background }}
         contentContainerStyle={{ padding: 16, paddingBottom: 110 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={(
+        refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refreshFromGesture}
             colors={[s.action]}
             tintColor={s.action}
           />
-        )}
+        }
       >
         {isLoadingCatalog ? (
           <ShopCatalogSkeleton label={t('shopUi.loadingCatalog')} />
         ) : isCatalogError ? (
-          <View style={{ backgroundColor: s.surface, borderColor: s.border }} className="items-center justify-center rounded-3xl border p-8">
+          <View
+            style={{ backgroundColor: s.surface, borderColor: s.border }}
+            className="items-center justify-center rounded-3xl border p-8"
+          >
             <Snapy pose="suy_nghi" animation="idle" className="mb-4 size-24 opacity-80" />
             <Text style={{ color: s.text }} className="mb-2 font-nunito text-[18px] font-extrabold">
               {t('shopUi.catalogErrorTitle')}
             </Text>
-            <Text style={{ color: s.textMuted }} className="mb-5 text-center font-inter text-[13px]">
+            <Text
+              style={{ color: s.textMuted }}
+              className="mb-5 text-center font-inter text-[13px]"
+            >
               {t('shopUi.networkRetry')}
             </Text>
             <Pressable
@@ -259,7 +290,10 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
             </Pressable>
           </View>
         ) : filteredItems.length === 0 ? (
-          <View style={{ backgroundColor: s.surface, borderColor: s.border }} className="items-center justify-center rounded-3xl border p-8">
+          <View
+            style={{ backgroundColor: s.surface, borderColor: s.border }}
+            className="items-center justify-center rounded-3xl border p-8"
+          >
             <Snapy pose="suy_nghi" animation="idle" className="mb-4 size-24 opacity-80" />
             <Text style={{ color: s.text }} className="mb-2 font-nunito text-[18px] font-extrabold">
               {t('shopUi.emptyCatalogTitle')}
@@ -287,11 +321,18 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
 
       {/* 4. MODALS */}
       <ShopItemDetailModal
-        item={detailItem}
+        item={detail}
+        balance={coinBalance}
         purchaseDisabled={purchaseDisabled}
-        purchaseHint={isWalletLoading ? t('shopUi.balanceLoading') : isWalletError ? t('shopUi.walletLoadError') : undefined}
+        purchaseHint={
+          isWalletLoading
+            ? t('shopUi.balanceLoading')
+            : isWalletError
+              ? t('shopUi.walletLoadError')
+              : undefined
+        }
         onClose={() => setDetailItem(null)}
-        onBuy={(item) => {
+        onBuy={item => {
           setDetailItem(null);
           handleItemPress(item);
         }}
@@ -319,13 +360,14 @@ export default function ShopScreen({ isTab = false }: { isTab?: boolean } = {}) 
 
       {/* Previews act on the real item: buy, equip/apply, or show it is in use. */}
       <FramePreviewModal
-        item={previewFrameItem}
+        item={previewFrame}
+        balance={coinBalance}
+        purchaseDisabled={purchaseDisabled}
         onClose={() => setPreviewFrameItem(null)}
         onAction={() => {
-          const item = previewFrameItem;
           setPreviewFrameItem(null);
-          if (item) {
-            handleItemPress(item);
+          if (previewFrame) {
+            handleItemPress(previewFrame);
           }
         }}
       />

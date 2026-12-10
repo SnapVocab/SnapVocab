@@ -6,14 +6,14 @@ export type FontSize = 'S' | 'M' | 'L' | 'XL';
 
 export type Alignment = 'LEFT' | 'CENTER' | 'RIGHT';
 
-export type SemanticRole
-  = | 'TARGET_WORD' // Từ vựng chính
-    | 'DEFINITION' // Giải nghĩa
-    | 'NATIVE_TRANSLATION' // Bản dịch / Nghĩa
-    | 'EXAMPLE_SENTENCE' // Câu ví dụ
-    | 'PHONETIC' // Phiên âm
-    | 'AUDIO' // Âm thanh
-    | 'IMAGE'; // Hình ảnh
+export type SemanticRole =
+  | 'TARGET_WORD' // Từ vựng chính
+  | 'DEFINITION' // Giải nghĩa
+  | 'NATIVE_TRANSLATION' // Bản dịch / Nghĩa
+  | 'EXAMPLE_SENTENCE' // Câu ví dụ
+  | 'PHONETIC' // Phiên âm
+  | 'AUDIO' // Âm thanh
+  | 'IMAGE'; // Hình ảnh
 
 export type DataType = 'TEXT' | 'AUDIO' | 'IMAGE' | 'NUMBER' | 'BOOLEAN' | 'DATE';
 
@@ -40,6 +40,7 @@ export type SchemaAttributeGroupDTO = {
 };
 
 export type TopicSchemaDTO = {
+  activeTemplateId?: number | null;
   topicId: number;
   schemaId?: number;
   name?: string;

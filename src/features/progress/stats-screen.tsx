@@ -3,13 +3,9 @@ import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 import { FocusAwareStatusBar, SafeAreaView, ScreenHeader } from '@/components/ui';
+import { leechesKey } from '@/features/study/mnemonic-api';
 import { translate } from '@/lib/i18n';
-import {
-  invalidateProgress,
-  useProgressSummary,
-  useStreak,
-  useXpOverview,
-} from './api';
+import { invalidateProgress, useProgressSummary, useStreak, useXpOverview } from './api';
 import {
   AccuracyStatsCard,
   ActivityHistoryChart,
@@ -35,12 +31,22 @@ export function StatsScreen() {
   // Covers every progress query on screen, including the history chart's own query.
   const onRefresh = React.useCallback(async () => {
     setIsRefreshing(true);
-    await invalidateProgress(queryClient);
-    setIsRefreshing(false);
+    try {
+      await Promise.all([
+        invalidateProgress(queryClient),
+        queryClient.invalidateQueries({ queryKey: leechesKey }),
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
   }, [queryClient]);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1 }}
+      className="flex-1 bg-background"
+    >
       <FocusAwareStatusBar />
 
       <ScreenHeader title={translate('progressUx.statsTitle')} onBack={() => router.back()} />
@@ -69,9 +75,11 @@ export function StatsScreen() {
         )}
 
         {/* 3. Streak */}
-        {streak.isError
-          ? <SectionError onRetry={() => void streak.refetch()} />
-          : <StreakStatsCard streak={streak.data} isLoading={streak.isLoading} />}
+        {streak.isError ? (
+          <SectionError onRetry={() => void streak.refetch()} />
+        ) : (
+          <StreakStatsCard streak={streak.data} isLoading={streak.isLoading} />
+        )}
 
         {/* 4. Activity History (owns its loading/error/empty states) */}
         <ActivityHistoryChart />
@@ -85,15 +93,16 @@ export function StatsScreen() {
         )}
 
         {/* 6. Level & XP: MH-STATS-02 has its own screen, so it follows the learning stats. */}
-        {xp.isError
-          ? <SectionError onRetry={() => void xp.refetch()} />
-          : <LevelOverviewCard xpOverview={xp.data} isLoading={xp.isLoading} />}
+        {xp.isError ? (
+          <SectionError onRetry={() => void xp.refetch()} />
+        ) : (
+          <LevelOverviewCard xpOverview={xp.data} isLoading={xp.isLoading} />
+        )}
 
         {/* 7. Snapy advice — only from fresh loaded data, never from defaults or a failed refetch */}
         {summaryData && streakData && (
           <MascotAdviceCard summary={summaryData} streak={streakData} />
         )}
-
       </ScrollView>
     </SafeAreaView>
   );

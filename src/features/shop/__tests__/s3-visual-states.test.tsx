@@ -65,12 +65,7 @@ describe('s3 Visual States & Refined Components', () => {
     it('renders out-of-coin title, missing coins, and mission action button', () => {
       const handleClose = jest.fn();
       render(
-        <OutOfCoinModal
-          visible={true}
-          item={mockBooster}
-          userCoins={20}
-          onClose={handleClose}
-        />,
+        <OutOfCoinModal visible={true} item={mockBooster} userCoins={20} onClose={handleClose} />,
       );
 
       // Should display modal title
@@ -86,12 +81,7 @@ describe('s3 Visual States & Refined Components', () => {
 
     it('renders item price and current user coin balance cleanly', () => {
       render(
-        <OutOfCoinModal
-          visible={true}
-          item={mockBooster}
-          userCoins={35}
-          onClose={jest.fn()}
-        />,
+        <OutOfCoinModal visible={true} item={mockBooster} userCoins={35} onClose={jest.fn()} />,
       );
 
       expect(screen.getByText('50')).toBeTruthy();
@@ -100,6 +90,30 @@ describe('s3 Visual States & Refined Components', () => {
   });
 
   describe('purchaseSuccessModal', () => {
+    it('shows the server quantity and item cap for a passive freeze, then dismisses with Done', () => {
+      const onClose = jest.fn();
+      render(
+        <PurchaseSuccessModal
+          visible
+          item={{ ...mockBooster, type: 'STREAK_FREEZE', config: { maxQuantity: 4 } }}
+          userCoins={100}
+          isPurchasing={false}
+          result={{
+            transactionId: 1,
+            itemId: mockBooster.itemId,
+            quantity: 3,
+            owned: true,
+            coinBalance: 50,
+            replayed: false,
+          }}
+          onClose={onClose}
+          onConfirm={jest.fn()}
+        />,
+      );
+      expect(screen.getByText(/Đang giữ 3\/4\. Tự dùng khi bạn lỡ một ngày học/)).toBeTruthy();
+      fireEvent.press(screen.getByRole('button', { name: 'Xong' }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
     it('renders confirmation step with item price and balance preview', () => {
       render(
         <PurchaseSuccessModal

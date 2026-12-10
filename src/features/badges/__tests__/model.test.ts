@@ -5,6 +5,7 @@ import {
   formatEarnedDate,
   isSeriesFinal,
   metricRoute,
+  nearestGoal,
   recentEarned,
   screenState,
 } from '../model';
@@ -32,7 +33,12 @@ function badge(over: Partial<BadgeItem>): BadgeItem {
 }
 function view(badges: BadgeItem[]): BadgesView {
   const earned = badges.filter(b => b.earned).length;
-  return { earnedCount: earned, totalCount: badges.length, unseenCount: badges.filter(b => b.seen === false).length, badges };
+  return {
+    earnedCount: earned,
+    totalCount: badges.length,
+    unseenCount: badges.filter(b => b.seen === false).length,
+    badges,
+  };
 }
 
 describe('badge model', () => {
@@ -50,8 +56,41 @@ describe('badge model', () => {
     expect(screenState(recording, { stale: false, newIds: [] })).toBe('RECORDING');
     expect(screenState(recording, { stale: true, newIds: [] })).toBe('EMPTY');
     expect(screenState(recording, { stale: false, newIds: [9] })).toBe('NEW');
-    expect(screenState(view([badge({ earned: true, threshold: 1, currentValue: 1 })]), { stale: false, newIds: [] })).toBe('COMPLETE');
-    expect(screenState(view([badge({ earned: true }), badge({ threshold: 10 })]), { stale: false, newIds: [] })).toBe('NORMAL');
+    expect(
+      screenState(view([badge({ earned: true, threshold: 1, currentValue: 1 })]), {
+        stale: false,
+        newIds: [],
+      }),
+    ).toBe('COMPLETE');
+    expect(
+      screenState(view([badge({ earned: true }), badge({ threshold: 10 })]), {
+        stale: false,
+        newIds: [],
+      }),
+    ).toBe('NORMAL');
+  });
+
+  it('selects the closest eligible goal by ratio, remaining count, then series order', () => {
+    const recording = badge({ threshold: 1, currentValue: 1 });
+    const earned = badge({ earned: true, metric: 'PERFECT_QUIZ' });
+    const quiz = badge({ threshold: 10, currentValue: 2, sortOrder: 20 });
+    const words = badge({
+      metric: 'DISTINCT_WORDS_ADDED',
+      threshold: 100,
+      currentValue: 20,
+      sortOrder: 10,
+    });
+    const streak = badge({
+      metric: 'LONGEST_STREAK_DAYS',
+      threshold: 10,
+      currentValue: 2,
+      sortOrder: 5,
+    });
+    const goal = (...items: BadgeItem[]) => nearestGoal(buildSeries(view(items)));
+    expect(goal(recording, earned)).toBeUndefined();
+    expect(goal(words, quiz)).toEqual(quiz);
+    expect(goal(quiz, streak)).toEqual(streak);
+    expect(goal(recording, quiz, { ...words, currentValue: 21 })?.id).toBe(words.id);
   });
 
   it('orders the Profile strip by earnedAt, then sortOrder, then id — all descending', () => {
@@ -80,7 +119,9 @@ describe('badge model', () => {
   });
 
   it('defers the unlock modal on learning, Quiz Result and Achievements routes only', () => {
-    expect(['/study/quiz-session', '/study/quiz-result', '/profile/achievements'].every(isDeferredRoute)).toBe(true);
+    expect(
+      ['/study/quiz-session', '/study/quiz-result', '/profile/achievements'].every(isDeferredRoute),
+    ).toBe(true);
     expect(['/', '/learn', '/profile', '/study/quiz-setup'].some(isDeferredRoute)).toBe(false);
   });
 });

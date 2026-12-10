@@ -17,8 +17,8 @@ export function MascotAdviceCard({ summary, streak }: MascotAdviceCardProps) {
   const { totalWords, accuracy } = summary;
   const currentStreak = streak.currentStreak;
   const dueCount = SRS_ENABLED ? summary.dueCount : 0;
-  // "Bạn đã lưu N từ" counts the learner's own words, never the system collections they study (older servers: library).
-  const savedCount = summary.savedWords ?? totalWords;
+  // "Bạn đã lưu N từ" counts the learner's own words, never the system collections they study.
+  const savedCount = summary.savedWords;
 
   let title = t('progressUx.genericTipTitle');
   let body = t('progressUx.genericTipBody');
@@ -27,24 +27,19 @@ export function MascotAdviceCard({ summary, streak }: MascotAdviceCardProps) {
   if (dueCount > 0) {
     title = t('progressUx.snapyDueTitle', { count: dueCount });
     body = t('progressUx.snapyDueBody', { count: dueCount });
-  }
-  else if (savedCount > 0 && !streak.lastStudiedDate) {
+  } else if (savedCount != null && savedCount > 0 && !streak.lastStudiedDate) {
     title = t('progressUx.snapyNewWordsTitle', { count: savedCount });
     body = t('progressUx.snapyNewWordsBody', { count: savedCount });
-  }
-  else if (currentStreak >= 7) {
+  } else if (currentStreak >= 7) {
     title = t('progressUx.snapyStreakTitle', { count: currentStreak });
     body = t('progressUx.snapyStreakBody', { count: currentStreak });
-  }
-  else if (accuracy != null && accuracy >= 0.85) {
+  } else if (accuracy != null && accuracy >= 0.85) {
     title = t('progressUx.snapyAccuracyTitle', { count: Math.round(accuracy * 100) });
     body = t('progressUx.snapyAccuracyBody', { count: Math.round(accuracy * 100) });
-  }
-  else if (savedCount === 0) {
+  } else if (totalWords === 0) {
     title = t('progressUx.snapyEmptyTitle');
     body = t('progressUx.snapyEmptyBody');
-  }
-  else {
+  } else {
     isContextual = false;
   }
 
@@ -56,11 +51,7 @@ export function MascotAdviceCard({ summary, streak }: MascotAdviceCardProps) {
           : 'border border-line bg-surface'
       }`}
     >
-      <Snapy
-        pose={isContextual ? 'happy' : 'chao_mung'}
-        animation="none"
-        className="size-14"
-      />
+      <Snapy pose={isContextual ? 'happy' : 'chao_mung'} animation="none" className="size-14" />
       <View className="flex-1 gap-0.5">
         <Text className="font-nunito text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
           {title}

@@ -13,7 +13,13 @@ import Svg, { Rect } from 'react-native-svg';
 import { Button, Text } from '@/components/ui';
 
 /** Loading placeholder: a pulsing block shaped like the content, never a spinner or zeros. */
-export function SkeletonPulse({ children, className }: { children: React.ReactNode; className?: string }) {
+export function SkeletonPulse({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const opacity = useSharedValue(1);
 
@@ -44,7 +50,15 @@ export function Bone({ className = '' }: { className?: string }) {
 }
 
 /** A section's loading state: optional title bar above a card of `rows` text bars. */
-export function CardSkeleton({ titled = false, rows = 2, className = 'mb-3' }: { titled?: boolean; rows?: number; className?: string }) {
+export function CardSkeleton({
+  titled = false,
+  rows = 2,
+  className = 'mb-3',
+}: {
+  titled?: boolean;
+  rows?: number;
+  className?: string;
+}) {
   return (
     <SkeletonPulse className={`gap-2 ${titled ? 'px-1 pt-1' : ''} ${className}`}>
       {titled && <Bone className="h-4 w-32" />}
@@ -101,9 +115,12 @@ export function SectionError({ onRetry, message }: { onRetry: () => void; messag
       accessibilityRole="alert"
       className="mb-3 gap-2 rounded-2xl border border-line bg-surface p-3.5"
     >
-      <Text className="font-inter text-[13px] text-neutral-500">{message ?? t('progressUx.loadError')}</Text>
+      <Text className="font-inter text-[13px] text-neutral-500 dark:text-neutral-400">
+        {message ?? t('progressUx.loadError')}
+      </Text>
       <Pressable
         accessibilityRole="button"
+        hitSlop={10}
         onPress={onRetry}
         className="self-start rounded-xl bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800"
       >
@@ -116,7 +133,15 @@ export function SectionError({ onRetry, message }: { onRetry: () => void; messag
 }
 
 /** XP/level progress is always blue (info-500); pass a color only for other quantities. */
-export function RatioBar({ progress, label, color = '#1CB0F6' }: { progress: number; label: string; color?: string }) {
+export function RatioBar({
+  progress,
+  label,
+  color = '#1CB0F6',
+}: {
+  progress: number;
+  label: string;
+  color?: string;
+}) {
   const value = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
   return (
     <View
@@ -138,13 +163,7 @@ export type SegmentItem = {
   label: string;
 };
 
-export function MultiSegmentBar({
-  segments,
-  label,
-}: {
-  segments: SegmentItem[];
-  label: string;
-}) {
+export function MultiSegmentBar({ segments, label }: { segments: SegmentItem[]; label: string }) {
   const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0);
 
   const calculatedSegments = React.useMemo(() => {
@@ -154,7 +173,7 @@ export function MultiSegmentBar({
     let acc = 0;
     return segments
       .filter(seg => seg.value > 0)
-      .map((seg) => {
+      .map(seg => {
         const segmentPercent = (seg.value / total) * 100;
         const x = acc;
         acc += segmentPercent;
@@ -166,34 +185,17 @@ export function MultiSegmentBar({
       });
   }, [segments, total]);
 
-  if (total === 0) {
-    return (
-      <View
-        accessibilityRole="progressbar"
-        accessibilityLabel={label}
-        accessibilityValue={{ min: 0, max: 100, now: 0 }}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
-      />
-    );
-  }
-
+  const description = segments.map(segment => `${segment.label}: ${segment.value}`).join(', ');
   return (
     <View
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: 100 }}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={`${label}. ${description}`}
       className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
     >
       <Svg width="100%" height={10} viewBox="0 0 100 10" preserveAspectRatio="none">
         {calculatedSegments.map(seg => (
-          <Rect
-            key={seg.label}
-            x={seg.x}
-            y={0}
-            width={seg.width}
-            height={10}
-            fill={seg.color}
-          />
+          <Rect key={seg.label} x={seg.x} y={0} width={seg.width} height={10} fill={seg.color} />
         ))}
       </Svg>
     </View>
@@ -209,16 +211,15 @@ export type StatValueProps = {
 export function StatValue({ value, label, dotColor }: StatValueProps) {
   return (
     <View className="flex-1 gap-1">
-      <Text numberOfLines={1} adjustsFontSizeToFit className="font-nunito text-2xl font-extrabold text-neutral-900 dark:text-white">
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        className="font-nunito text-2xl font-extrabold text-neutral-900 dark:text-white"
+      >
         {value}
       </Text>
       <View className="flex-row items-center gap-1.5 pr-1">
-        {dotColor && (
-          <View
-            className="size-2 rounded-full"
-            style={{ backgroundColor: dotColor }}
-          />
-        )}
+        {dotColor && <View className="size-2 rounded-full" style={{ backgroundColor: dotColor }} />}
         {/* shrink: a long label wraps inside its column instead of running into the next one. */}
         <Text className="shrink text-xs font-semibold text-neutral-500 dark:text-neutral-400">
           {label}

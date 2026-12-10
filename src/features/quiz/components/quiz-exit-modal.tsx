@@ -24,31 +24,32 @@ export function QuizExitModal({ visible, quizId, onClose, onExited }: QuizExitMo
   const [failed, setFailed] = React.useState(false);
 
   const handleExit = () => {
-    if (cancelMutation.isPending)
-      return;
+    if (cancelMutation.isPending) return;
     setFailed(false);
-    cancelMutation.mutate({ quizId }, {
-      onSuccess: () => {
-        onClose();
-        onExited();
+    cancelMutation.mutate(
+      { quizId },
+      {
+        onSuccess: () => {
+          onExited();
+        },
+        onError: error => {
+          if (handleExpiredSession(error)) {
+            onClose();
+            return;
+          }
+          setFailed(true);
+        },
       },
-      onError: (error) => {
-        if (handleExpiredSession(error)) {
-          onClose();
-          return;
-        }
-        setFailed(true);
-      },
-    });
+    );
   };
 
   const handleStay = () => {
+    if (cancelMutation.isPending) return;
     setFailed(false);
     onClose();
   };
 
-  if (!visible)
-    return null;
+  if (!visible) return null;
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={handleStay}>
@@ -66,33 +67,54 @@ export function QuizExitModal({ visible, quizId, onClose, onExited }: QuizExitMo
           </Text>
 
           {failed && (
-            <Text accessibilityLiveRegion="polite" className="mb-4 text-center font-inter text-[13px] font-semibold text-error-700 dark:text-error-300">
+            <Text
+              accessibilityLiveRegion="polite"
+              className="mb-4 text-center font-inter text-[13px] font-semibold text-error-700 dark:text-error-300"
+            >
               {translate('quiz.cancel_error')}
             </Text>
           )}
 
           <View className="gap-2.5">
             <Pressable
-              onPress={handleStay}
+              onPress={onExited}
               disabled={cancelMutation.isPending}
               accessibilityRole="button"
-              accessibilityLabel={translate('quiz.keep_playing')}
-              className="h-12 w-full items-center justify-center rounded-xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
+              accessibilityLabel={translate('quiz.save_exit')}
+              className="min-h-12 w-full items-center justify-center rounded-xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
             >
-              <Text className="font-nunito text-[15px] font-extrabold text-on-brand">{translate('quiz.keep_playing')}</Text>
+              <Text className="font-nunito text-[15px] font-extrabold text-on-brand">
+                {translate('quiz.save_exit')}
+              </Text>
             </Pressable>
 
             <Pressable
               onPress={handleExit}
               disabled={cancelMutation.isPending}
               accessibilityRole="button"
-              accessibilityLabel={failed ? translate('quiz.retry_cancel') : translate('quiz.exit')}
+              accessibilityLabel={
+                failed ? translate('quiz.retry_cancel') : translate('quiz.cancel_quiz')
+              }
               accessibilityState={{ busy: cancelMutation.isPending }}
-              className="h-12 w-full items-center justify-center rounded-xl bg-muted active:bg-pressed"
+              className="min-h-12 w-full items-center justify-center rounded-xl bg-muted active:bg-pressed"
             >
-              {cancelMutation.isPending
-                ? <ActivityIndicator size="small" color={surface.textMuted} />
-                : <Text className="font-nunito text-[15px] font-extrabold text-neutral-600 dark:text-neutral-300">{failed ? translate('quiz.retry_cancel') : translate('quiz.exit')}</Text>}
+              {cancelMutation.isPending ? (
+                <ActivityIndicator size="small" color={surface.textMuted} />
+              ) : (
+                <Text className="font-nunito text-[15px] font-extrabold text-error-800 dark:text-error-300">
+                  {failed ? translate('quiz.retry_cancel') : translate('quiz.cancel_quiz')}
+                </Text>
+              )}
+            </Pressable>
+            <Pressable
+              onPress={handleStay}
+              disabled={cancelMutation.isPending}
+              accessibilityRole="button"
+              className="min-h-12 items-center justify-center"
+            >
+              <Text className="font-nunito text-[15px] font-bold text-foreground">
+                {translate('quiz.keep_playing')}
+              </Text>
             </Pressable>
           </View>
         </View>

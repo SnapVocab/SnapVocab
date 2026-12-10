@@ -40,7 +40,7 @@ describe('quiz v2 authoritative backend API contracts', () => {
       const allowedCounts = [5, 10, 20];
       const testCases = [5, 10, 20] as const;
 
-      testCases.forEach((count) => {
+      testCases.forEach(count => {
         expect(allowedCounts).toContain(count);
         const req: CreateQuizRequest = {
           topicId: 42,
@@ -93,7 +93,9 @@ describe('quiz v2 authoritative backend API contracts', () => {
 
   describe('history and topic paging', () => {
     it('passes mode/status filters to GET /api/me/quizzes', async () => {
-      mockedClient.mockResolvedValueOnce({ data: { data: { data: [], meta: { page: 0, pages: 0 } } } });
+      mockedClient.mockResolvedValueOnce({
+        data: { data: { data: [], meta: { page: 0, pages: 0 } } },
+      });
       await getQuizHistory({ mode: 'MCQ', status: 'IN_PROGRESS' });
       expect(mockedClient).toHaveBeenCalledWith({
         url: '/api/me/quizzes',
@@ -103,23 +105,34 @@ describe('quiz v2 authoritative backend API contracts', () => {
     });
 
     it('pages through every topic of a collection', async () => {
-      const page = (ids: number[], pages: number) =>
-        ({ data: { data: { data: ids.map(id => ({ id })), meta: { pages } } } });
+      const page = (ids: number[], pages: number) => ({
+        data: { data: { data: ids.map(id => ({ id })), meta: { pages } } },
+      });
       mockedClient.mockResolvedValueOnce(page([1, 2], 2)).mockResolvedValueOnce(page([3], 2));
       const topics = await fetchCollectionTopics(9);
       expect(topics.map(t => t.id)).toEqual([1, 2, 3]);
       expect(mockedClient).toHaveBeenCalledTimes(2);
-      expect(mockedClient.mock.calls[1][0].params).toEqual({ page: 1, size: 100 });
+      expect(mockedClient.mock.calls[1][0].params).toEqual({
+        page: 1,
+        size: 100,
+        currentWordCounts: true,
+      });
     });
 
     it('lists subtopics under their parent, so "Body and Health" inside "Noun" can be picked', async () => {
-      const level = (topics: { id: number; name: string; hasChildren: boolean }[]) =>
-        ({ data: { data: { data: topics, meta: { pages: 1 } } } });
+      const level = (
+        topics: { id: number; name: string; hasChildren: boolean; directWordCount: number }[],
+      ) => ({ data: { data: { data: topics, meta: { pages: 1 } } } });
       mockedClient.mockImplementation(async ({ params }: { params: { parentId?: number } }) => {
         if (params.parentId === undefined)
-          return level([{ id: 18, name: 'Noun', hasChildren: true }, { id: 30, name: 'Pronoun', hasChildren: false }]);
+          return level([
+            { id: 18, name: 'Noun', hasChildren: true, directWordCount: 0 },
+            { id: 30, name: 'Pronoun', hasChildren: false, directWordCount: 3 },
+          ]);
         if (params.parentId === 18)
-          return level([{ id: 21, name: 'Body and Health', hasChildren: false }]);
+          return level([
+            { id: 21, name: 'Body and Health', hasChildren: false, directWordCount: 7 },
+          ]);
         throw new Error(`unexpected parent ${params.parentId}`);
       });
 
@@ -130,6 +143,7 @@ describe('quiz v2 authoritative backend API contracts', () => {
         ['Body and Health', 'Noun'],
         ['Pronoun', null],
       ]);
+      expect(topics.map(t => t.wordCount)).toEqual([7, 7, 3]);
       // A leaf topic is not asked for children.
       expect(mockedClient).toHaveBeenCalledTimes(2);
       mockedClient.mockReset();
@@ -309,7 +323,9 @@ describe('quiz v2 authoritative backend API contracts', () => {
       expect(key).toBeDefined();
       expect(typeof key).toBe('string');
       // UUID v4 format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
-      expect(key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+      expect(key).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      );
     });
 
     it('reuses the same idempotency key across retry attempts for identical user intent', async () => {

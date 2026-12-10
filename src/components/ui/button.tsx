@@ -7,23 +7,23 @@ import { useUniwind } from 'uniwind';
 import { translate } from '@/lib/i18n';
 import { BouncingDots } from './bouncing-dots';
 
-export type ButtonVariant
-  = | 'default'
-    | 'brand'
-    | 'primary'
-    | 'purple'
-    | 'secondary'
-    | 'white'
-    | 'info'
-    | 'blue'
-    | 'mascot'
-    | 'orange'
-    | 'reward'
-    | 'gold'
-    | 'destructive'
-    | 'danger'
-    | 'outline'
-    | 'ghost';
+export type ButtonVariant =
+  | 'default'
+  | 'brand'
+  | 'primary'
+  | 'purple'
+  | 'secondary'
+  | 'white'
+  | 'info'
+  | 'blue'
+  | 'mascot'
+  | 'orange'
+  | 'reward'
+  | 'gold'
+  | 'destructive'
+  | 'danger'
+  | 'outline'
+  | 'ghost';
 
 export type ButtonSize = 'sm' | 'default' | 'lg' | 'icon';
 
@@ -100,7 +100,8 @@ const danger: VariantStyle = {
 // Disabled keeps the shape but drops the hue for the neutral disabled tokens. The dark: twins override the colored
 // variants' own dark faces; the label gets its own colour instead of fading with the face.
 const DISABLED = {
-  container: 'bg-disabled border-disabled-edge border-b-disabled-edge dark:bg-disabled dark:border-disabled-edge dark:border-b-disabled-edge',
+  container:
+    'bg-disabled border-disabled-edge border-b-disabled-edge dark:bg-disabled dark:border-disabled-edge dark:border-b-disabled-edge',
   text: 'text-on-disabled dark:text-on-disabled',
 };
 
@@ -133,15 +134,15 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
 
 const sizeStyles: Record<ButtonSize, { container: string; text: string }> = {
   sm: {
-    container: 'h-10 px-4 rounded-xl',
+    container: 'min-h-10 py-1 px-4 rounded-xl',
     text: 'text-xs',
   },
   default: {
-    container: 'h-14 px-6 rounded-2xl',
+    container: 'min-h-14 py-2 px-6 rounded-2xl',
     text: 'text-[15px]',
   },
   lg: {
-    container: 'h-14 px-8 rounded-2xl',
+    container: 'min-h-14 py-2 px-8 rounded-2xl',
     text: 'text-[16px]',
   },
   icon: {
@@ -195,13 +196,16 @@ export function Button({
   const textClasses = twMerge(
     currentVariant.text,
     currentSize.text,
-    'text-center',
+    'shrink text-center',
     textClassName,
     solidDisabled && DISABLED.text,
   );
 
   const defaultRipple = LIGHT_SURFACE_VARIANTS.has(variant)
-    ? { color: colorMode === 'dark' ? 'rgba(243, 244, 246, 0.14)' : 'rgba(30, 42, 68, 0.10)', foreground: true }
+    ? {
+        color: colorMode === 'dark' ? 'rgba(243, 244, 246, 0.14)' : 'rgba(30, 42, 68, 0.10)',
+        foreground: true,
+      }
     : { color: 'rgba(255, 255, 255, 0.22)', foreground: true };
 
   return (
@@ -209,7 +213,9 @@ export function Button({
       ref={ref}
       disabled={isDisabled}
       android_ripple={props.android_ripple ?? defaultRipple}
-      pressRetentionOffset={props.pressRetentionOffset ?? { top: 20, right: 20, bottom: 20, left: 20 }}
+      pressRetentionOffset={
+        props.pressRetentionOffset ?? { top: 20, right: 20, bottom: 20, left: 20 }
+      }
       className={containerClasses}
       // Keep the action's name while loading dots replace the text.
       accessibilityRole="button"
@@ -217,32 +223,28 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: !!loading }}
       {...props}
     >
-      {loading
-        ? (
-            <RNView className="flex-row items-center justify-center">
-              <BouncingDots
-                color={indicatorColor ?? currentVariant.indicator[colorMode]}
-                size={size === 'sm' ? 6 : 8}
-                gap={size === 'sm' ? 4 : 6}
-                bounceHeight={size === 'sm' ? 5 : 7}
-              />
-              {loadingText
-                ? (
-                    <Text className={twMerge(textClasses, 'ml-3')}>
-                      {loadingText}
-                    </Text>
-                  )
-                : null}
-            </RNView>
-          )
-        : children || (
+      {loading ? (
+        <RNView className="flex-row items-center justify-center">
+          <BouncingDots
+            color={indicatorColor ?? currentVariant.indicator[colorMode]}
+            size={size === 'sm' ? 6 : 8}
+            gap={size === 'sm' ? 4 : 6}
+            bounceHeight={size === 'sm' ? 5 : 7}
+          />
+          {loadingText ? <Text className={twMerge(textClasses, 'ml-3')}>{loadingText}</Text> : null}
+        </RNView>
+      ) : (
+        children || (
           <>
             {/* The gap only separates icon from text; an icon-only button stays centred. */}
             {icon && <RNView className={resolvedText ? 'mr-2' : undefined}>{icon}</RNView>}
             {resolvedText && <Text className={textClasses}>{resolvedText}</Text>}
-            {rightIcon && <RNView className={resolvedText ? 'ml-2' : undefined}>{rightIcon}</RNView>}
+            {rightIcon && (
+              <RNView className={resolvedText ? 'ml-2' : undefined}>{rightIcon}</RNView>
+            )}
           </>
-        )}
+        )
+      )}
     </Pressable>
   );
 }

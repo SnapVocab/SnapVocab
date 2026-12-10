@@ -9,7 +9,9 @@ import { useSurface } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/use-auth-store';
 import { FlipCardContainer } from '@/features/card-renderer/components/flip-card-container';
 import { shopItemDescription, shopItemTitle } from '@/features/shop/utils/item-presentation';
+import { ShopModalBackdrop } from './shop-modal-backdrop';
 import { ShopButton as Button } from './shop-button';
+import { ShopBuyAction } from './ShopItemCard';
 
 /** What a preview needs; Shop passes a catalog item, Kho đồ an owned inventory item (no price). */
 export type PreviewItem = Pick<ShopItemDTO, 'type' | 'code' | 'name' | 'config'> & {
@@ -17,6 +19,7 @@ export type PreviewItem = Pick<ShopItemDTO, 'type' | 'code' | 'name' | 'config'>
   price?: number;
   owned: boolean;
   equipped: boolean;
+  blockReason?: ShopItemDTO['blockReason'];
 };
 
 type PreviewModalProps = {
@@ -24,17 +27,32 @@ type PreviewModalProps = {
   onClose: () => void;
   /** Buy when not owned, equip when owned. Not called for the equipped item. */
   onAction: () => void;
+  balance?: number;
+  purchaseDisabled?: boolean;
 };
 
-function PreviewSheet({ item, onClose, onAction, children }: PreviewModalProps & { item: PreviewItem; children: ReactNode }) {
+function PreviewSheet({
+  item,
+  onClose,
+  onAction,
+  balance,
+  purchaseDisabled,
+  children,
+}: PreviewModalProps & { item: PreviewItem; children: ReactNode }) {
   const s = useSurface();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/60">
-        <View style={{ backgroundColor: s.surface }} className="max-h-[90%] rounded-t-[28px] px-5 pt-4 pb-8">
+      <ShopModalBackdrop sheet>
+        <View
+          style={{ backgroundColor: s.surface }}
+          className="max-h-[90%] rounded-t-[28px] px-5 pt-4 pb-8"
+        >
           <View className="mb-4 flex-row items-center justify-between">
-            <Text style={{ color: s.text }} className="font-nunito text-[18px] font-extrabold">
+            <Text
+              style={{ color: s.text }}
+              className="flex-1 font-nunito text-[18px] font-extrabold"
+            >
               {item.type === 'CARD_FRAME' ? t('shopUi.previewCardFrame') : t('shopUi.previewFrame')}
             </Text>
             <Pressable
@@ -51,23 +69,49 @@ function PreviewSheet({ item, onClose, onAction, children }: PreviewModalProps &
           <ScrollView showsVerticalScrollIndicator={false}>
             {children}
 
-            <Text style={{ color: s.text }} className="mt-4 text-center font-nunito text-[18px] font-extrabold">{shopItemTitle(item, t)}</Text>
+            <Text
+              style={{ color: s.text }}
+              className="mt-4 text-center font-nunito text-[18px] font-extrabold"
+            >
+              {shopItemTitle(item, t)}
+            </Text>
             {shopItemDescription(item, t) ? (
-              <Text style={{ color: s.textMuted }} className="my-1 text-center font-inter text-[13px] leading-relaxed">{shopItemDescription(item, t)}</Text>
+              <Text
+                style={{ color: s.textMuted }}
+                className="my-1 text-center font-inter text-[13px] leading-relaxed"
+              >
+                {shopItemDescription(item, t)}
+              </Text>
             ) : null}
           </ScrollView>
 
           <View className="mt-4">
             {item.equipped ? (
-              <Button variant="secondary" label={t('shopUi.actionEquipped')} textClassName="font-nunito" disabled />
+              <Button
+                variant="secondary"
+                label={t('shopUi.actionEquipped')}
+                textClassName="font-nunito"
+                disabled
+              />
             ) : item.owned ? (
-              <Button variant="primary" label={t('shopUi.actionEquip')} textClassName="font-nunito" onPress={onAction} />
+              <Button
+                variant="primary"
+                label={t('shopUi.actionEquip')}
+                textClassName="font-nunito"
+                onPress={onAction}
+              />
             ) : (
-              <Button variant="primary" label={`${t('shopUi.actionBuy')} ${(item.price ?? 0).toLocaleString(i18n.language)} Coin`} textClassName="font-nunito" onPress={onAction} />
+              <ShopBuyAction
+                item={{ ...item, price: item.price ?? 0 }}
+                balance={balance}
+                disabled={purchaseDisabled}
+                showBuyLabel
+                onPress={onAction}
+              />
             )}
           </View>
         </View>
-      </View>
+      </ShopModalBackdrop>
     </Modal>
   );
 }
@@ -83,8 +127,15 @@ export function FramePreviewModal({ item, ...props }: PreviewModalProps) {
   if (item.type === 'CARD_FRAME') {
     const face = (text: string, hint: string) => (
       <View className="flex-1 items-center justify-center gap-2 px-4">
-        <Text style={{ color: s.text }} className="text-center font-nunito text-[28px] font-black">{text}</Text>
-        <Text style={{ color: s.textMuted }} className="text-center font-inter text-[12px] font-semibold">{hint}</Text>
+        <Text style={{ color: s.text }} className="text-center font-nunito text-[28px] font-black">
+          {text}
+        </Text>
+        <Text
+          style={{ color: s.textMuted }}
+          className="text-center font-inter text-[12px] font-semibold"
+        >
+          {hint}
+        </Text>
       </View>
     );
     return (
