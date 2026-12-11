@@ -59,7 +59,7 @@ export type CoreBuilderState = {
   initBuilder: (params: InitBuilderParams) => void;
   setPreviewModalOpen: (open: boolean) => void;
   setSavedCustomTemplate: (template: SavedCustomTemplate | null) => void;
-  markSaved: () => void;
+
   getElementsPayload: () => TemplateElementDTO[];
   reset: () => void;
 };

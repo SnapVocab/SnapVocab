@@ -28,9 +28,19 @@ import { fullName, initials } from './display';
 const MAX_BIO = 200;
 
 const schema = z.object({
-  firstName: z.string().trim().min(1, translate('edit_profile.first_name_required')).max(50, translate('edit_profile.too_long', { max: 50 })),
-  lastName: z.string().trim().max(50, translate('edit_profile.too_long', { max: 50 })),
-  bio: z.string().trim().max(MAX_BIO, translate('edit_profile.too_long', { max: MAX_BIO })),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, translate('edit_profile.first_name_required'))
+    .max(50, translate('edit_profile.too_long', { max: 50 })),
+  lastName: z
+    .string()
+    .trim()
+    .max(50, translate('edit_profile.too_long', { max: 50 })),
+  bio: z
+    .string()
+    .trim()
+    .max(MAX_BIO, translate('edit_profile.too_long', { max: MAX_BIO })),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -45,7 +55,11 @@ export function EditProfileScreen() {
   const updateProfile = useUpdateProfile();
   const uploadAvatar = useUploadAvatar();
 
-  const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       firstName: user?.firstName ?? '',
@@ -67,19 +81,18 @@ export function EditProfileScreen() {
         aspect: [1, 1],
         quality: 0.9,
       });
-      if (result.canceled)
-        return;
+      if (result.canceled) return;
 
       const asset = result.assets[0];
       uploadAvatar.mutate(
         { uri: asset.uri, fileName: asset.fileName ?? asset.uri.split('/').pop() ?? 'avatar.jpg' },
         {
-          onSuccess: () => showSuccessMessage(translate('edit_profile.avatar_updated')),
+          onSuccess: () =>
+            showSuccessMessage(translate('edit_profile.avatar_updated'), { big: true }),
           onError: () => showErrorMessage(translate('edit_profile.avatar_error')),
         },
       );
-    }
-    catch {
+    } catch {
       showErrorMessage(translate('edit_profile.avatar_error'));
     }
   };
@@ -87,7 +100,7 @@ export function EditProfileScreen() {
   const onSubmit = (values: FormValues) => {
     updateProfile.mutate(values, {
       onSuccess: () => {
-        showSuccessMessage(translate('edit_profile.success'));
+        showSuccessMessage(translate('edit_profile.success'), { big: true });
         router.back();
       },
       onError: () => showErrorMessage(translate('edit_profile.error')),
@@ -122,9 +135,17 @@ export function EditProfileScreen() {
                 className="size-28 items-center justify-center rounded-full border-2 border-primary-400 bg-primary-50/50 p-1.5 dark:bg-primary-500/10"
               >
                 <View className="size-full items-center justify-center overflow-hidden rounded-full bg-primary-500">
-                  {user?.avatarUrl
-                    ? <Image source={{ uri: user.avatarUrl }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
-                    : <Text className="font-nunito text-4xl font-extrabold text-white">{initials(name)}</Text>}
+                  {user?.avatarUrl ? (
+                    <Image
+                      source={{ uri: user.avatarUrl }}
+                      contentFit="cover"
+                      style={{ width: '100%', height: '100%' }}
+                    />
+                  ) : (
+                    <Text className="font-nunito text-4xl font-extrabold text-white">
+                      {initials(name)}
+                    </Text>
+                  )}
                 </View>
               </Pressable>
 

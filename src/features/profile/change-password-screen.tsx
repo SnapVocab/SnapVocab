@@ -48,7 +48,12 @@ export function ChangePasswordScreen() {
 
   // onTouched: the first warning waits until the field is left, then follows
   // every keystroke, so nobody is told their password is wrong while typing it.
-  const { control, handleSubmit, trigger, formState: { errors } } = useForm<FormValues>({
+  const {
+    control,
+    handleSubmit,
+    trigger,
+    formState: { errors },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
@@ -60,8 +65,7 @@ export function ChangePasswordScreen() {
   // Editing the new password has to re-check the confirmation, which react-hook-form
   // only revalidates when the confirmation itself changes.
   useEffect(() => {
-    if (confirmPassword.length > 0)
-      void trigger('confirmPassword');
+    if (confirmPassword.length > 0) void trigger('confirmPassword');
   }, [newPassword, confirmPassword, trigger]);
 
   const onSubmit = ({ currentPassword, newPassword }: FormValues) => {
@@ -71,7 +75,7 @@ export function ChangePasswordScreen() {
         onSuccess: () => {
           // The server revoked fingerprint sign-in with the old password; forget this device's binding too.
           clearStoredPasskeyBinding();
-          showSuccessMessage(translate('change_password.success'));
+          showSuccessMessage(translate('change_password.success'), { big: true });
           router.back();
         },
         onError: () => showErrorMessage(translate('change_password.error')),

@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as React from 'react';
 import i18n from '@/lib/i18n';
-import { showErrorMessage, showSuccessMessage } from '../utils';
+import { showErrorMessage, showInfoMessage, showSuccessMessage } from '../utils';
 import { PopupHost } from './popup-host';
-import { orderButtons, TOAST_DURATION } from './popup-rules';
+import { orderButtons, splitMessage, SUCCESS_DURATION } from './popup-rules';
 import { showDialog, usePopupStore } from './popup-store';
 
 beforeAll(async () => {
@@ -19,50 +19,63 @@ afterEach(() => {
 });
 
 describe('message popup', () => {
-  it('shows a non-blocking banner without "tap to close" filler and closes by itself', () => {
+  it('shows a quick success as a small pop that takes no tap and goes by itself', () => {
     jest.useFakeTimers();
     render(<PopupHost />);
-    act(() => showSuccessMessage('Cập nhật hồ sơ thành công'));
-    expect(screen.getByText('Cập nhật hồ sơ thành công')).toBeOnTheScreen();
+    act(() => showSuccessMessage('Đã thêm vào từ của tôi'));
+    expect(screen.getByTestId('popup-pop')).toBeOnTheScreen();
+    expect(screen.getByText('Đã thêm vào từ của tôi')).toBeOnTheScreen();
     expect(screen.queryByText('Chạm để đóng')).toBeNull();
 
-    act(() => jest.advanceTimersByTime(TOAST_DURATION.success));
+    act(() => jest.advanceTimersByTime(SUCCESS_DURATION.pop));
     expect(usePopupStore.getState().toast).toBeNull();
-    expect(screen.queryByText('Cập nhật hồ sơ thành công')).toBeNull();
+    expect(screen.queryByText('Đã thêm vào từ của tôi')).toBeNull();
   });
 
-  it('closes when tapping the banner', () => {
-    render(<PopupHost />);
-    act(() => showSuccessMessage('Đã lưu'));
-    fireEvent.press(screen.getByTestId('popup-toast'));
-    expect(usePopupStore.getState().toast).toBeNull();
-  });
-
-  it('pauses auto-dismiss while pressed and resumes on release', () => {
+  it('ends a whole task with a popup that closes by itself or on a tap', () => {
     jest.useFakeTimers();
     render(<PopupHost />);
-    act(() => showSuccessMessage('Đã lưu'));
-    const banner = screen.getByTestId('popup-toast');
+    act(() => showSuccessMessage('Đã lưu hồ sơ', { big: true }));
+    expect(screen.queryByTestId('popup-pop')).toBeNull();
+    expect(screen.getByText('Đã lưu hồ sơ')).toBeOnTheScreen();
+    expect(screen.getByText('Chạm để đóng')).toBeOnTheScreen();
+    act(() => jest.advanceTimersByTime(SUCCESS_DURATION.popup));
+    expect(usePopupStore.getState().toast).toBeNull();
 
-    act(() => jest.advanceTimersByTime(1000));
-    fireEvent(banner, 'pressIn');
-    act(() => jest.advanceTimersByTime(TOAST_DURATION.success));
+    act(() => showSuccessMessage('Đã đổi mật khẩu', { big: true }));
+    fireEvent.press(screen.getByTestId('popup-message'));
+    expect(usePopupStore.getState().toast).toBeNull();
+  });
+
+  it('keeps an error until "Đóng", with its first sentence as the title', () => {
+    jest.useFakeTimers();
+    render(<PopupHost />);
+    act(() => showErrorMessage('Lưu hồ sơ thất bại. Vui lòng thử lại.'));
+    expect(screen.getByText('Lưu hồ sơ thất bại.')).toBeOnTheScreen();
+    expect(screen.getByText('Vui lòng thử lại.')).toBeOnTheScreen();
+
+    act(() => jest.advanceTimersByTime(60_000));
     expect(usePopupStore.getState().toast).not.toBeNull();
-
-    fireEvent(banner, 'pressOut');
-    act(() => jest.advanceTimersByTime(TOAST_DURATION.success - 1000));
+    fireEvent.press(screen.getByText('Đóng'));
     expect(usePopupStore.getState().toast).toBeNull();
   });
 
-  it('keeps an error longer, offers a close button, and never shows an empty message', () => {
-    jest.useFakeTimers();
+  it('never shows an empty error and closes on a tap outside', () => {
     render(<PopupHost />);
     act(() => showErrorMessage());
-    expect(screen.getByText('Đã có lỗi xảy ra. Bạn thử lại nhé.')).toBeOnTheScreen();
+    expect(screen.getByText('Đã có lỗi xảy ra.')).toBeOnTheScreen();
+    expect(screen.getByText('Bạn thử lại nhé.')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('popup-message-backdrop', { includeHiddenElements: true }));
+    expect(usePopupStore.getState().toast).toBeNull();
+  });
 
-    act(() => jest.advanceTimersByTime(TOAST_DURATION.success));
-    expect(usePopupStore.getState().toast).not.toBeNull();
-    fireEvent.press(screen.getByTestId('popup-toast-close'));
+  it('gives a notice an "OK"', () => {
+    render(<PopupHost />);
+    act(() =>
+      showInfoMessage('Bộ sưu tập chưa có chủ đề nào. Tạo một chủ đề trước rồi thêm từ vào đó.'),
+    );
+    expect(screen.getByText('Bộ sưu tập chưa có chủ đề nào.')).toBeOnTheScreen();
+    fireEvent.press(screen.getByText('OK'));
     expect(usePopupStore.getState().toast).toBeNull();
   });
 
@@ -73,19 +86,40 @@ describe('message popup', () => {
     expect(screen.queryByText('Một')).toBeNull();
     expect(screen.getByText('Hai')).toBeOnTheScreen();
   });
+
+  it('holds an error back while a confirm dialog is open', () => {
+    render(<PopupHost />);
+    act(() => {
+      showDialog({ title: 'Xoá mẫu thẻ?' });
+      showErrorMessage('Không xoá được mẹo nhớ.');
+    });
+    expect(screen.queryByText('Không xoá được mẹo nhớ.')).toBeNull();
+    fireEvent.press(screen.getByText('OK'));
+    expect(screen.getByText('Không xoá được mẹo nhớ.')).toBeOnTheScreen();
+  });
+
+  it('splits a message at its first sentence only', () => {
+    expect(splitMessage('Không lưu được. Kiểm tra mạng rồi thử lại.')).toEqual([
+      'Không lưu được.',
+      'Kiểm tra mạng rồi thử lại.',
+    ]);
+    expect(splitMessage('Không xoá được mẹo nhớ.')).toEqual(['Không xoá được mẹo nhớ.', undefined]);
+    expect(splitMessage('Mật khẩu không khớp')).toEqual(['Mật khẩu không khớp', undefined]);
+  });
 });
 
 describe('dialog popup', () => {
   const logout = jest.fn();
   const cancel = jest.fn();
-  const ask = () => showDialog({
-    title: 'Đăng xuất?',
-    message: 'Bạn sẽ cần đăng nhập lại.',
-    buttons: [
-      { text: 'Huỷ', style: 'cancel', onPress: cancel },
-      { text: 'Đăng xuất', style: 'destructive', onPress: logout },
-    ],
-  });
+  const ask = () =>
+    showDialog({
+      title: 'Đăng xuất?',
+      message: 'Bạn sẽ cần đăng nhập lại.',
+      buttons: [
+        { text: 'Huỷ', style: 'cancel', onPress: cancel },
+        { text: 'Đăng xuất', style: 'destructive', onPress: logout },
+      ],
+    });
 
   beforeEach(() => jest.clearAllMocks());
 
@@ -110,7 +144,12 @@ describe('dialog popup', () => {
   it('stays until a button is picked when there is nothing to cancel', () => {
     const restart = jest.fn();
     render(<PopupHost />);
-    act(() => showDialog({ title: 'Phiên đã hết hạn', buttons: [{ text: 'Tạo quiz mới', onPress: restart }] }));
+    act(() =>
+      showDialog({
+        title: 'Phiên đã hết hạn',
+        buttons: [{ text: 'Tạo quiz mới', onPress: restart }],
+      }),
+    );
     fireEvent.press(screen.getByTestId('popup-dialog-backdrop', { includeHiddenElements: true }));
     expect(usePopupStore.getState().dialogs).toHaveLength(1);
     fireEvent.press(screen.getByText('Tạo quiz mới'));
@@ -142,7 +181,16 @@ describe('dialog popup', () => {
       { text: 'Tiếp tục bài cũ' },
       { text: 'Tạo bài mới', style: 'destructive' },
     ]).map(({ button, variant }) => [button.text, variant]);
-    expect(order).toEqual([['Tiếp tục bài cũ', 'primary'], ['Tạo bài mới', 'secondary'], ['Huỷ', 'ghost']]);
-    expect(orderButtons([{ text: 'Huỷ', style: 'cancel' }, { text: 'Xoá', style: 'destructive' }])[0]!.variant).toBe('danger');
+    expect(order).toEqual([
+      ['Tiếp tục bài cũ', 'primary'],
+      ['Tạo bài mới', 'secondary'],
+      ['Huỷ', 'ghost'],
+    ]);
+    expect(
+      orderButtons([
+        { text: 'Huỷ', style: 'cancel' },
+        { text: 'Xoá', style: 'destructive' },
+      ])[0]!.variant,
+    ).toBe('danger');
   });
 });

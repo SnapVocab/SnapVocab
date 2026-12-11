@@ -1,14 +1,27 @@
 /* eslint-disable max-lines-per-function */
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import type { QuizAvailableTopic } from '../api/quiz-api';
-import type { CreateQuizRequest, QuizDirection, QuizHistorySummaryResponse, QuizMode } from '../types';
+import type {
+  CreateQuizRequest,
+  QuizDirection,
+  QuizHistorySummaryResponse,
+  QuizMode,
+} from '../types';
 import type { TxKeyPath } from '@/lib/i18n';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BouncingDots, Pressable, ScreenHeader, showDialog, Text, useSurface } from '@/components/ui';
+import {
+  BouncingDots,
+  FocusAwareStatusBar,
+  Pressable,
+  ScreenHeader,
+  showDialog,
+  Text,
+  useSurface,
+} from '@/components/ui';
 import {
   AlertTriangleIcon,
   ArrowRightIcon,
@@ -88,6 +101,8 @@ export function QuizSetupScreen() {
   const params = useLocalSearchParams<{
     topicId?: string;
     topicName?: string;
+    mode?: string;
+    direction?: string;
   }>();
 
   // Navigation back
@@ -95,12 +110,10 @@ export function QuizSetupScreen() {
     try {
       if (router && typeof router.canGoBack === 'function' && router.canGoBack()) {
         router.back();
-      }
-      else {
+      } else {
         router.replace('/(app)/(tabs)/learn' as any);
       }
-    }
-    catch {
+    } catch {
       router.replace('/(app)/(tabs)/learn' as any);
     }
   };
@@ -119,13 +132,13 @@ export function QuizSetupScreen() {
   } = useQuizAvailableTopics();
 
   const selectedTopic = useMemo(() => {
-    if (!selectedTopicId)
-      return undefined;
+    if (!selectedTopicId) return undefined;
     return availableTopics.find(t => t.id === selectedTopicId);
   }, [availableTopics, selectedTopicId]);
 
-  const selectedTopicName = selectedTopic?.name
-    ?? (selectedTopicId === requestedTopicId ? params.topicName : undefined);
+  const tooFewWords = selectedTopic?.wordCount !== undefined && selectedTopic.wordCount < 5;
+  const selectedTopicName =
+    selectedTopic?.name ?? (selectedTopicId === requestedTopicId ? params.topicName : undefined);
 
   const handleOpenTopicPicker = () => {
     bottomSheetRef.current?.present();
@@ -138,8 +151,12 @@ export function QuizSetupScreen() {
   };
 
   // Quiz parameters
-  const [quizMode, setQuizMode] = useState<QuizMode>('MCQ');
-  const [direction, setDirection] = useState<QuizDirection>('EN_VI');
+  const [quizMode, setQuizMode] = useState<QuizMode>(
+    () => QUIZ_MODES.find(mode => mode.id === params.mode)?.id ?? 'MCQ',
+  );
+  const [direction, setDirection] = useState<QuizDirection>(
+    params.direction === 'VI_EN' ? 'VI_EN' : 'EN_VI',
+  );
   const [questionCount, setQuestionCount] = useState<5 | 10 | 20>(5);
 
   // Idempotency: generated once per logical intent, reused on network retry
@@ -184,7 +201,9 @@ export function QuizSetupScreen() {
     unfinished: QuizHistorySummaryResponse,
     request: CreateQuizRequest,
   ) => {
-    const modeLabel = translate(QUIZ_MODES.find(m => m.id === unfinished.mode)?.label ?? 'quiz.title');
+    const modeLabel = translate(
+      QUIZ_MODES.find(m => m.id === unfinished.mode)?.label ?? 'quiz.title',
+    );
     showDialog({
       title: translate('quiz.unfinished_title'),
       message: translate('quiz.unfinished_body', {
@@ -194,23 +213,27 @@ export function QuizSetupScreen() {
       }),
       buttons: [
         { text: translate('quiz.cancel'), style: 'cancel' },
-        { text: translate('quiz.continue_existing'), onPress: () => openSession(unfinished.quizId) },
+        {
+          text: translate('quiz.continue_existing'),
+          onPress: () => openSession(unfinished.quizId),
+        },
         {
           text: translate('quiz.start_new'),
           style: 'destructive',
-          onPress: () => cancelMutation.mutate(
-            { quizId: unfinished.quizId },
-            {
-              // A new intent: the current key may be the one that created `unfinished`, and
-              // reusing it would replay that (now cancelled) quiz instead of creating one.
-              onSuccess: () => {
-                const key = generateIdempotencyKey();
-                setIdempotencyKey(key);
-                createQuiz(request, key);
+          onPress: () =>
+            cancelMutation.mutate(
+              { quizId: unfinished.quizId },
+              {
+                // A new intent: the current key may be the one that created `unfinished`, and
+                // reusing it would replay that (now cancelled) quiz instead of creating one.
+                onSuccess: () => {
+                  const key = generateIdempotencyKey();
+                  setIdempotencyKey(key);
+                  createQuiz(request, key);
+                },
+                onError: () => setErrorMessage(translate('quiz.cancel_unfinished_error')),
               },
-              onError: () => setErrorMessage(translate('quiz.cancel_unfinished_error')),
-            },
-          ),
+            ),
         },
       ],
     });
@@ -221,8 +244,7 @@ export function QuizSetupScreen() {
       setErrorMessage(translate('quiz.select_topic_error'));
       return;
     }
-    if (isBusy)
-      return;
+    if (isBusy || tooFewWords) return;
     setErrorMessage(null);
 
     const request: CreateQuizRequest = {
@@ -243,11 +265,9 @@ export function QuizSetupScreen() {
         status: 'IN_PROGRESS',
       });
       unfinished = findResumableQuiz(history?.data ?? [], request);
-    }
-    catch {
+    } catch {
       unfinished = undefined; // history unreachable → keep the old behaviour and just create
-    }
-    finally {
+    } finally {
       setIsCheckingUnfinished(false);
     }
 
@@ -264,7 +284,7 @@ export function QuizSetupScreen() {
     createMutation.mutate(
       { data: request, idempotencyKey: key },
       {
-        onSuccess: (data) => {
+        onSuccess: data => {
           setIdempotencyKey(generateIdempotencyKey());
           openSession(data.quizId);
         },
@@ -276,20 +296,21 @@ export function QuizSetupScreen() {
             const eligible = errData?.eligibleCount ?? 0;
             const requested = errData?.requestedCount ?? questionCount;
             const smaller = PRESET_COUNTS.filter(c => c <= eligible).at(-1);
-            setErrorMessage(smaller
-              ? translate('quiz.insufficient_requested', { eligible, requested, smaller })
-              : translate('quiz.insufficient_minimum', { eligible }));
-          }
-          else if (errorType === 'TOPIC_TEMPLATE_NOT_CONFIGURED') {
+            setErrorMessage(
+              smaller
+                ? translate('quiz.insufficient_requested', { eligible, requested, smaller })
+                : translate('quiz.insufficient_minimum', { eligible }),
+            );
+          } else if (errorType === 'TOPIC_TEMPLATE_NOT_CONFIGURED') {
             setErrorMessage(translate('quiz.template_missing'));
-          }
-          else if (errorType === 'NOT_ENOUGH_DISTINCT_ANSWERS') {
+          } else if (errorType === 'NOT_ENOUGH_DISTINCT_ANSWERS') {
             setErrorMessage(translate('quiz.distractors_missing'));
-          }
-          else if (errorType === 'SEMANTIC_ROLE_NOT_BOUND' || errorType === 'SEMANTIC_ROLE_AMBIGUOUS') {
+          } else if (
+            errorType === 'SEMANTIC_ROLE_NOT_BOUND' ||
+            errorType === 'SEMANTIC_ROLE_AMBIGUOUS'
+          ) {
             setErrorMessage(translate('quiz.template_invalid'));
-          }
-          else {
+          } else {
             // Only a request that got no answer is a connection problem.
             setErrorMessage(translate(err.response ? 'quiz.create_failed' : 'quiz.create_error'));
           }
@@ -300,6 +321,7 @@ export function QuizSetupScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-background" edges={['top', 'bottom']}>
+      <FocusAwareStatusBar />
 
       {/* 1. HEADER */}
       <ScreenHeader title={translate('quiz.setup_title')} onBack={navigateBackSafely} />
@@ -312,7 +334,11 @@ export function QuizSetupScreen() {
         {/* ERROR BANNER */}
         {errorMessage && (
           <View className="mb-6 flex-row items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-500/40 dark:bg-red-500/15">
-            <AlertTriangleIcon size={24} color={isDark ? '#FCA5A5' : '#EF4444'} className="shrink-0" />
+            <AlertTriangleIcon
+              size={24}
+              color={isDark ? '#FCA5A5' : '#EF4444'}
+              className="shrink-0"
+            />
             <Text className="flex-1 font-inter text-[13.5px] leading-snug font-semibold text-red-700 dark:text-red-300">
               {errorMessage}
             </Text>
@@ -321,7 +347,9 @@ export function QuizSetupScreen() {
 
         {/* SECTION 1: CHỦ ĐỀ HIỆN TẠI */}
         <View className="mb-8">
-          <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.topic')}</Text>
+          <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">
+            {translate('quiz.topic')}
+          </Text>
           <Text className="mb-3 font-inter text-[13px] font-medium text-muted-foreground">
             {translate('quiz.topic_hint')}
           </Text>
@@ -338,7 +366,9 @@ export function QuizSetupScreen() {
                 hitSlop={6}
                 className="min-h-11 justify-center px-2 active:opacity-60"
               >
-                <Text className="font-nunito text-[13px] font-extrabold text-red-700 dark:text-red-300">{translate('quiz.retry')}</Text>
+                <Text className="font-nunito text-[13px] font-extrabold text-red-700 dark:text-red-300">
+                  {translate('quiz.retry')}
+                </Text>
               </Pressable>
             </View>
           )}
@@ -355,18 +385,26 @@ export function QuizSetupScreen() {
                   <TargetIcon size={20} color={surface.action} />
                 </View>
                 <View className="flex-1">
-                  <Text className="mb-0.5 font-nunito text-[15px] font-extrabold text-primary-800 dark:text-primary-200" numberOfLines={1}>
+                  <Text
+                    className="mb-0.5 font-nunito text-[15px] font-extrabold text-primary-800 dark:text-primary-200"
+                    numberOfLines={2}
+                  >
                     {selectedTopicName}
                   </Text>
-                  <Text className="font-inter text-[12px] font-medium text-primary-700 dark:text-primary-300" numberOfLines={1}>
+                  <Text
+                    className="font-inter text-[12px] font-medium text-primary-700 dark:text-primary-300"
+                    numberOfLines={2}
+                  >
                     {selectedTopic?.collectionName
                       ? translate('quiz.collection_prefix', { name: selectedTopic.collectionName })
-                      : (selectedTopic?.translation || translate('quiz.topic_all_words'))}
+                      : selectedTopic?.translation || translate('quiz.topic_all_words')}
                   </Text>
                 </View>
               </View>
               <View className="flex-row items-center gap-1 rounded-xl border border-primary-200 bg-surface px-2.5 py-1.5 dark:border-primary-800">
-                <Text className="font-nunito text-[12px] font-extrabold text-primary-700 dark:text-primary-200">{translate('quiz.change')}</Text>
+                <Text className="font-nunito text-[12px] font-extrabold text-primary-700 dark:text-primary-200">
+                  {translate('quiz.change')}
+                </Text>
                 <ChevronRightIcon size={14} color={surface.action} />
               </View>
             </Pressable>
@@ -391,103 +429,25 @@ export function QuizSetupScreen() {
                 </View>
               </View>
               <View className="flex-row items-center gap-1 rounded-xl bg-surface-raised px-2.5 py-1.5">
-                <Text className="font-nunito text-[12px] font-bold text-neutral-600 dark:text-neutral-200">{translate('quiz.choose')}</Text>
+                <Text className="font-nunito text-[12px] font-bold text-neutral-600 dark:text-neutral-200">
+                  {translate('quiz.choose')}
+                </Text>
                 <ChevronRightIcon size={14} color={surface.textMuted} />
               </View>
             </Pressable>
           )}
         </View>
 
-        {/* SECTION 2: CHỌN HƯỚNG TRẮC NGHIỆM (Chỉ cho MCQ & MATCHING) */}
-        {hasDirection(quizMode) && (
-          <View className="mb-8">
-            <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.direction')}</Text>
-            <Text className="mb-3 font-inter text-[13px] font-medium text-muted-foreground">
-              {translate('quiz.direction_hint')}
-            </Text>
-
-            <View className="flex-row gap-3">
-              {/* Option EN -> VI */}
-              <Pressable
-                onPress={() => handleDirectionChange('EN_VI')}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: direction === 'EN_VI' }}
-                className={cn(
-                  'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-[2px]',
-                  direction === 'EN_VI'
-                    ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
-                    : 'border-line border-b-edge bg-surface active:bg-pressed',
-                )}
-              >
-                <View className="mb-2 flex-row items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1">
-                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">EN</Text>
-                  <ArrowRightIcon size={13} color={surface.textMuted} />
-                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">VI</Text>
-                </View>
-                <Text
-                  className={cn(
-                    'mb-0.5 text-center font-nunito text-[14px] font-extrabold',
-                    direction === 'EN_VI' ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-white',
-                  )}
-                >
-                  {translate('quiz.english_to_vietnamese')}
-                </Text>
-                <Text
-                  className={cn(
-                    'text-center font-inter text-[11px] font-medium',
-                    direction === 'EN_VI' ? 'text-primary-700 dark:text-primary-300' : 'text-muted-foreground',
-                  )}
-                >
-                  {translate('quiz.word_to_meaning')}
-                </Text>
-              </Pressable>
-
-              {/* Option VI -> EN */}
-              <Pressable
-                onPress={() => handleDirectionChange('VI_EN')}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: direction === 'VI_EN' }}
-                className={cn(
-                  'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-[2px]',
-                  direction === 'VI_EN'
-                    ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
-                    : 'border-line border-b-edge bg-surface active:bg-pressed',
-                )}
-              >
-                <View className="mb-2 flex-row items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1">
-                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">VI</Text>
-                  <ArrowRightIcon size={13} color={surface.textMuted} />
-                  <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">EN</Text>
-                </View>
-                <Text
-                  className={cn(
-                    'mb-0.5 text-center font-nunito text-[14px] font-extrabold',
-                    direction === 'VI_EN' ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-white',
-                  )}
-                >
-                  {translate('quiz.vietnamese_to_english')}
-                </Text>
-                <Text
-                  className={cn(
-                    'text-center font-inter text-[11px] font-medium',
-                    direction === 'VI_EN' ? 'text-primary-700 dark:text-primary-300' : 'text-muted-foreground',
-                  )}
-                >
-                  {translate('quiz.meaning_to_word')}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        )}
-
         {/* SECTION 3: CHỌN KIỂU QUIZ */}
         <View className="mb-8">
           <View className="mb-4 flex-row items-center justify-between">
-            <Text className="font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.mode')}</Text>
+            <Text className="font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">
+              {translate('quiz.mode')}
+            </Text>
           </View>
 
           <View className="gap-3">
-            {QUIZ_MODES.map((mode) => {
+            {QUIZ_MODES.map(mode => {
               const isSelected = quizMode === mode.id;
               const Icon = mode.icon;
               return (
@@ -495,7 +455,7 @@ export function QuizSetupScreen() {
                   key={mode.id}
                   onPress={() => handleModeChange(mode.id)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected }}
+                  accessibilityState={{ checked: isSelected }}
                   className={cn(
                     'flex-row items-center justify-between rounded-2xl border-2 border-b-4 p-4 active:translate-y-[2px]',
                     isSelected
@@ -517,7 +477,9 @@ export function QuizSetupScreen() {
                       <Text
                         className={cn(
                           'mb-0.5 font-nunito text-[15px] font-extrabold',
-                          isSelected ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-white',
+                          isSelected
+                            ? 'text-primary-800 dark:text-primary-200'
+                            : 'text-mascot-navy dark:text-white',
                         )}
                       >
                         {translate(mode.label)}
@@ -525,7 +487,9 @@ export function QuizSetupScreen() {
                       <Text
                         className={cn(
                           'font-inter text-[12px] font-medium',
-                          isSelected ? 'text-primary-700 dark:text-primary-300' : 'text-muted-foreground',
+                          isSelected
+                            ? 'text-primary-700 dark:text-primary-300'
+                            : 'text-muted-foreground',
                         )}
                       >
                         {translate(mode.desc)}
@@ -547,19 +511,122 @@ export function QuizSetupScreen() {
           </View>
         </View>
 
+        <View className="mb-8">
+          <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">
+            {translate('quiz.direction')}
+          </Text>
+          <Text className="mb-3 font-inter text-[13px] font-medium text-muted-foreground">
+            {hasDirection(quizMode)
+              ? translate('quiz.direction_hint')
+              : translate('quiz.direction_fixed')}
+          </Text>
+
+          <View className="flex-row gap-3">
+            {/* Option EN -> VI */}
+            <Pressable
+              disabled={!hasDirection(quizMode)}
+              onPress={() => handleDirectionChange('EN_VI')}
+              accessibilityRole="radio"
+              accessibilityState={{
+                disabled: !hasDirection(quizMode),
+                checked: hasDirection(quizMode) && direction === 'EN_VI',
+              }}
+              className={cn(
+                'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-[2px]',
+                hasDirection(quizMode) && direction === 'EN_VI'
+                  ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                  : 'border-line border-b-edge bg-surface active:bg-pressed',
+              )}
+            >
+              <View className="mb-2 flex-row items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1">
+                <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">
+                  EN
+                </Text>
+                <ArrowRightIcon size={13} color={surface.textMuted} />
+                <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">
+                  VI
+                </Text>
+              </View>
+              <Text
+                className={cn(
+                  'mb-0.5 text-center font-nunito text-[14px] font-extrabold',
+                  hasDirection(quizMode) && direction === 'EN_VI'
+                    ? 'text-primary-800 dark:text-primary-200'
+                    : 'text-mascot-navy dark:text-white',
+                )}
+              >
+                {translate('quiz.english_to_vietnamese')}
+              </Text>
+              <Text
+                className={cn(
+                  'text-center font-inter text-[11px] font-medium',
+                  hasDirection(quizMode) && direction === 'EN_VI'
+                    ? 'text-primary-700 dark:text-primary-300'
+                    : 'text-muted-foreground',
+                )}
+              >
+                {translate('quiz.word_to_meaning')}
+              </Text>
+            </Pressable>
+
+            {/* Option VI -> EN */}
+            <Pressable
+              disabled={!hasDirection(quizMode)}
+              onPress={() => handleDirectionChange('VI_EN')}
+              accessibilityRole="radio"
+              accessibilityState={{
+                disabled: !hasDirection(quizMode),
+                checked: hasDirection(quizMode) && direction === 'VI_EN',
+              }}
+              className={cn(
+                'flex-1 items-center rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-[2px]',
+                hasDirection(quizMode) && direction === 'VI_EN'
+                  ? 'border-primary-500 border-b-primary-600 bg-primary-50/80 dark:border-[#7FA35E] dark:border-b-[#557044] dark:bg-primary-500/15'
+                  : 'border-line border-b-edge bg-surface active:bg-pressed',
+              )}
+            >
+              <View className="mb-2 flex-row items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1">
+                <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">
+                  VI
+                </Text>
+                <ArrowRightIcon size={13} color={surface.textMuted} />
+                <Text className="font-nunito text-[12px] font-black text-mascot-navy dark:text-neutral-100">
+                  EN
+                </Text>
+              </View>
+              <Text
+                className={cn(
+                  'mb-0.5 text-center font-nunito text-[14px] font-extrabold',
+                  hasDirection(quizMode) && direction === 'VI_EN'
+                    ? 'text-primary-800 dark:text-primary-200'
+                    : 'text-mascot-navy dark:text-white',
+                )}
+              >
+                {translate('quiz.vietnamese_to_english')}
+              </Text>
+              <Text
+                className={cn(
+                  'text-center font-inter text-[11px] font-medium',
+                  hasDirection(quizMode) && direction === 'VI_EN'
+                    ? 'text-primary-700 dark:text-primary-300'
+                    : 'text-muted-foreground',
+                )}
+              >
+                {translate('quiz.meaning_to_word')}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
         {/* SECTION 4: SỐ CÂU HỎI (5 | 10 | 20) */}
         <View className="mb-4">
-          <Text className="mb-3 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{translate('quiz.question_count')}</Text>
+          <Text className="mb-3 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">
+            {translate('quiz.question_count')}
+          </Text>
 
           <View className="rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface p-4">
-            <Text className="mb-4 text-center font-nunito text-[36px] font-black text-mascot-navy tabular-nums dark:text-white">
-              {questionCount}
-              {' '}
-              <Text className="font-inter text-[16px] font-semibold text-muted-foreground">{translate('quiz.questions')}</Text>
-            </Text>
-
             <View className="flex-row gap-2.5">
-              {PRESET_COUNTS.map((preset) => {
+              {PRESET_COUNTS.map(preset => {
                 const isSelected = questionCount === preset;
                 return (
                   <Pressable
@@ -567,7 +634,7 @@ export function QuizSetupScreen() {
                     onPress={() => handleCountChange(preset)}
                     accessibilityRole="radio"
                     accessibilityLabel={`${preset} ${translate('quiz.questions')}`}
-                    accessibilityState={{ selected: isSelected }}
+                    accessibilityState={{ checked: isSelected }}
                     className={cn(
                       'min-h-12 flex-1 items-center justify-center rounded-xl border-2 border-b-4 active:translate-y-[2px]',
                       isSelected
@@ -578,7 +645,9 @@ export function QuizSetupScreen() {
                     <Text
                       className={cn(
                         'font-nunito text-[16px] font-black tabular-nums',
-                        isSelected ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-neutral-200',
+                        isSelected
+                          ? 'text-primary-800 dark:text-primary-200'
+                          : 'text-mascot-navy dark:text-neutral-200',
                       )}
                     >
                       {preset}
@@ -589,22 +658,25 @@ export function QuizSetupScreen() {
             </View>
           </View>
         </View>
-
       </ScrollView>
 
       {/* STICKY BOTTOM CTA */}
-      <View
-        className="border-t border-line bg-surface p-5"
-      >
+      <View className="border-t border-line bg-surface p-5">
         <Pressable
           onPress={handleStartQuiz}
-          disabled={!selectedTopicId || isBusy}
+          disabled={!selectedTopicId || tooFewWords || isBusy}
           accessibilityRole="button"
-          accessibilityLabel={selectedTopicId ? translate('quiz.start_counted', { count: questionCount }) : translate('quiz.select_topic_to_start')}
-          accessibilityState={{ disabled: !selectedTopicId || isBusy, busy: isBusy }}
+          accessibilityLabel={
+            tooFewWords
+              ? translate('quiz.topic_minimum', { count: 5 })
+              : selectedTopicId
+                ? translate('quiz.start_counted', { count: questionCount })
+                : translate('quiz.select_topic_to_start')
+          }
+          accessibilityState={{ disabled: !selectedTopicId || tooFewWords || isBusy, busy: isBusy }}
           className={cn(
-            'h-14 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4',
-            !selectedTopicId
+            'min-h-14 w-full flex-row items-center justify-center gap-2 rounded-2xl border-b-4',
+            !selectedTopicId || tooFewWords
               ? 'border-disabled-edge bg-disabled'
               : 'border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed',
             isBusy && 'opacity-70',
@@ -616,13 +688,19 @@ export function QuizSetupScreen() {
             <>
               <Text
                 className={cn(
-                  'font-nunito text-[16px] font-extrabold tracking-wider uppercase',
-                  !selectedTopicId ? 'text-on-disabled' : 'text-on-brand',
+                  'font-nunito text-[16px] font-extrabold',
+                  !selectedTopicId || tooFewWords ? 'text-on-disabled' : 'text-on-brand',
                 )}
               >
-                {selectedTopicId ? translate('quiz.start_counted', { count: questionCount }) : translate('quiz.select_topic_to_start')}
+                {tooFewWords
+                  ? translate('quiz.topic_minimum', { count: 5 })
+                  : selectedTopicId
+                    ? translate('quiz.start_counted', { count: questionCount })
+                    : translate('quiz.select_topic_to_start')}
               </Text>
-              {selectedTopicId && <ArrowRightIcon size={20} color={surface.onBrand} />}
+              {selectedTopicId && !tooFewWords && (
+                <ArrowRightIcon size={20} color={surface.onBrand} />
+              )}
             </>
           )}
         </Pressable>
@@ -631,6 +709,7 @@ export function QuizSetupScreen() {
       {/* TOPIC PICKER BOTTOM SHEET */}
       <TopicSelectBottomSheet
         bottomSheetRef={bottomSheetRef}
+        minimumWords={5}
         selectedTopicId={selectedTopicId}
         topics={availableTopics}
         isLoading={isLoadingTopics}

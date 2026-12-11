@@ -33,11 +33,15 @@ describe('quiz-history feature and helper functions', () => {
 
   describe('isQuizSessionExpired', () => {
     it('detects the QUIZ_SESSION_EXPIRED error code (D17)', () => {
-      expect(isQuizSessionExpired({ response: { data: { error: 'QUIZ_SESSION_EXPIRED' } } })).toBe(true);
+      expect(isQuizSessionExpired({ response: { data: { error: 'QUIZ_SESSION_EXPIRED' } } })).toBe(
+        true,
+      );
     });
 
     it('ignores other failures', () => {
-      expect(isQuizSessionExpired({ response: { data: { error: 'QUIZ_NOT_IN_PROGRESS' } } })).toBe(false);
+      expect(isQuizSessionExpired({ response: { data: { error: 'QUIZ_NOT_IN_PROGRESS' } } })).toBe(
+        false,
+      );
       expect(isQuizSessionExpired(new Error('network'))).toBe(false);
       expect(isQuizSessionExpired(null)).toBe(false);
     });
@@ -52,9 +56,9 @@ describe('quiz-history feature and helper functions', () => {
       expect(quizHistoryAction('EXPIRED')).toBe('NONE');
     });
 
-    it('offers review for finished sessions', () => {
+    it('offers review only for completed sessions with results', () => {
       expect(quizHistoryAction('COMPLETED')).toBe('REVIEW');
-      expect(quizHistoryAction('CANCELLED')).toBe('REVIEW');
+      expect(quizHistoryAction('CANCELLED')).toBe('NONE');
     });
   });
 
@@ -211,18 +215,22 @@ describe('quiz-history feature and helper functions', () => {
         expect(findResumableQuiz([{ ...unfinished, direction: 'VI_EN' }], request)).toBeUndefined();
         expect(findResumableQuiz([{ ...unfinished, questionCount: 10 }], request)).toBeUndefined();
         expect(findResumableQuiz([{ ...unfinished, mode: 'MATCHING' }], request)).toBeUndefined();
-        expect(findResumableQuiz([{ ...unfinished, status: 'COMPLETED' }], request)).toBeUndefined();
+        expect(
+          findResumableQuiz([{ ...unfinished, status: 'COMPLETED' }], request),
+        ).toBeUndefined();
         expect(findResumableQuiz([{ ...unfinished, status: 'EXPIRED' }], request)).toBeUndefined();
         expect(findResumableQuiz([], request)).toBeUndefined();
       });
 
       it('matches FILL_BLANK, where the request carries no direction', () => {
         const fillBlank = { ...unfinished, mode: 'FILL_BLANK' as const, direction: null as any };
-        expect(findResumableQuiz([fillBlank], {
-          topicId: 1,
-          mode: 'FILL_BLANK',
-          requestedCount: 5,
-        })?.quizId).toBe(201);
+        expect(
+          findResumableQuiz([fillBlank], {
+            topicId: 1,
+            mode: 'FILL_BLANK',
+            requestedCount: 5,
+          })?.quizId,
+        ).toBe(201);
       });
     });
 

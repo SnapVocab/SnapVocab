@@ -53,6 +53,7 @@ export type TopicDTO = {
   activeTemplateId?: number | null;
   activeTemplateName?: string | null;
   activeTemplateCode?: string | null;
+  directWordCount?: number | null;
   hasChildren: boolean;
   createdAt: string;
   updatedAt: string;

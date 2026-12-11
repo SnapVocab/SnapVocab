@@ -1,14 +1,29 @@
+import type { ImageSourcePropType } from 'react-native';
 import type { DialogButton, DialogPopup, PopupIcon, PopupKind, ToastPopup } from './popup-store';
 import * as React from 'react';
-import { Easing, Modal, PanResponder, Pressable, Animated as RNAnimated, StyleSheet, View } from 'react-native';
+import {
+  Easing,
+  Image,
+  Modal,
+  Pressable,
+  Animated as RNAnimated,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { translate } from '@/lib/i18n';
 import { Button } from '../button';
-import { AlertTriangleIcon, CheckCircleIcon, CloseIcon, InfoIcon, XCircleIcon } from '../icons';
+import {
+  AlertTriangleIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  CloseIcon,
+  InfoIcon,
+  XCircleIcon,
+} from '../icons';
 import { useColorMode, useSurface } from '../surface';
 import { Text } from '../text';
-import { orderButtons, TOAST_DURATION } from './popup-rules';
+import { orderButtons, splitMessage, SUCCESS_DURATION } from './popup-rules';
 import { closeDialog, hideToast, usePopupStore } from './popup-store';
 
 type Tone = {
@@ -21,39 +36,91 @@ type Tone = {
 
 const TONES: Record<PopupKind, { light: Tone; dark: Tone }> = {
   success: {
-    light: { icon: CheckCircleIcon, color: '#16A34A', tile: '#DCFCE7', border: '#BBF7D0', edge: '#86EFAC' },
-    dark: { icon: CheckCircleIcon, color: '#4ADE80', tile: 'rgba(34, 197, 94, 0.16)', border: 'rgba(74, 222, 128, 0.35)', edge: 'rgba(34, 197, 94, 0.45)' },
+    light: {
+      icon: CheckCircleIcon,
+      color: '#16A34A',
+      tile: '#DCFCE7',
+      border: '#BBF7D0',
+      edge: '#86EFAC',
+    },
+    dark: {
+      icon: CheckCircleIcon,
+      color: '#4ADE80',
+      tile: 'rgba(34, 197, 94, 0.16)',
+      border: 'rgba(74, 222, 128, 0.35)',
+      edge: 'rgba(34, 197, 94, 0.45)',
+    },
   },
   error: {
-    light: { icon: XCircleIcon, color: '#DC2626', tile: '#FEE2E2', border: '#FECACA', edge: '#FCA5A5' },
-    dark: { icon: XCircleIcon, color: '#F87171', tile: 'rgba(239, 68, 68, 0.16)', border: 'rgba(248, 113, 113, 0.38)', edge: 'rgba(239, 68, 68, 0.50)' },
+    light: {
+      icon: XCircleIcon,
+      color: '#DC2626',
+      tile: '#FEE2E2',
+      border: '#FECACA',
+      edge: '#FCA5A5',
+    },
+    dark: {
+      icon: XCircleIcon,
+      color: '#F87171',
+      tile: 'rgba(239, 68, 68, 0.16)',
+      border: 'rgba(248, 113, 113, 0.38)',
+      edge: 'rgba(239, 68, 68, 0.50)',
+    },
   },
   info: {
-    light: { icon: InfoIcon, color: '#0B8FCE', tile: '#E8F7FE', border: '#A7E2FB', edge: '#7CD3F9' },
-    dark: { icon: InfoIcon, color: '#7CD3F9', tile: 'rgba(28, 176, 246, 0.16)', border: 'rgba(124, 211, 249, 0.35)', edge: 'rgba(28, 176, 246, 0.45)' },
+    light: {
+      icon: InfoIcon,
+      color: '#0B8FCE',
+      tile: '#E8F7FE',
+      border: '#A7E2FB',
+      edge: '#7CD3F9',
+    },
+    dark: {
+      icon: InfoIcon,
+      color: '#7CD3F9',
+      tile: 'rgba(28, 176, 246, 0.16)',
+      border: 'rgba(124, 211, 249, 0.35)',
+      edge: 'rgba(28, 176, 246, 0.45)',
+    },
   },
   warning: {
-    light: { icon: AlertTriangleIcon, color: '#D97706', tile: '#FEF3C7', border: '#FDE68A', edge: '#FCD34D' },
-    dark: { icon: AlertTriangleIcon, color: '#FCD34D', tile: 'rgba(245, 158, 11, 0.16)', border: 'rgba(252, 211, 77, 0.35)', edge: 'rgba(245, 158, 11, 0.45)' },
+    light: {
+      icon: AlertTriangleIcon,
+      color: '#D97706',
+      tile: '#FEF3C7',
+      border: '#FDE68A',
+      edge: '#FCD34D',
+    },
+    dark: {
+      icon: AlertTriangleIcon,
+      color: '#FCD34D',
+      tile: 'rgba(245, 158, 11, 0.16)',
+      border: 'rgba(252, 211, 77, 0.35)',
+      edge: 'rgba(245, 158, 11, 0.45)',
+    },
   },
 };
 
-const DEFAULT_INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
+/** Snapy's mood and the small mark on its circle, per message kind. */
+const MESSAGE_FACE: Record<ToastPopup['kind'], { snapy: ImageSourcePropType; mark: PopupIcon }> = {
+  success: { snapy: require('../../../assets/images/snapy-happy.png'), mark: CheckIcon },
+  error: { snapy: require('../../../assets/images/snapy-curious.png'), mark: CloseIcon },
+  info: { snapy: require('../../../assets/images/snapy-reading.png'), mark: InfoIcon },
+};
 
 /** Mounted once at the root: every success / error message and every confirm dialog of the app. */
 export function PopupHost() {
   const toast = usePopupStore(state => state.toast);
   const dialog = usePopupStore(state => state.dialogs[0] ?? null);
-  const insets = React.use(SafeAreaInsetsContext) ?? DEFAULT_INSETS;
+  const pop = toast?.kind === 'success' && !toast.big ? toast : null;
+  // Waits for an open confirm dialog to close: two RN Modals presented at once misbehave on iOS.
+  const message = toast && !pop && !dialog ? toast : null;
 
   return (
     <>
       <DialogModal dialog={dialog} />
-      {toast && (
-        <View pointerEvents="box-none" style={[styles.toastOverlay, { top: insets.top + 8 }]}>
-          <ToastBanner key={toast.id} toast={toast} />
-        </View>
-      )}
+      <MessageModal toast={message} />
+      {pop && <SuccessPop key={pop.id} toast={pop} />}
     </>
   );
 }
@@ -61,176 +128,213 @@ export function PopupHost() {
 /** Keeps the last value while the modal fades out, so the card does not go blank mid-fade. */
 function useLastShown<T>(value: T | null) {
   const [shown, setShown] = React.useState(value);
-  if (value && value !== shown)
-    setShown(value);
+  if (value && value !== shown) setShown(value);
   return shown;
 }
 
-function ToastBanner({ toast }: { toast: ToastPopup }) {
+function useAutoClose(id: number | undefined, ms: number) {
+  React.useEffect(() => {
+    if (id === undefined) return;
+    const timer = setTimeout(() => hideToast(id), ms);
+    return () => clearTimeout(timer);
+  }, [id, ms]);
+}
+
+/** A quick action went through: a small card mid-screen that never takes a tap and goes by itself. */
+function SuccessPop({ toast }: { toast: ToastPopup }) {
   const surface = useSurface();
-  const tone = TONES[toast.kind][useColorMode()];
-  const Icon = tone.icon;
+  const tone = TONES.success[useColorMode()];
   const reduceMotion = useReducedMotion();
-
-  const translateY = React.useRef(new RNAnimated.Value(reduceMotion ? 0 : -24)).current;
-  const opacity = React.useRef(new RNAnimated.Value(reduceMotion ? 1 : 0)).current;
-
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const remainingRef = React.useRef(TOAST_DURATION[toast.kind]);
-  const startedAtRef = React.useRef<number | null>(null);
-  const pausedRef = React.useRef(false);
-
-  const clearTimer = React.useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  const startTimer = React.useCallback(() => {
-    clearTimer();
-    startedAtRef.current = Date.now();
-    timerRef.current = setTimeout(() => {
-      hideToast(toast.id);
-    }, remainingRef.current);
-  }, [clearTimer, toast.id]);
-
-  const pauseTimer = React.useCallback(() => {
-    if (pausedRef.current)
-      return;
-    pausedRef.current = true;
-    clearTimer();
-    if (startedAtRef.current !== null) {
-      const elapsed = Date.now() - startedAtRef.current;
-      remainingRef.current = Math.max(250, remainingRef.current - elapsed);
-      startedAtRef.current = null;
-    }
-  }, [clearTimer]);
-
-  const resumeTimer = React.useCallback(() => {
-    if (!pausedRef.current)
-      return;
-    pausedRef.current = false;
-    startTimer();
-  }, [startTimer]);
+  const enter = React.useRef(new RNAnimated.Value(reduceMotion ? 1 : 0)).current;
+  useAutoClose(toast.id, SUCCESS_DURATION.pop);
 
   React.useEffect(() => {
-    startTimer();
-    if (!reduceMotion) {
-      RNAnimated.parallel([
-        RNAnimated.timing(translateY, { toValue: 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-        RNAnimated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }),
-      ]).start();
-    }
     // No haptics: learners found a vibration on every message intrusive.
-    return clearTimer;
-  }, [clearTimer, opacity, reduceMotion, startTimer, toast.kind, translateY]);
-
-  const close = React.useCallback(() => {
-    clearTimer();
-    hideToast(toast.id);
-  }, [clearTimer, toast.id]);
-
-  const resetPosition = React.useCallback(() => {
-    if (reduceMotion) {
-      translateY.setValue(0);
-      return;
-    }
-    RNAnimated.timing(translateY, { toValue: 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [reduceMotion, translateY]);
-
-  const panResponder = React.useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_evt, g) => g.dy < -6 && Math.abs(g.dy) > Math.abs(g.dx),
-        onPanResponderGrant: () => {
-          pauseTimer();
-        },
-        onPanResponderMove: (_evt, g) => {
-          translateY.setValue(Math.min(0, g.dy));
-        },
-        onPanResponderRelease: (_evt, g) => {
-          if (g.dy < -28 || g.vy < -0.45) {
-            close();
-          }
-          else {
-            resetPosition();
-            resumeTimer();
-          }
-        },
-        onPanResponderTerminate: () => {
-          resetPosition();
-          resumeTimer();
-        },
-      }),
-    [close, pauseTimer, resetPosition, resumeTimer, translateY],
-  );
+    if (!reduceMotion)
+      RNAnimated.timing(enter, {
+        toValue: 1,
+        duration: 160,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+  }, [enter, reduceMotion]);
 
   return (
-    <RNAnimated.View
-      {...panResponder.panHandlers}
-      style={[
-        styles.toastShadow,
-        {
-          opacity,
-          transform: [{ translateY }],
-          backgroundColor: surface.surface,
-          borderColor: tone.border,
-          borderBottomColor: tone.edge,
-        },
-      ]}
-      className="w-full max-w-[420px] overflow-hidden rounded-2xl border-2 border-b-4"
-    >
-      <Pressable
-        testID="popup-toast"
-        onPress={close}
-        onPressIn={pauseTimer}
-        onPressOut={resumeTimer}
+    <View pointerEvents="none" style={styles.popLayer}>
+      <RNAnimated.View
+        testID="popup-pop"
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        accessibilityHint={translate('popup.close')}
-        className="flex-row items-center gap-3 px-3.5 py-3 active:bg-pressed"
+        style={[
+          styles.shadow,
+          {
+            opacity: enter,
+            transform: [
+              { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
+            ],
+            backgroundColor: surface.surface,
+            borderColor: tone.border,
+            borderBottomColor: tone.edge,
+          },
+        ]}
+        className="max-w-[260px] min-w-[160px] items-center gap-2 rounded-3xl border-2 border-b-4 px-5 py-4"
       >
         <View
-          className="size-9 shrink-0 items-center justify-center rounded-xl"
+          className="size-11 items-center justify-center rounded-full"
           style={{ backgroundColor: tone.tile }}
         >
-          <Icon size={20} color={tone.color} />
+          <CheckIcon size={24} color={tone.color} />
         </View>
+        <Text
+          className="text-center font-nunito text-[15px]/5 font-extrabold"
+          style={{ color: surface.text }}
+        >
+          {toast.title}
+        </Text>
+      </RNAnimated.View>
+    </View>
+  );
+}
 
-        <View className="min-w-0 flex-1">
-          <Text
-            numberOfLines={2}
-            className="font-nunito text-[14px]/5 font-extrabold"
-            style={{ color: surface.text }}
-          >
-            {toast.title}
-          </Text>
-          {!!toast.message && (
-            <Text
-              numberOfLines={3}
-              className="mt-0.5 font-inter text-[12.5px]/4.5 font-medium"
-              style={{ color: surface.textMuted }}
-            >
-              {toast.message}
-            </Text>
-          )}
+/** A whole task done (closes by itself), or an error / notice that waits for "Đóng" / "OK". */
+function MessageModal({ toast }: { toast: ToastPopup | null }) {
+  const shown = useLastShown(toast);
+  useAutoClose(toast?.kind === 'success' ? toast.id : undefined, SUCCESS_DURATION.popup);
+
+  const close = () => {
+    if (toast) hideToast(toast.id);
+  };
+
+  return (
+    <Modal
+      visible={!!toast}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={close}
+    >
+      <View className="flex-1 items-center justify-center px-6">
+        <Pressable
+          testID="popup-message-backdrop"
+          style={StyleSheet.absoluteFill}
+          className="bg-black/50"
+          onPress={close}
+          accessible={false}
+        />
+        {shown && <MessageCard key={shown.id} toast={shown} onClose={close} />}
+      </View>
+    </Modal>
+  );
+}
+
+function MessageCard({ toast, onClose }: { toast: ToastPopup; onClose: () => void }) {
+  const surface = useSurface();
+  const tone = TONES[toast.kind][useColorMode()];
+  const face = MESSAGE_FACE[toast.kind];
+  const Mark = face.mark;
+  const reduceMotion = useReducedMotion();
+  const isSuccess = toast.kind === 'success';
+  const [title, message] = toast.message ? [toast.title, toast.message] : splitMessage(toast.title);
+  const edgeColor = surface.isDark ? '#4A535F' : '#CDD0DA';
+
+  // The bar empties as the success popup's time runs out.
+  const left = React.useRef(new RNAnimated.Value(1)).current;
+  React.useEffect(() => {
+    if (isSuccess && !reduceMotion)
+      RNAnimated.timing(left, {
+        toValue: 0,
+        duration: SUCCESS_DURATION.popup,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }).start();
+  }, [isSuccess, left, reduceMotion]);
+
+  const content = (
+    <>
+      <View
+        className="mb-3 size-[104px] items-center justify-center self-center rounded-full border-2"
+        style={{ backgroundColor: tone.tile, borderColor: tone.border }}
+      >
+        <Image source={face.snapy} style={styles.snapy} resizeMode="contain" accessible={false} />
+        <View
+          className="absolute right-0 bottom-0.5 size-[34px] items-center justify-center rounded-full border-[3px]"
+          style={{ backgroundColor: tone.color, borderColor: surface.surface }}
+        >
+          <Mark size={18} color={surface.surface} />
         </View>
+      </View>
+      <Text
+        accessibilityRole="header"
+        className="text-center font-nunito text-[20px]/7 font-black"
+        style={{ color: surface.text }}
+      >
+        {title}
+      </Text>
+      {!!message && (
+        <Text
+          className="mt-1.5 text-center font-inter text-[14px]/5.5"
+          style={{ color: surface.textMuted }}
+        >
+          {message}
+        </Text>
+      )}
+    </>
+  );
 
-        {toast.kind === 'error' && (
-          <Pressable
-            testID="popup-toast-close"
-            onPress={close}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={translate('popup.close')}
-            className="size-8 shrink-0 items-center justify-center rounded-lg active:bg-pressed"
-          >
-            <CloseIcon size={16} color={surface.textMuted} />
-          </Pressable>
+  const cardStyle = {
+    backgroundColor: surface.surface,
+    borderColor: surface.border,
+    borderBottomColor: edgeColor,
+  };
+  const cardClass =
+    'w-full max-w-[340px] overflow-hidden rounded-3xl border-2 border-b-4 px-5 pt-6 pb-5';
+
+  if (isSuccess) {
+    return (
+      <Pressable
+        testID="popup-message"
+        onPress={onClose}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        accessibilityHint={translate('popup.tap_to_close')}
+        style={cardStyle}
+        className={cardClass}
+      >
+        {content}
+        <Text
+          className="mt-3.5 text-center font-inter text-[12px] font-semibold"
+          style={{ color: surface.textMuted }}
+        >
+          {translate('popup.tap_to_close')}
+        </Text>
+        {!reduceMotion && (
+          <RNAnimated.View
+            style={[styles.timeBar, { backgroundColor: tone.color, transform: [{ scaleX: left }] }]}
+          />
         )}
       </Pressable>
-    </RNAnimated.View>
+    );
+  }
+
+  return (
+    <View
+      testID="popup-message"
+      accessibilityViewIsModal
+      accessibilityLiveRegion="assertive"
+      style={cardStyle}
+      className={cardClass}
+    >
+      {content}
+      <Button
+        testID="popup-message-close"
+        variant="primary"
+        label={translate(toast.kind === 'error' ? 'popup.close' : 'popup.ok')}
+        textClassName="font-nunito"
+        className="mt-5"
+        onPress={onClose}
+      />
+    </View>
   );
 }
 
@@ -238,29 +342,44 @@ function DialogModal({ dialog }: { dialog: DialogPopup | null }) {
   const shown = useLastShown(dialog);
 
   const press = (button: DialogButton) => {
-    if (!dialog)
-      return;
+    if (!dialog) return;
     closeDialog(dialog.id);
     button.onPress?.();
   };
 
   // Back / tapping outside means "cancel" when there is a cancel button, otherwise only a cancelable dialog closes.
   const dismiss = () => {
-    if (!dialog)
-      return;
+    if (!dialog) return;
     const cancel = dialog.buttons.find(button => button.style === 'cancel');
-    if (cancel)
-      press(cancel);
-    else if (dialog.cancelable)
-      closeDialog(dialog.id);
+    if (cancel) press(cancel);
+    else if (dialog.cancelable) closeDialog(dialog.id);
   };
 
   return (
-    <Modal visible={!!dialog} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={dismiss}>
+    <Modal
+      visible={!!dialog}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={dismiss}
+    >
       <View className="flex-1 items-center justify-center px-6">
-        <Pressable testID="popup-dialog-backdrop" style={StyleSheet.absoluteFill} className="bg-black/50" onPress={dismiss} accessible={false} />
+        <Pressable
+          testID="popup-dialog-backdrop"
+          style={StyleSheet.absoluteFill}
+          className="bg-black/50"
+          onPress={dismiss}
+          accessible={false}
+        />
         {shown && (
-          <DialogCard key={shown.id} kind={shown.kind} title={shown.title} message={shown.message} icon={shown.icon}>
+          <DialogCard
+            key={shown.id}
+            kind={shown.kind}
+            title={shown.title}
+            message={shown.message}
+            icon={shown.icon}
+          >
             <View className="mt-5 w-full gap-2.5">
               {orderButtons(shown.buttons).map(({ button, variant }, index) => (
                 <Button
@@ -268,7 +387,11 @@ function DialogModal({ dialog }: { dialog: DialogPopup | null }) {
                   key={index}
                   variant={variant}
                   label={button.text}
-                  textClassName={variant === 'secondary' && button.style === 'destructive' ? 'font-nunito text-danger-600 dark:text-[#F2A0A0]' : 'font-nunito'}
+                  textClassName={
+                    variant === 'secondary' && button.style === 'destructive'
+                      ? 'font-nunito text-danger-600 dark:text-[#F2A0A0]'
+                      : 'font-nunito'
+                  }
                   onPress={() => press(button)}
                 />
               ))}
@@ -314,7 +437,10 @@ function DialogCard({ kind, title, message, icon, children }: DialogCardProps) {
         >
           <Icon size={22} color={tone.color} />
         </View>
-        <Text className="flex-1 font-nunito text-[18px]/6 font-black" style={{ color: surface.text }}>
+        <Text
+          className="flex-1 font-nunito text-[18px]/6 font-black"
+          style={{ color: surface.text }}
+        >
           {title}
         </Text>
       </View>
@@ -329,20 +455,28 @@ function DialogCard({ kind, title, message, icon, children }: DialogCardProps) {
 }
 
 const styles = StyleSheet.create({
-  toastOverlay: {
+  popLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 999,
+    elevation: 24,
+    paddingHorizontal: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shadow: {
+    elevation: 8,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  snapy: { width: 88, height: 88 },
+  timeBar: {
     position: 'absolute',
     left: 0,
     right: 0,
-    zIndex: 999,
-    elevation: 24,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-  },
-  toastShadow: {
-    elevation: 8,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
+    bottom: 0,
+    height: 4,
+    transformOrigin: 'left',
   },
 });

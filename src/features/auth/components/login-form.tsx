@@ -5,7 +5,15 @@ import { Controller, useForm } from 'react-hook-form';
 import { useUniwind } from 'uniwind';
 
 import * as z from 'zod';
-import { Button, Input, showDialog, showErrorMessage, showSuccessMessage, ThemedLink, View } from '@/components/ui';
+import {
+  Button,
+  Input,
+  showDialog,
+  showErrorMessage,
+  showSuccessMessage,
+  ThemedLink,
+  View,
+} from '@/components/ui';
 import { FingerprintIcon, Lock, Mail } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n/utils';
 import { useLogin } from '../api';
@@ -24,7 +32,10 @@ import {
 import { useAuthStore } from '../use-auth-store';
 
 const loginSchema = z.object({
-  email: z.string().min(1, translate('validation.email_required')).email(translate('validation.email_invalid')),
+  email: z
+    .string()
+    .min(1, translate('validation.email_required'))
+    .email(translate('validation.email_invalid')),
   password: z.string().min(1, translate('validation.password_required')),
 });
 
@@ -35,23 +46,27 @@ type LoginFormValues = z.infer<typeof loginSchema>;
  * plain functions, since this form unmounts as soon as the learner is signed in.
  */
 async function offerBiometric(email: string) {
-  if (!(await shouldOfferBiometric(email)))
-    return;
+  if (!(await shouldOfferBiometric(email))) return;
   markBiometricOffered(email);
-  showDialog({ title: translate('login.biometric_offer_title'), message: translate('login.biometric_offer_body'), icon: FingerprintIcon, buttons: [
-    { text: translate('login.biometric_offer_later'), style: 'cancel' },
-    {
-      text: translate('login.biometric_offer_enable'),
-      onPress: () => {
-        registerBiometricDevice(email)
-          .then(() => showSuccessMessage(translate('settings.biometric_enabled')))
-          .catch((error) => {
-            if (!isPasskeyCancelledError(error))
-              showErrorMessage(translate('settings.biometric_error'));
-          });
+  showDialog({
+    title: translate('login.biometric_offer_title'),
+    message: translate('login.biometric_offer_body'),
+    icon: FingerprintIcon,
+    buttons: [
+      { text: translate('login.biometric_offer_later'), style: 'cancel' },
+      {
+        text: translate('login.biometric_offer_enable'),
+        onPress: () => {
+          registerBiometricDevice(email)
+            .then(() => showSuccessMessage(translate('settings.biometric_enabled'), { big: true }))
+            .catch(error => {
+              if (!isPasskeyCancelledError(error))
+                showErrorMessage(translate('settings.biometric_error'));
+            });
+        },
       },
-    },
-  ] });
+    ],
+  });
 }
 
 export function LoginForm() {
@@ -62,7 +77,9 @@ export function LoginForm() {
   const { mutate: loginWithPasskey, isPending: isPasskeyPending } = usePasskeyLogin();
   const biometricSupported = useBiometricSupported();
   // State, not a read per render: a revoked binding is cleared below and the button must go away.
-  const [hasBiometricSetup, setHasBiometricSetup] = React.useState(() => Boolean(getStoredPasskeyBinding()));
+  const [hasBiometricSetup, setHasBiometricSetup] = React.useState(() =>
+    Boolean(getStoredPasskeyBinding()),
+  );
   const showBiometricButton = biometricSupported && hasBiometricSetup;
 
   const {
@@ -80,13 +97,13 @@ export function LoginForm() {
 
   const onSubmit = (value: LoginFormValues) => {
     login(value, {
-      onSuccess: (data) => {
+      onSuccess: data => {
         const email = data.user?.email || value.email;
         setLastLoginEmail(email);
         setAuth(data);
         void offerBiometric(email);
       },
-      onError: (error) => {
+      onError: error => {
         const body = error.response?.data as any;
         if (body?.error === 'USER_NOT_ACTIVATED') {
           router.push({
@@ -95,11 +112,9 @@ export function LoginForm() {
               email: value.email,
             },
           });
-        }
-        else if (body?.error === 'USER_BANNED') {
+        } else if (body?.error === 'USER_BANNED') {
           showErrorMessage(translate('login.banned'));
-        }
-        else {
+        } else {
           showErrorMessage(translate('login.error'));
         }
       },
@@ -111,24 +126,26 @@ export function LoginForm() {
     loginWithPasskey(
       { email },
       {
-        onSuccess: (data) => {
+        onSuccess: data => {
           setAuth(data);
         },
-        onError: (error) => {
-          if (isPasskeyCancelledError(error))
-            return;
-          const response = (error as { response?: { status?: number; data?: { error?: string } } })?.response;
+        onError: error => {
+          if (isPasskeyCancelledError(error)) return;
+          const response = (error as { response?: { status?: number; data?: { error?: string } } })
+            ?.response;
           if (response?.data?.error === 'USER_BANNED') {
             showErrorMessage(translate('login.banned'));
           }
           // 400: the server no longer knows this device (turned off elsewhere, or the password changed). Retrying
           // would fail forever, so forget it here and say how to turn it back on.
-          else if (response?.status === 400 || (error as Error)?.message === 'MISSING_BIOMETRIC_TOKEN') {
+          else if (
+            response?.status === 400 ||
+            (error as Error)?.message === 'MISSING_BIOMETRIC_TOKEN'
+          ) {
             clearStoredPasskeyBinding();
             setHasBiometricSetup(false);
             showErrorMessage(translate('login.biometric_revoked'));
-          }
-          else {
+          } else {
             showErrorMessage(translate('login.biometric_error'));
           }
         },

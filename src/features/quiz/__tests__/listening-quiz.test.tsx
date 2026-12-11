@@ -21,8 +21,12 @@ jest.mock('../api/quiz-api', () => ({
   useCheckQuestion: () => ({ mutate: mockMutate, isPending: false }),
   useCancelQuiz: () => ({ mutate: jest.fn(), isPending: false }),
 }));
-jest.mock('../hooks/use-finish-quiz', () => ({ useFinishQuiz: () => ({ finish: jest.fn(), isPending: false }) }));
-jest.mock('../hooks/use-expired-session-handler', () => ({ useExpiredSessionHandler: () => () => false }));
+jest.mock('../hooks/use-finish-quiz', () => ({
+  useFinishQuiz: () => ({ finish: jest.fn(), isPending: false }),
+}));
+jest.mock('../hooks/use-expired-session-handler', () => ({
+  useExpiredSessionHandler: () => () => false,
+}));
 
 const quiz: QuizPlayDTO = {
   quizId: 7,
@@ -33,22 +37,25 @@ const quiz: QuizPlayDTO = {
   topicName: 'Travel',
   requestedCount: 5,
   matchingRounds: [],
-  questions: [{
-    questionId: 70,
-    position: 1,
-    prompt: 'ship',
-    outcome: 'UNCOMMITTED',
-    resolved: false,
-    options: [
-      { key: 'o1', label: 'chip', displayOrder: 1 },
-      { key: 'o2', label: 'ship', displayOrder: 2 },
-      { key: 'o3', label: 'shop', displayOrder: 3 },
-      { key: 'o4', label: 'sheep', displayOrder: 4 },
-    ],
-  }],
+  questions: [
+    {
+      questionId: 70,
+      position: 1,
+      prompt: 'ship',
+      outcome: 'UNCOMMITTED',
+      resolved: false,
+      options: [
+        { key: 'o1', label: 'chip', displayOrder: 1 },
+        { key: 'o2', label: 'ship', displayOrder: 2 },
+        { key: 'o3', label: 'shop', displayOrder: 3 },
+        { key: 'o4', label: 'sheep', displayOrder: 4 },
+      ],
+    },
+  ],
 };
 
-const renderQuiz = () => render(<MultipleChoiceQuizView quiz={quiz} onExit={jest.fn()} onResync={jest.fn()} />);
+const renderQuiz = () =>
+  render(<MultipleChoiceQuizView quiz={quiz} onExit={jest.fn()} onResync={jest.fn()} />);
 
 beforeAll(async () => {
   await i18n.changeLanguage('vi');
@@ -86,28 +93,40 @@ describe('listening quiz', () => {
   it('reveals the word and its meaning once graded', () => {
     renderQuiz();
     fireEvent.press(screen.getByText('chip'));
+    expect(screen.getByRole('radio', { name: 'A, chip', checked: true })).toBeOnTheScreen();
+    expect(screen.queryByText('Đáp án đúng')).toBeNull();
     fireEvent.press(screen.getByText('Kiểm tra'));
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({ questionId: 70, data: { optionKey: 'o1' } }),
       expect.any(Object),
     );
 
-    act(() => mockMutate.mock.calls[0][1].onSuccess({
-      questionId: 70,
-      outcome: 'INCORRECT',
-      correct: false,
-      correctAnswer: 'ship',
-      correctOptionKey: 'o2',
-      meaning: 'con tàu',
-    }));
+    act(() =>
+      mockMutate.mock.calls[0][1].onSuccess({
+        questionId: 70,
+        outcome: 'INCORRECT',
+        correct: false,
+        correctAnswer: 'ship',
+        correctOptionKey: 'o2',
+        meaning: 'con tàu',
+      }),
+    );
     expect(screen.getByTestId('listening-word')).toHaveTextContent('ship');
     expect(screen.getByText('con tàu')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('radio', { name: 'A, chip, Bạn chọn · Sai', checked: true }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('radio', { name: 'B, ship, Đáp án đúng', checked: false }),
+    ).toBeDisabled();
   });
 
   it('lets the learner show the word when no sound plays', () => {
     mockFailed = true;
     renderQuiz();
-    expect(screen.getByText('Không phát được âm thanh. Kiểm tra mạng rồi thử lại.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Không phát được âm thanh. Kiểm tra mạng rồi thử lại.'),
+    ).toBeOnTheScreen();
     fireEvent.press(screen.getByTestId('listening-show-word'));
     expect(screen.getByTestId('listening-word')).toHaveTextContent('ship');
   });

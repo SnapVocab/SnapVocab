@@ -1,16 +1,13 @@
 import axios from 'axios';
 import Env from 'env';
 import { store } from '@/features/auth/use-auth-store';
-import { RENDERED_TRIGGERS } from '@/features/missions/types';
 
 export const client = axios.create({
   baseURL: Env.EXPO_PUBLIC_API_URL,
   timeout: 15000,
-  // Any request can assign today's missions (the first action of the day), so every request says what it can show.
-  headers: { 'X-Mission-Triggers': RENDERED_TRIGGERS.join(',') },
 });
 
-client.interceptors.request.use((config) => {
+client.interceptors.request.use(config => {
   const token = store.getState().accessToken;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -24,7 +21,8 @@ let refreshing: Promise<string> | null = null;
 
 function refreshAccessToken(refreshToken: string): Promise<string> {
   if (!refreshing) {
-    refreshing = axios.post(`${Env.EXPO_PUBLIC_API_URL}/api/auth/refresh`, { refreshToken })
+    refreshing = axios
+      .post(`${Env.EXPO_PUBLIC_API_URL}/api/auth/refresh`, { refreshToken })
       .then(({ data }) => {
         const { access_token, refresh_token } = data.data;
         store.getState().updateTokens(access_token, refresh_token);
@@ -39,7 +37,7 @@ function refreshAccessToken(refreshToken: string): Promise<string> {
 
 client.interceptors.response.use(
   response => response,
-  async (error) => {
+  async error => {
     const originalRequest = error.config;
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
@@ -53,13 +51,11 @@ client.interceptors.response.use(
         try {
           originalRequest.headers.Authorization = `Bearer ${await refreshAccessToken(refreshToken)}`;
           return client(originalRequest);
-        }
-        catch {
+        } catch {
           // Includes 403 USER_BANNED: a locked account gets no new tokens.
           store.getState().logout();
         }
-      }
-      else {
+      } else {
         store.getState().logout();
       }
     }

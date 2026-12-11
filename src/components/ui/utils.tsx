@@ -14,12 +14,15 @@ export const HEIGHT = height;
 export function showError(error: AxiosError) {
   console.log(JSON.stringify(error?.response?.data));
   const description = extractError(error?.response?.data).trim();
-  showToast('error', translate('popup.error_title'), description || undefined);
+  showToast('error', translate('popup.error_title'), { message: description || undefined });
 }
 
-/** Popup after an action went through, e.g. "Cập nhật hồ sơ thành công". */
-export function showSuccessMessage(message: string) {
-  showToast('success', message);
+/**
+ * Popup after an action went through, e.g. "Đã lưu hồ sơ". `big` when it ends a whole task:
+ * a popup with Snapy instead of the small pop used for quick, repeated actions.
+ */
+export function showSuccessMessage(message: string, options?: { big?: boolean }) {
+  showToast('success', message, options);
 }
 
 export function showErrorMessage(message?: string) {
@@ -35,7 +38,7 @@ export function extractError(data: unknown): string {
     return data;
   }
   if (Array.isArray(data)) {
-    const messages = data.map((item) => {
+    const messages = data.map(item => {
       return `  ${extractError(item)}`;
     });
 
@@ -43,7 +46,7 @@ export function extractError(data: unknown): string {
   }
 
   if (typeof data === 'object' && data !== null) {
-    const messages = Object.entries(data).map((item) => {
+    const messages = Object.entries(data).map(item => {
       const [key, value] = item;
       const separator = Array.isArray(value) ? ':\n ' : ': ';
 

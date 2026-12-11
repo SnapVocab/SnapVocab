@@ -78,6 +78,7 @@ export type CreateTemplateParams = {
   schemaId: number;
   name: string;
   isDefault?: boolean;
+  sourceTemplateId?: number;
   elements: TemplateElementDTO[];
 };
 
@@ -85,16 +86,16 @@ export function useCreateTemplate() {
   const queryClient = useQueryClient();
 
   return useMutation<TemplateDTO, AxiosError<ApiResponse<unknown>>, CreateTemplateParams>({
-    mutationFn: async ({ schemaId, name, isDefault = false, elements }) => {
+    mutationFn: async ({ schemaId, name, isDefault = false, elements, sourceTemplateId }) => {
       const response = await client<ApiResponse<TemplateDTO>>({
         url: `/api/schemas/${schemaId}/templates`,
         method: 'POST',
-        data: { name, isDefault, elements },
+        data: { name, isDefault, elements, sourceTemplateId },
       });
 
       return response.data.data;
     },
-    onSuccess: (created) => {
+    onSuccess: created => {
       queryClient.invalidateQueries({ queryKey: ['schema', created.schemaId] });
       queryClient.invalidateQueries({ queryKey: ['schemas'] });
       queryClient.invalidateQueries({ queryKey: MY_TEMPLATES_KEY });
@@ -121,7 +122,10 @@ export function useMyTemplates(enabled = true) {
     queryKey: MY_TEMPLATES_KEY,
     enabled,
     queryFn: async () => {
-      const response = await client<ApiResponse<MyTemplateDTO[]>>({ url: '/api/schemas/templates/mine', method: 'GET' });
+      const response = await client<ApiResponse<MyTemplateDTO[]>>({
+        url: '/api/schemas/templates/mine',
+        method: 'GET',
+      });
       return response.data.data ?? [];
     },
   });
@@ -147,7 +151,7 @@ export function useUpdateTemplate() {
       });
       return response.data.data;
     },
-    onSuccess: (updated) => {
+    onSuccess: updated => {
       queryClient.invalidateQueries({ queryKey: ['schema', updated.schemaId] });
       queryClient.invalidateQueries({ queryKey: ['topic-schema'] });
       queryClient.invalidateQueries({ queryKey: MY_TEMPLATES_KEY });
@@ -159,7 +163,11 @@ export function useUpdateTemplate() {
 export function useDeleteTemplate() {
   const queryClient = useQueryClient();
 
-  return useMutation<void, AxiosError<ApiResponse<unknown>>, { schemaId: number; templateId: number }>({
+  return useMutation<
+    void,
+    AxiosError<ApiResponse<unknown>>,
+    { schemaId: number; templateId: number }
+  >({
     mutationFn: async ({ schemaId, templateId }) => {
       await client({ url: `/api/schemas/${schemaId}/templates/${templateId}`, method: 'DELETE' });
     },
@@ -188,6 +196,7 @@ export function useSetActiveTemplate() {
       return response.data.data;
     },
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: MY_TEMPLATES_KEY });
       queryClient.invalidateQueries({ queryKey: ['topic-schema', variables.topicId] });
       queryClient.invalidateQueries({ queryKey: ['topics'] });
     },

@@ -7,7 +7,15 @@ import type { TxKeyPath } from '@/lib/i18n';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as React from 'react';
-import { AccessibilityInfo, AppState, Image, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  Image,
+  RefreshControl,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Button, FocusAwareStatusBar, SafeAreaView, Text } from '@/components/ui';
 import { AlertTriangleIcon } from '@/components/ui/icons';
 import { useColorMode } from '@/components/ui/surface';
@@ -19,10 +27,17 @@ import { MissionCard } from './components/mission-card';
 import { SnapyHeader } from './components/snapy-header';
 import { SnapyStage } from './components/snapy-stage';
 import { VictoryLedger } from './components/victory-ledger';
-import { buildStatusSegments, formatGrantedMessage, formatShortDuration, msUntilReset, orderMissions, summarizeMissions } from './model';
+import {
+  buildStatusSegments,
+  formatGrantedMessage,
+  formatShortDuration,
+  msUntilReset,
+  orderMissions,
+  summarizeMissions,
+} from './model';
 
 // Partial: a trigger added on the server after this build gets no CTA instead of crashing the screen.
-export const actions: Partial<Record<MissionTriggerEvent, { href: Href; tx: TxKeyPath }>> = {
+const actions: Record<MissionTriggerEvent, { href: Href; tx: TxKeyPath }> = {
   // Add-word needs a topicId; the Learn tab's library → a collection → its add-word FAB supplies it.
   TOPIC_ITEM_CREATED: { href: '/learn', tx: 'missions.action.add_word' },
   QUIZ_COMPLETED: { href: '/study/quiz-setup', tx: 'missions.action.quiz' },
@@ -39,12 +54,15 @@ export const actions: Partial<Record<MissionTriggerEvent, { href: Href; tx: TxKe
  * Today's session only helps when it has cards. An empty library starts at the ready-made sets; once today is done,
  * any learning activity still keeps the streak, so that mission falls back to a quiz.
  */
-export function studyHref(trigger: MissionTriggerEvent, href: Href, today: StudyToday | undefined): Href {
+export function studyHref(
+  trigger: MissionTriggerEvent,
+  href: Href,
+  today: StudyToday | undefined,
+): Href {
   if (!today || (trigger !== 'LEARNING_ACTIVITY_RECORDED' && trigger !== 'SRS_REVIEW_COMPLETED'))
     return href;
   const { kind } = todayState(today);
-  if (kind === 'empty')
-    return EXPLORE_HREF;
+  if (kind === 'empty') return EXPLORE_HREF;
   if (kind === 'done')
     return trigger === 'LEARNING_ACTIVITY_RECORDED' ? '/study/quiz-setup' : '/learn';
   return href;
@@ -57,14 +75,25 @@ const TAB_HREFS = new Set<string>(['/', '/learn', '/camera', '/shop', '/profile'
  * A tab is already under this screen: go back to it. Pushing it from a stack screen would stack a
  * second tab bar on top, and Back would then return here instead of leaving the tabs.
  */
-export function openMissionHref(router: { push: (href: Href) => void; dismissTo: (href: Href) => void }, href: Href) {
-  if (typeof href === 'string' && TAB_HREFS.has(href))
-    router.dismissTo(href);
-  else
-    router.push(href);
+export function openMissionHref(
+  router: { push: (href: Href) => void; dismissTo: (href: Href) => void },
+  href: Href,
+) {
+  if (typeof href === 'string' && TAB_HREFS.has(href)) router.dismissTo(href);
+  else router.push(href);
 }
 
-function MissionStatusBanner({ ended, summary, minutesLeft, isDark }: { ended: boolean; summary: MissionSummary; minutesLeft: number; isDark: boolean }) {
+function MissionStatusBanner({
+  ended,
+  summary,
+  minutesLeft,
+  isDark,
+}: {
+  ended: boolean;
+  summary: MissionSummary;
+  minutesLeft: number;
+  isDark: boolean;
+}) {
   if (ended) {
     return (
       <View
@@ -80,8 +109,7 @@ function MissionStatusBanner({ ended, summary, minutesLeft, isDark }: { ended: b
       </View>
     );
   }
-  if (!summary.urgent)
-    return null;
+  if (!summary.urgent) return null;
 
   return (
     <View className="flex-row items-center gap-2 rounded-xl border border-danger-300 bg-danger-50 px-3 py-2 dark:border-danger-800 dark:bg-[#361C1E]">
@@ -117,16 +145,17 @@ export function MissionsScreen() {
   const [claimingId, setClaimingId] = React.useState<number | null>(null);
 
   const recomputeOrder = React.useCallback((nextData: typeof data) => {
-    if (!nextData)
-      return;
-    setOrderState({ date: nextData.missionDate, ids: orderMissions(nextData.missions).map(m => m.id) });
+    if (!nextData) return;
+    setOrderState({
+      date: nextData.missionDate,
+      ids: orderMissions(nextData.missions).map(m => m.id),
+    });
     setJustClaimedMap({});
   }, []);
 
   React.useEffect(() => {
-    if (!data)
-      return;
-    setOrderState((prev) => {
+    if (!data) return;
+    setOrderState(prev => {
       if (prev && prev.date === data.missionDate) {
         const known = new Set(prev.ids);
         const missing = orderMissions(data.missions.filter(m => !known.has(m.id))).map(m => m.id);
@@ -136,24 +165,27 @@ export function MissionsScreen() {
     });
   }, [data]);
 
-  React.useEffect(() => () => {
-    if (deltaTimer.current)
-      clearTimeout(deltaTimer.current);
-  }, []);
+  React.useEffect(
+    () => () => {
+      if (deltaTimer.current) clearTimeout(deltaTimer.current);
+    },
+    [],
+  );
 
-  useFocusEffect(React.useCallback(() => {
-    if (firstFocus.current) {
-      firstFocus.current = false;
-      return;
-    }
-    void refetch().then((res) => {
-      if (res?.data)
-        recomputeOrder(res.data);
-    });
-  }, [recomputeOrder, refetch]));
+  useFocusEffect(
+    React.useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      void refetch().then(res => {
+        if (res?.data) recomputeOrder(res.data);
+      });
+    }, [recomputeOrder, refetch]),
+  );
 
   React.useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
+    const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
         tick();
         void refetch();
@@ -168,25 +200,25 @@ export function MissionsScreen() {
   }, []);
 
   React.useEffect(() => {
-    if (!data)
-      return;
-    const timer = setTimeout(() => {
-      tick();
-      void refetch();
-    }, Math.max(1000, msUntilReset(data, dataUpdatedAt)));
+    if (!data) return;
+    const timer = setTimeout(
+      () => {
+        tick();
+        void refetch();
+      },
+      Math.max(1000, msUntilReset(data, dataUpdatedAt)),
+    );
     return () => clearTimeout(timer);
   }, [data, dataUpdatedAt, refetch]);
 
   const handleRefresh = React.useCallback(() => {
-    void refetch().then((res) => {
-      if (res?.data)
-        recomputeOrder(res.data);
+    void refetch().then(res => {
+      if (res?.data) recomputeOrder(res.data);
     });
   }, [recomputeOrder, refetch]);
 
   async function receive(mission: DailyMission) {
-    if (inFlight.current)
-      return;
+    if (inFlight.current) return;
     inFlight.current = true;
     setClaimingId(mission.id);
     const key = keys.current.get(mission.id) ?? randomUUID();
@@ -200,7 +232,7 @@ export function MissionsScreen() {
           missionId: mission.id,
           coin: reward.coin + reward.fallbackCoin,
           xp: reward.xp,
-          item: reward.itemQuantity > 0 ? reward.itemName ?? reward.itemCode : null,
+          item: reward.itemQuantity > 0 ? (reward.itemName ?? reward.itemCode) : null,
           fallback: reward.fallbackCoin > 0,
         };
         setJustClaimedMap(prev => ({ ...prev, [mission.id]: notice }));
@@ -208,16 +240,13 @@ export function MissionsScreen() {
         if (!result.replayed && (notice.coin > 0 || notice.xp > 0)) {
           deltaSeq.current += 1;
           setWalletDelta({ coin: notice.coin, xp: notice.xp, seq: deltaSeq.current });
-          if (deltaTimer.current)
-            clearTimeout(deltaTimer.current);
+          if (deltaTimer.current) clearTimeout(deltaTimer.current);
           deltaTimer.current = setTimeout(() => setWalletDelta(null), 1600);
         }
       }
-    }
-    catch {
+    } catch {
       // Keep the original key when the response is lost, so the next tap safely retries.
-    }
-    finally {
+    } finally {
       inFlight.current = false;
       setClaimingId(null);
     }
@@ -225,16 +254,15 @@ export function MissionsScreen() {
 
   const rawMissions = data?.missions ?? EMPTY_MISSIONS;
   const missions = React.useMemo(() => {
-    if (!rawMissions.length)
-      return [];
-    if (!orderState || orderState.date !== data?.missionDate)
-      return orderMissions(rawMissions);
+    if (!rawMissions.length) return [];
+    if (!orderState || orderState.date !== data?.missionDate) return orderMissions(rawMissions);
     const byId = new Map(rawMissions.map(m => [m.id, m]));
-    const ordered = orderState.ids.map(id => byId.get(id)).filter((m): m is DailyMission => Boolean(m));
+    const ordered = orderState.ids
+      .map(id => byId.get(id))
+      .filter((m): m is DailyMission => Boolean(m));
     const seen = new Set(ordered.map(m => m.id));
     for (const m of orderMissions(rawMissions)) {
-      if (!seen.has(m.id))
-        ordered.push(m);
+      if (!seen.has(m.id)) ordered.push(m);
     }
     return ordered;
   }, [data?.missionDate, orderState, rawMissions]);
@@ -242,8 +270,14 @@ export function MissionsScreen() {
   const msLeft = data ? msUntilReset(data, dataUpdatedAt) : 0;
   const minutesLeft = Math.max(0, Math.ceil(msLeft / 60_000));
   const ended = !!data && msLeft <= 0;
-  const summary = React.useMemo(() => summarizeMissions(rawMissions, ended, minutesLeft), [ended, minutesLeft, rawMissions]);
-  const segments = React.useMemo(() => buildStatusSegments(rawMissions, ended), [ended, rawMissions]);
+  const summary = React.useMemo(
+    () => summarizeMissions(rawMissions, ended, minutesLeft),
+    [ended, minutesLeft, rawMissions],
+  );
+  const segments = React.useMemo(
+    () => buildStatusSegments(rawMissions, ended),
+    [ended, rawMissions],
+  );
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#102444' }} edges={['top']}>
@@ -254,7 +288,13 @@ export function MissionsScreen() {
         style={{ flex: 1 }}
         className="bg-[#102444] dark:bg-[#101B2D]"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 48 }}
-        refreshControl={<RefreshControl tintColor="#FFFFFF" refreshing={query.isRefetching} onRefresh={handleRefresh} />}
+        refreshControl={
+          <RefreshControl
+            tintColor="#FFFFFF"
+            refreshing={query.isRefetching}
+            onRefresh={handleRefresh}
+          />
+        }
       >
         <View className="w-full max-w-[560px] self-center">
           {data && missions.length > 0 && (
@@ -264,15 +304,36 @@ export function MissionsScreen() {
           {query.isPending && (
             <View className="gap-3 px-4 pt-4">
               <View className="h-36 rounded-3xl bg-neutral-200 dark:bg-neutral-800" />
-              {Array.from({ length: 5 }, (_, i) => <View key={i} className="h-28 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />)}
+              {Array.from({ length: 5 }, (_, i) => (
+                <View key={i} className="h-28 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
+              ))}
             </View>
           )}
 
           {query.isError && (
             <View className="mx-3.5 mt-3 gap-2.5 rounded-2xl border border-line bg-surface p-4">
-              {!data && <Image source={require('@assets/images/mascot/actions/snapy-suy-nghi-trimmed.png')} resizeMode="contain" accessible={false} className="my-3 size-24 self-center" />}
-              <Text tx={data ? 'missions.cached_error' : 'missions.load_error'} className={data ? 'font-inter text-sm text-neutral-700 dark:text-neutral-200' : 'text-center font-nunito text-xl font-black text-mascot-navy dark:text-white'} />
-              {!data && <Text tx="missions.load_error_hint" className="text-center font-inter text-sm text-neutral-600 dark:text-neutral-300" />}
+              {!data && (
+                <Image
+                  source={require('@assets/images/mascot/actions/snapy-suy-nghi-trimmed.png')}
+                  resizeMode="contain"
+                  accessible={false}
+                  className="my-3 size-24 self-center"
+                />
+              )}
+              <Text
+                tx={data ? 'missions.cached_error' : 'missions.load_error'}
+                className={
+                  data
+                    ? 'font-inter text-sm text-neutral-700 dark:text-neutral-200'
+                    : 'text-center font-nunito text-xl font-black text-mascot-navy dark:text-white'
+                }
+              />
+              {!data && (
+                <Text
+                  tx="missions.load_error_hint"
+                  className="text-center font-inter text-sm text-neutral-600 dark:text-neutral-300"
+                />
+              )}
               <Button tx="missions.retry" onPress={handleRefresh} />
             </View>
           )}
@@ -289,21 +350,38 @@ export function MissionsScreen() {
           )}
 
           {data && missions.length > 0 && summary.allClaimed && (
-            <VictoryLedger missions={rawMissions} ended={ended} receipts={justClaimedMap} onContinueLearning={() => router.dismissTo('/learn')} />
+            <VictoryLedger
+              missions={rawMissions}
+              ended={ended}
+              receipts={justClaimedMap}
+              onContinueLearning={() => router.dismissTo('/learn')}
+            />
           )}
 
           {data && missions.length > 0 && !summary.allClaimed && (
             <View className="gap-2 px-2">
-              <MissionStatusBanner ended={ended} summary={summary} minutesLeft={minutesLeft} isDark={isDark} />
-              {missions.map((mission) => {
+              <MissionStatusBanner
+                ended={ended}
+                summary={summary}
+                minutesLeft={minutesLeft}
+                isDark={isDark}
+              />
+              {missions.map(mission => {
                 const action = actions[mission.triggerEvent];
                 const href = action && studyHref(mission.triggerEvent, action.href, today);
-                const actionTx = action && href !== action.href
-                  ? href === '/study/quiz-setup' ? actions.QUIZ_COMPLETED?.tx : href === '/learn' ? 'missions.next_day_cta' : 'missions.action.add_word'
-                  : action?.tx;
+                const actionTx =
+                  action && href !== action.href
+                    ? href === '/study/quiz-setup'
+                      ? actions.QUIZ_COMPLETED?.tx
+                      : href === '/learn'
+                        ? 'missions.next_day_cta'
+                        : 'missions.action.add_word'
+                    : action?.tx;
                 const hasClaimError = claim.isError && claim.variables?.missionId === mission.id;
                 const claimErrorTx: TxKeyPath | undefined = hasClaimError
-                  ? missionErrorCode(claim.error) === 'MISSION_EXPIRED' ? 'missions.expired_error' : 'missions.claim_error'
+                  ? missionErrorCode(claim.error) === 'MISSION_EXPIRED'
+                    ? 'missions.expired_error'
+                    : 'missions.claim_error'
                   : undefined;
 
                 return (
@@ -322,7 +400,12 @@ export function MissionsScreen() {
                   />
                 );
               })}
-              {!ended && <Text tx="missions.deadline" className="rounded-xl bg-surface-raised p-3 text-center font-inter text-xs text-neutral-700 dark:text-neutral-200" />}
+              {!ended && (
+                <Text
+                  tx="missions.deadline"
+                  className="rounded-xl bg-surface-raised p-3 text-center font-inter text-xs text-neutral-700 dark:text-neutral-200"
+                />
+              )}
             </View>
           )}
         </View>

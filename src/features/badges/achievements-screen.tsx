@@ -3,30 +3,43 @@ import type { BadgeItem, BadgeSeries } from './types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
-import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { AchievementTrophy3D, Coin3D, XPOrb3D } from '@/components/snapvocab';
+import {
+  AppState,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Button, FocusAwareStatusBar, SafeAreaView, ScreenHeader, Text } from '@/components/ui';
-import { CheckCircleIcon } from '@/components/ui/icons';
 import { Snapy } from '@/components/ui/snapy';
 import { translate } from '@/lib/i18n';
 import { markBadgesSeen, syncBadges, useBadges } from './api';
 import { AchievementDetailSheet } from './components/achievement-detail-sheet';
 import { BadgeImage, ProgressBar } from './components/badge-image';
 import { NewMedal } from './components/new-medal';
-import { RewardChips } from './components/reward-chips';
 import { StatusBanner } from './components/status-banner';
-import { slotLabel } from './copy';
-import { buildSeries, isRecording, screenState, shownProgress, unseenIds } from './model';
+import { amount, ctaOf, seriesTitle, slotLabel, unitOf } from './copy';
+import {
+  buildSeries,
+  isRecording,
+  metricRoute,
+  nearestGoal,
+  screenState,
+  shownProgress,
+  unseenIds,
+} from './model';
 import { useBadgeSessionStore } from './use-badge-session-store';
 
 /** How long the entry sync may take before the cached view is used for the first NEW snapshot (UI-BDG-03). */
 const ENTRY_SYNC_TIMEOUT_MS = 3000;
 
-type FilterTab = 'all' | 'unlocked' | 'locked';
-
 function parseIds(raw: string | string[] | undefined): number[] {
   const value = Array.isArray(raw) ? raw.join(',') : raw;
-  return (value ?? '').split(',').map(Number).filter(id => Number.isInteger(id) && id > 0);
+  return (value ?? '')
+    .split(',')
+    .map(Number)
+    .filter(id => Number.isInteger(id) && id > 0);
 }
 
 /** MH-GAME-03 (achievements_ui.md). Opened from Profile or from the unlock modal with `?highlight=`. */
@@ -39,9 +52,10 @@ export function AchievementsScreen() {
   const [entrySettled, setEntrySettled] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const [introducedIds, setIntroducedIds] = React.useState<number[]>([]);
-  const [highlightIds, setHighlightIds] = React.useState<number[]>(() => parseIds(params.highlight));
+  const [highlightIds, setHighlightIds] = React.useState<number[]>(() =>
+    parseIds(params.highlight),
+  );
   const [selected, setSelected] = React.useState<BadgeItem | null>(null);
-  const [filter, setFilter] = React.useState<FilterTab>('all');
   const [refreshing, setRefreshing] = React.useState(false);
   const introducedRef = React.useRef<number[]>([]);
   const postedRef = React.useRef<Set<number>>(new Set());
@@ -50,42 +64,39 @@ export function AchievementsScreen() {
   const flushIntroduced = React.useCallback(() => {
     const ids = introducedRef.current.filter(id => !postedRef.current.has(id));
     ids.forEach(id => postedRef.current.add(id));
-    if (ids.length > 0)
-      void markBadgesSeen(queryClient, ids);
+    if (ids.length > 0) void markBadgesSeen(queryClient, ids);
   }, [queryClient]);
 
-  useFocusEffect(React.useCallback(() => {
-    let active = true;
-    setFocused(true);
-    setEntrySettled(false);
-    const timeout = setTimeout(() => active && setEntrySettled(true), ENTRY_SYNC_TIMEOUT_MS);
-    void syncBadges(queryClient).then(() => active && setEntrySettled(true));
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background')
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      setFocused(true);
+      setEntrySettled(false);
+      const timeout = setTimeout(() => active && setEntrySettled(true), ENTRY_SYNC_TIMEOUT_MS);
+      void syncBadges(queryClient).then(() => active && setEntrySettled(true));
+      const subscription = AppState.addEventListener('change', state => {
+        if (state === 'background') flushIntroduced();
+        else if (state === 'active') void syncBadges(queryClient);
+      });
+      return () => {
+        active = false;
+        clearTimeout(timeout);
+        subscription.remove();
         flushIntroduced();
-      else if (state === 'active')
-        void syncBadges(queryClient);
-    });
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-      subscription.remove();
-      flushIntroduced();
-      // The recognition marks belong to this visit only; the next focus starts in NORMAL.
-      introducedRef.current = [];
-      setIntroducedIds([]);
-      setHighlightIds([]);
-      setFocused(false);
-    };
-  }, [queryClient, flushIntroduced]));
+        // The recognition marks belong to this visit only; the next focus starts in NORMAL.
+        introducedRef.current = [];
+        setIntroducedIds([]);
+        setHighlightIds([]);
+        setFocused(false);
+      };
+    }, [queryClient, flushIntroduced]),
+  );
 
   // Snapshot: once the entry sync settles, every unseen badge rendered by the NEW state joins `introducedIds`.
   React.useEffect(() => {
-    if (!focused || !entrySettled || !data)
-      return;
+    if (!focused || !entrySettled || !data) return;
     const fresh = unseenIds(data).filter(id => !introducedRef.current.includes(id));
-    if (fresh.length === 0)
-      return;
+    if (fresh.length === 0) return;
     introducedRef.current = [...introducedRef.current, ...fresh];
     setIntroducedIds(introducedRef.current);
     useBadgeSessionStore.getState().markShown(fresh);
@@ -94,29 +105,29 @@ export function AchievementsScreen() {
   // A medal tapped on Profile opens its sheet once the catalog is here (achievements_ui.md §11, P2).
   const openedRef = React.useRef(false);
   React.useEffect(() => {
-    if (openedRef.current || !params.open || !data)
-      return;
+    if (openedRef.current || !params.open || !data) return;
     openedRef.current = true;
     const item = data.badges.find(b => String(b.id) === params.open);
-    if (item)
-      setSelected(item);
+    if (item) setSelected(item);
   }, [params.open, data]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     const view = await syncBadges(queryClient);
-    if (!view)
-      await query.refetch();
+    if (!view) await query.refetch();
     setRefreshing(false);
   };
 
-  const navigate = (route: '/study/quiz-setup' | '/collections' | '/pronunciation') => router.push(route as Href);
+  const navigate = (route: '/study/quiz-setup' | '/collections' | '/pronunciation') =>
+    router.push(route as Href);
   const seriesList = data ? buildSeries(data) : [];
   const ordered = seriesList.flatMap(s => s.items);
-  const newIds = [...introducedIds, ...highlightIds].filter(id => ordered.some(i => i.id === id && i.earned));
+  const newIds = [...introducedIds, ...highlightIds].filter(id =>
+    ordered.some(i => i.id === id && i.earned),
+  );
   const stale = query.isError && !!data;
   const state = data ? screenState(data, { stale, newIds }) : 'NORMAL';
-  const shown = ordered.filter(i => filter === 'all' || (filter === 'unlocked') === i.earned);
+  const goal = nearestGoal(seriesList);
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F8FA] dark:bg-neutral-950" edges={['top']}>
@@ -124,52 +135,75 @@ export function AchievementsScreen() {
       <ScreenHeader title={translate('badges.title')} onBack={() => router.back()} />
       <ScrollView
         contentContainerClassName="px-[18px] pt-5 pb-12"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#58CC02" />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void onRefresh()}
+            tintColor="#58CC02"
+          />
+        }
       >
         {!data && query.isPending && <Skeleton />}
         {!data && query.isError && (
-          <Notice title={translate('badges.error_title')} body={translate('badges.error_body')} onRetry={() => void onRefresh()} />
+          <Notice
+            title={translate('badges.error_title')}
+            body={translate('badges.error_body')}
+            onRetry={() => void onRefresh()}
+          />
         )}
-        {data && data.badges.length === 0 && <Notice body={translate('badges.empty_catalog')} onRetry={() => void onRefresh()} />}
+        {data && data.badges.length === 0 && (
+          <Notice body={translate('badges.empty_catalog')} onRetry={() => void onRefresh()} />
+        )}
         {data && data.badges.length > 0 && (
           <>
             {stale && <StatusBanner tone="stale" />}
             {state === 'RECORDING' && <StatusBanner tone="recording" />}
-            <Summary earned={data.earnedCount} total={data.totalCount} rewards={data.rewardTotals} />
-            <Filters
-              value={filter}
-              onChange={setFilter}
-              counts={{ all: data.totalCount, unlocked: data.earnedCount, locked: data.totalCount - data.earnedCount }}
+            <Summary
+              earned={data.earnedCount}
+              total={data.totalCount}
+              rewards={data.rewardTotals}
             />
-            {shown.length > 0
-              ? (
-                  <View className="flex-row flex-wrap justify-between">
-                    {shown.map(item => (
-                      <BadgeCard
-                        key={item.id}
-                        item={item}
-                        seriesList={seriesList}
-                        isNew={newIds.includes(item.id)}
-                        stale={stale}
-                        onPress={() => setSelected(item)}
-                      />
-                    ))}
-                  </View>
-                )
-              : (
-                  <View className="my-4 items-center rounded-3xl border-2 border-neutral-100 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900">
-                    <Snapy pose="to_mo" animation="none" className="mb-3 size-24" />
-                    <Text className="font-nunito text-[16px] font-extrabold text-mascot-navy dark:text-white">{translate('badges.empty_filter.title')}</Text>
-                    <Text className="mt-1 text-center font-inter text-[13px] text-neutral-400">
-                      {translate(filter === 'unlocked' ? 'badges.empty_filter.unlocked' : 'badges.empty_filter.locked')}
-                    </Text>
-                  </View>
-                )}
+            {state === 'NEW' && (
+              <View className="mb-4 gap-2 rounded-2xl border border-reward-border bg-reward-surface p-4">
+                <Text className="font-bold text-on-reward-surface">
+                  {translate('badges.modal.pill')}
+                </Text>
+                {ordered
+                  .filter(item => newIds.includes(item.id))
+                  .map(item => (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="button"
+                      onPress={() => setSelected(item)}
+                      className="min-h-11 justify-center"
+                    >
+                      <Text className="font-bold text-on-reward-surface">{item.name}</Text>
+                    </Pressable>
+                  ))}
+              </View>
+            )}
+            {state === 'COMPLETE' && (
+              <Text className="mb-4 font-bold text-foreground">
+                {translate('badges.shelf.collection_done')}
+              </Text>
+            )}
+            {goal && <Goal item={goal} first={state === 'EMPTY'} onNavigate={navigate} />}
+            {seriesList.map(series => (
+              <Shelf
+                key={series.metric}
+                series={series}
+                seriesList={seriesList}
+                newIds={newIds}
+                stale={stale}
+                onSelect={setSelected}
+              />
+            ))}
           </>
         )}
       </ScrollView>
       <AchievementDetailSheet
-        item={selected}
+        item={data?.badges.find(item => item.id === selected?.id) ?? selected}
+        seriesList={seriesList}
         stale={stale}
         onClose={() => setSelected(null)}
         onNavigate={navigate}
@@ -181,125 +215,135 @@ export function AchievementsScreen() {
 type SummaryProps = { earned: number; total: number; rewards?: { coin: number; xp: number } };
 
 function Summary({ earned, total, rewards }: SummaryProps) {
-  const percent = total > 0 ? Math.round((earned / total) * 100) : 0;
   return (
-    <View className="mb-5 rounded-[28px] border-2 border-b-4 border-neutral-200/80 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-      <View accessible accessibilityLabel={translate('badges.collection_a11y', { earned, total })} className="flex-row items-center">
-        <View className="mr-4 size-20 items-center justify-center rounded-2xl border-2 border-b-4 border-reward-200 border-b-reward-300 bg-reward-50">
-          <AchievementTrophy3D size="lg" />
-        </View>
-        <View className="flex-1">
-          <Text className="font-nunito text-[18px] leading-tight font-extrabold text-mascot-navy dark:text-white">{translate('badges.summary.title')}</Text>
-          <View className="mt-1 mb-2 flex-row items-center justify-between">
-            <Text className="font-inter text-[13px] font-bold text-neutral-500 dark:text-neutral-300">{translate('badges.summary.count', { earned, total })}</Text>
-            <Text className="font-nunito text-[14px] font-extrabold text-primary-600 dark:text-primary-500">{`${percent}%`}</Text>
-          </View>
-          <ProgressBar percent={percent} className="h-3" />
-        </View>
-      </View>
+    <View className="mb-4 gap-2">
+      <Text
+        accessibilityRole="header"
+        className="font-nunito text-2xl font-extrabold text-foreground"
+      >
+        {translate('badges.summary.count', { earned, total })}
+      </Text>
+      <ProgressBar percent={total ? (earned / total) * 100 : 0} className="h-2" />
       {rewards && (
-        <View className="mt-4 flex-row flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3.5 dark:border-neutral-800">
-          <Text className="font-inter text-[12px] font-bold text-neutral-400">{translate('badges.summary.rewards')}</Text>
-          <View className="flex-row flex-wrap items-center gap-2">
-            <View className="flex-row items-center rounded-xl border border-reward-200 bg-reward-50 px-2.5 py-1 dark:border-reward-500/40 dark:bg-reward-500/15">
-              <Coin3D size="xs" style={{ marginRight: 4 }} />
-              <Text className="font-nunito text-[12px] font-extrabold text-reward-700 dark:text-reward-300">{translate('badges.reward.coin', { count: rewards.coin })}</Text>
-            </View>
-            <View className="flex-row items-center rounded-xl border border-info-200 bg-info-50 px-2.5 py-1 dark:border-info-500/40 dark:bg-info-500/15">
-              <XPOrb3D size="xs" style={{ marginRight: 4 }} />
-              <Text className="font-nunito text-[12px] font-extrabold text-info-700 dark:text-info-300">{translate('badges.reward.xp', { count: rewards.xp })}</Text>
-            </View>
-          </View>
-        </View>
+        <Text className="text-sm text-muted-foreground">
+          {[
+            translate('badges.summary.rewards'),
+            translate('badges.reward.coin', { count: rewards.coin }),
+            '·',
+            translate('badges.reward.xp', { count: rewards.xp }),
+          ].join(' ')}
+        </Text>
       )}
     </View>
   );
 }
 
-function Filters({ value, onChange, counts }: { value: FilterTab; onChange: (tab: FilterTab) => void; counts: Record<FilterTab, number> }) {
+function Goal({
+  item,
+  first,
+  onNavigate,
+}: {
+  item: BadgeItem;
+  first: boolean;
+  onNavigate: (route: NonNullable<ReturnType<typeof metricRoute>>) => void;
+}) {
+  const route = metricRoute(item.metric);
+  const cta = ctaOf(item.metric);
   return (
-    <View className="mb-4 flex-row rounded-2xl border border-neutral-200/80 bg-neutral-200/60 p-1 dark:border-neutral-800 dark:bg-neutral-800">
-      {(['all', 'unlocked', 'locked'] as const).map((tab) => {
-        const active = value === tab;
-        return (
-          <Pressable
-            key={tab}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => onChange(tab)}
-            className={`flex-1 items-center rounded-xl py-2 ${active ? 'border border-b-2 border-neutral-200/70 border-b-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900' : 'opacity-75'}`}
-          >
-            <Text className={`font-nunito text-[13px] ${active ? `font-extrabold ${tab === 'unlocked' ? 'text-success-600' : 'text-mascot-navy dark:text-white'}` : 'font-bold text-neutral-500'}`}>
-              {translate(`badges.filter.${tab}`, { count: counts[tab] })}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View className="mb-5 gap-2 rounded-2xl border border-line bg-surface p-4">
+      <Text className="text-sm font-bold text-muted-foreground">
+        {translate(first ? 'badges.shelf.first_goal' : 'badges.shelf.goal')}
+      </Text>
+      <Text className="font-nunito text-xl font-extrabold text-foreground">{item.name}</Text>
+      <Text className="text-sm text-muted-foreground">
+        {translate('badges.sheet.remaining', {
+          remaining: item.threshold - item.currentValue,
+          unit: unitOf(item.metric),
+        })}
+        {' · '}
+        {shownProgress(item)} / {item.threshold}
+      </Text>
+      <ProgressBar percent={(100 * shownProgress(item)) / item.threshold} className="h-2" />
+      {route && cta && (
+        <Button size="sm" textClassName="text-sm" label={cta} onPress={() => onNavigate(route)} />
+      )}
     </View>
   );
 }
 
-type CardProps = { item: BadgeItem; seriesList: BadgeSeries[]; isNew: boolean; stale: boolean; onPress: () => void };
-
-function BadgeCard({ item, seriesList, isNew, stale, onPress }: CardProps) {
-  const percent = Math.round((shownProgress(item) / item.threshold) * 100);
+function Shelf({
+  series,
+  seriesList,
+  newIds,
+  stale,
+  onSelect,
+}: {
+  series: BadgeSeries;
+  seriesList: BadgeSeries[];
+  newIds: number[];
+  stale: boolean;
+  onSelect: (item: BadgeItem) => void;
+}) {
+  const { width, fontScale } = useWindowDimensions();
+  const available = width / fontScale;
+  const column = available >= 325 ? 'w-1/3' : available >= 235 ? 'w-1/2' : 'w-full';
+  const earned = series.items.filter(item => item.earned).length;
+  const next = series.items.find(item => !item.earned && !isRecording(item));
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={slotLabel(item, seriesList)}
-      onPress={onPress}
-      className={`mb-4 w-[48%] items-center overflow-hidden rounded-3xl border-2 border-b-4 bg-surface p-3.5 active:translate-y-[2px] ${item.earned ? 'border-line border-b-edge' : 'border-line/70 border-b-edge/70'}`}
-    >
-      <View className="mb-1 h-5 w-full flex-row items-center justify-end">
-        {isNew && (
-          <View className="rounded-full border-[1.5px] border-reward-border bg-reward-surface px-[7px]">
-            <Text className="font-nunito text-[11px] font-extrabold text-on-reward-surface">{translate('badges.new_pill')}</Text>
-          </View>
-        )}
+    <View className="mb-4 rounded-2xl border border-line bg-surface p-3">
+      <View className="mb-2 flex-row flex-wrap items-center justify-between gap-1">
+        <Text
+          accessibilityRole="header"
+          className="font-nunito text-lg font-extrabold text-foreground"
+        >
+          {seriesTitle(series.metric)}
+        </Text>
+        <Text className="text-sm font-semibold text-muted-foreground">
+          {translate(
+            earned === series.items.length
+              ? 'badges.shelf.series_done'
+              : 'badges.shelf.series_count',
+            { earned, total: series.items.length },
+          )}
+        </Text>
       </View>
-
-      <View className="my-1">
-        <NewMedal isNew={isNew} size={96}>
-          <BadgeImage item={item} size={96} />
-        </NewMedal>
+      <View className="flex-row flex-wrap">
+        {series.items.map(item => {
+          const isNew = newIds.includes(item.id);
+          const isNext = item.id === next?.id;
+          let caption = amount(item.threshold, item.metric);
+          if (item.earned) caption = '✓ ' + caption;
+          else if (isRecording(item))
+            caption = translate(stale ? 'badges.eligible' : 'badges.recording');
+          else if (isNext)
+            caption = item.currentValue
+              ? shownProgress(item) + ' / ' + caption
+              : translate('badges.shelf.next');
+          return (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={slotLabel(item, seriesList)}
+              onPress={() => onSelect(item)}
+              className={column + ' items-center gap-1 px-1 py-2 active:opacity-70'}
+            >
+              <NewMedal isNew={isNew} size={68}>
+                <BadgeImage item={item} size={68} next={isNext} />
+              </NewMedal>
+              <Text className="text-center font-nunito text-sm font-bold text-foreground">
+                {item.name}
+              </Text>
+              <Text className="text-center text-sm text-muted-foreground">{caption}</Text>
+              {isNew && (
+                <Text className="text-center text-sm font-bold text-on-reward-surface">
+                  {translate('badges.new_pill')}
+                </Text>
+              )}
+            </Pressable>
+          );
+        })}
       </View>
-
-      <Text
-        numberOfLines={2}
-        className={`mb-1 h-10 px-1 text-center font-nunito text-[15px] leading-tight font-extrabold ${item.earned ? 'text-mascot-navy dark:text-white' : 'text-neutral-500 dark:text-neutral-300'}`}
-      >
-        {item.name}
-      </Text>
-
-      {/* Full width: a wrapping chip row needs a definite width, or Yoga measures one line and the 2nd overlaps the progress. */}
-      <View className="mb-2.5 min-h-5 w-full justify-center">
-        <RewardChips reward={item.reward} />
-      </View>
-
-      {item.earned
-        ? (
-            <View className="w-full flex-row items-center justify-center gap-1 rounded-xl border border-success-200 bg-success-50 py-1 dark:border-success-500/35 dark:bg-success-500/15">
-              <CheckCircleIcon width={13} height={13} color="#3C8C00" />
-              <Text className="font-nunito text-[11px] font-extrabold tracking-wide text-success-700 uppercase dark:text-success-300">{translate('badges.status.unlocked')}</Text>
-            </View>
-          )
-        : isRecording(item)
-          ? (
-              <View className="w-full flex-row items-center justify-center gap-1 rounded-xl border border-reward-border bg-reward-surface py-1">
-                {!stale && <ActivityIndicator size="small" color="#A87400" />}
-                <Text className="font-nunito text-[11px] font-extrabold text-on-reward-surface">{translate(stale ? 'badges.eligible' : 'badges.recording')}</Text>
-              </View>
-            )
-          : (
-              <View className="w-full pt-1">
-                <View className="mb-1 flex-row items-center justify-between">
-                  <Text className="font-inter text-[10px] font-bold text-neutral-400">{translate('badges.progress')}</Text>
-                  <Text className="font-nunito text-[11px] font-extrabold text-neutral-600 tabular-nums dark:text-neutral-300">{`${shownProgress(item)} / ${item.threshold}`}</Text>
-                </View>
-                <ProgressBar percent={percent} className="h-2" />
-              </View>
-            )}
-    </Pressable>
+    </View>
   );
 }
 
@@ -309,7 +353,9 @@ function Skeleton() {
       <View className="h-28 rounded-[28px] bg-neutral-200 dark:bg-neutral-800" />
       <View className="h-10 rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
       <View className="flex-row flex-wrap justify-between gap-y-4">
-        {[0, 1, 2, 3].map(i => <View key={i} className="h-52 w-[48%] rounded-3xl bg-neutral-200 dark:bg-neutral-800" />)}
+        {[0, 1, 2, 3].map(i => (
+          <View key={i} className="h-32 w-full rounded-3xl bg-neutral-200 dark:bg-neutral-800" />
+        ))}
       </View>
     </View>
   );
@@ -319,9 +365,20 @@ function Notice({ title, body, onRetry }: { title?: string; body: string; onRetr
   return (
     <View className="items-center gap-2 rounded-3xl border-[1.5px] border-b-4 border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
       <Snapy pose="suy_nghi" animation="none" className="h-[78px] w-[60px]" />
-      {title && <Text className="text-center font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">{title}</Text>}
-      <Text className="text-center font-inter text-[15px] text-neutral-500 dark:text-neutral-300">{body}</Text>
-      <Button variant="primary" label={translate('badges.retry')} textClassName="font-nunito" onPress={onRetry} />
+      {title && (
+        <Text className="text-center font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">
+          {title}
+        </Text>
+      )}
+      <Text className="text-center font-inter text-[15px] text-neutral-500 dark:text-neutral-300">
+        {body}
+      </Text>
+      <Button
+        variant="primary"
+        label={translate('badges.retry')}
+        textClassName="font-nunito"
+        onPress={onRetry}
+      />
     </View>
   );
 }

@@ -4,7 +4,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView as NativeKeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView as NativeKeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  View,
+} from 'react-native';
 import { withUniwind } from 'uniwind';
 import {
   BackButton,
@@ -41,9 +46,12 @@ export function CreateTopicScreen() {
   const savedCustomTemplate = useTemplateBuilderStore(s => s.savedCustomTemplate);
   const setSavedCustomTemplate = useTemplateBuilderStore(s => s.setSavedCustomTemplate);
 
-  React.useEffect(() => () => {
-    setSavedCustomTemplate(null);
-  }, [setSavedCustomTemplate]);
+  React.useEffect(
+    () => () => {
+      setSavedCustomTemplate(null);
+    },
+    [setSavedCustomTemplate],
+  );
 
   const {
     control,
@@ -80,10 +88,10 @@ export function CreateTopicScreen() {
       {
         onSuccess: () => {
           setSavedCustomTemplate(null);
-          showSuccessMessage(translate('learn.create_topic.create_success'));
+          showSuccessMessage(translate('learn.create_topic.create_success'), { big: true });
           router.back();
         },
-        onError: (error) => {
+        onError: error => {
           showErrorMessage(apiErrorMessage(error, 'learn.create_topic.create_error'));
         },
       },
@@ -104,16 +112,14 @@ export function CreateTopicScreen() {
           <Text className="text-center font-nunito text-lg font-black text-mascot-navy dark:text-white">
             {translate('learn.create_topic.title')}
           </Text>
-          {collectionName
-            ? (
-                <Text
-                  numberOfLines={1}
-                  className="mt-0.5 text-center font-inter text-xs font-semibold text-neutral-400 dark:text-neutral-400"
-                >
-                  {translate('learn.create_topic.collection_label', { name: collectionName })}
-                </Text>
-              )
-            : null}
+          {collectionName ? (
+            <Text
+              numberOfLines={1}
+              className="mt-0.5 text-center font-inter text-xs font-semibold text-neutral-400 dark:text-neutral-400"
+            >
+              {translate('learn.create_topic.collection_label', { name: collectionName })}
+            </Text>
+          ) : null}
         </View>
 
         <View className="size-10" />
@@ -201,11 +207,19 @@ export function CreateTopicScreen() {
             <TemplatePicker
               selected={savedCustomTemplate}
               onSelect={setSavedCustomTemplate}
-              onCreateNew={() => router.push({ pathname: '/template-builder', params: { from: 'create-topic' } })}
-              onEdit={template => router.push({
-                pathname: '/template-builder',
-                params: { from: 'create-topic', schemaId: String(template.schemaId), templateId: String(template.templateId) },
-              })}
+              onCreateNew={() =>
+                router.push({ pathname: '/template-builder', params: { from: 'create-topic' } })
+              }
+              onEdit={template =>
+                router.push({
+                  pathname: '/template-builder',
+                  params: {
+                    from: 'create-topic',
+                    schemaId: String(template.schemaId),
+                    templateId: String(template.templateId),
+                  },
+                })
+              }
               onManage={() => router.push('/template-library' as Href)}
             />
 
@@ -217,7 +231,8 @@ export function CreateTopicScreen() {
                     {translate('learn.create_topic.layout_front_label')}
                   </Text>
                   <Text className="mt-1 font-inter text-xs font-bold text-mascot-navy dark:text-neutral-100">
-                    {savedCustomTemplate?.frontSummary ?? translate('learn.create_topic.layout_front_value')}
+                    {savedCustomTemplate?.frontSummary ??
+                      translate('learn.create_topic.layout_front_value')}
                   </Text>
                 </View>
 
@@ -226,7 +241,8 @@ export function CreateTopicScreen() {
                     {translate('learn.create_topic.layout_back_label')}
                   </Text>
                   <Text className="mt-1 font-inter text-xs font-bold text-mascot-navy dark:text-neutral-100">
-                    {savedCustomTemplate?.backSummary ?? translate('learn.create_topic.layout_back_value')}
+                    {savedCustomTemplate?.backSummary ??
+                      translate('learn.create_topic.layout_back_value')}
                   </Text>
                 </View>
               </View>

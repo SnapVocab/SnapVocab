@@ -35,7 +35,6 @@ export function ScreenHeader({ title, onBack, right }: ScreenHeaderProps) {
       )}
       <Text
         style={{ color: s.text }}
-        numberOfLines={1}
         className={`flex-1 font-nunito text-[18px] font-extrabold ${right ? '' : onBack ? 'pr-8 text-center' : 'text-center'}`}
       >
         {title}

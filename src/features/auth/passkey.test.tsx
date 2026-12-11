@@ -16,7 +16,10 @@ const mockPasskeyLogin = jest.fn();
 const mockPasswordLogin = jest.fn();
 const mockSetAuth = jest.fn();
 
-jest.mock('env', () => ({ __esModule: true, default: { EXPO_PUBLIC_API_URL: 'http://localhost:8080' } }));
+jest.mock('env', () => ({
+  __esModule: true,
+  default: { EXPO_PUBLIC_API_URL: 'http://localhost:8080' },
+}));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('uniwind', () => ({
   useUniwind: () => ({ theme: 'light' }),
@@ -69,7 +72,7 @@ beforeEach(() => {
   jest.mocked(storage.set).mockImplementation((key, value) => {
     deviceValues.set(key, String(value));
   });
-  jest.mocked(storage.remove).mockImplementation((key) => {
+  jest.mocked(storage.remove).mockImplementation(key => {
     return deviceValues.delete(key);
   });
 });
@@ -104,11 +107,14 @@ it('detects cancelled passkey errors', () => {
 
 it('renders fingerprint button beside login button and triggers passkey login with saved email', () => {
   deviceValues.set('passkey_last_email', 'saved@example.com');
-  deviceValues.set('passkey_device_binding', JSON.stringify({
-    dbId: 12,
-    credentialId: 'bio:cred-1',
-    email: 'saved@example.com',
-  }));
+  deviceValues.set(
+    'passkey_device_binding',
+    JSON.stringify({
+      dbId: 12,
+      credentialId: 'bio:cred-1',
+      email: 'saved@example.com',
+    }),
+  );
   render(<LoginForm />);
 
   const biometricBtn = screen.getByTestId('login-biometric-button');

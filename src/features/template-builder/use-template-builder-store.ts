@@ -38,7 +38,12 @@ export const useTemplateBuilderStore = create<TemplateBuilderState>((set, get, a
 
     // If already initialized for the same topic and template and not forced, preserve modified state!
     // Two library templates share topicId undefined, so the template must match too.
-    if (!force && current.isInitialized && current.topicId === topicId && current.templateId === template?.id) {
+    if (
+      !force &&
+      current.isInitialized &&
+      current.topicId === topicId &&
+      current.templateId === template?.id
+    ) {
       if (current.availableAttributes.length === 0 && schema?.groups) {
         const attributes = schema.groups.flatMap(g => g.attributes ?? []);
         set({ availableAttributes: attributes });
@@ -79,8 +84,6 @@ export const useTemplateBuilderStore = create<TemplateBuilderState>((set, get, a
   setPreviewModalOpen: (open: boolean) => set({ previewModalOpen: open }),
 
   setSavedCustomTemplate: savedCustomTemplate => set({ savedCustomTemplate }),
-
-  markSaved: () => set({ isDirty: false }),
 
   getElementsPayload: (): TemplateElementDTO[] => {
     const { frontSections, backSections } = get();

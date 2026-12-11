@@ -3,13 +3,7 @@ import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import z from 'zod';
 
-import {
-  Button,
-  Input,
-  showErrorMessage,
-  showSuccessMessage,
-  View,
-} from '@/components/ui';
+import { Button, Input, showErrorMessage, showSuccessMessage, View } from '@/components/ui';
 import { Lock } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 import { useResetPassword } from '../api';
@@ -51,13 +45,17 @@ export function ResetPasswordForm({ email, code }: ResetPasswordFormProps) {
       { email, code, newPassword: value.newPassword },
       {
         onSuccess: () => {
-          showSuccessMessage(translate('reset_password.success'));
+          showSuccessMessage(translate('reset_password.success'), { big: true });
           // Back to the Login already under the forgot-password screens, so Back does not reopen this form.
           router.dismissTo('/(auth)/login');
         },
-        onError: (error) => {
+        onError: error => {
           // The code was checked a screen ago but can still expire while the password is typed.
-          if (error.response?.status === 400 && (error.response.data as { error?: string } | undefined)?.error === 'INVALID_OR_EXPIRED_CODE') {
+          if (
+            error.response?.status === 400 &&
+            (error.response.data as { error?: string } | undefined)?.error ===
+              'INVALID_OR_EXPIRED_CODE'
+          ) {
             showErrorMessage(translate('verify_reset_code.wrong_or_expired'));
             router.back();
             return;
