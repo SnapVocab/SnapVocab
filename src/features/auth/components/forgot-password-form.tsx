@@ -10,7 +10,10 @@ import { translate } from '@/lib/i18n';
 import { useForgotPassword } from '../api';
 
 const forgotPasswordSchema = z.object({
-  email: z.string().min(1, translate('validation.email_required')).email(translate('validation.email_invalid')),
+  email: z
+    .string()
+    .min(1, translate('validation.email_required'))
+    .email(translate('validation.email_invalid')),
 });
 
 type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
@@ -33,7 +36,7 @@ export function ForgotPasswordForm() {
   const onSubmit = (value: ForgotPasswordFormValues) => {
     forgotPassword(value, {
       onSuccess: () => {
-        showSuccessMessage(translate('forgot_password.success'));
+        showSuccessMessage(translate('forgot_password.success'), { big: true });
         router.push(`/(auth)/verify-reset-code?email=${encodeURIComponent(value.email)}`);
       },
       onError: () => {

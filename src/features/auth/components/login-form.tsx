@@ -58,7 +58,7 @@ async function offerBiometric(email: string) {
         text: translate('login.biometric_offer_enable'),
         onPress: () => {
           registerBiometricDevice(email)
-            .then(() => showSuccessMessage(translate('settings.biometric_enabled')))
+            .then(() => showSuccessMessage(translate('settings.biometric_enabled'), { big: true }))
             .catch(error => {
               if (!isPasskeyCancelledError(error))
                 showErrorMessage(translate('settings.biometric_error'));

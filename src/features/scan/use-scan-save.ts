@@ -8,7 +8,13 @@ import { useState } from 'react';
 import { showErrorMessage, showSuccessMessage } from '@/components/ui';
 import { invalidateAfterTopicItemAdded } from '@/features/learn/api';
 import { useQuickSaveWord } from '@/features/learn/quick-save';
-import { forgetSaveDestination, isDestinationGone, resolveSaveDestination, useSaveDestination, useSavedThroughForm } from '@/features/learn/save-destination';
+import {
+  forgetSaveDestination,
+  isDestinationGone,
+  resolveSaveDestination,
+  useSaveDestination,
+  useSavedThroughForm,
+} from '@/features/learn/save-destination';
 import { translate } from '@/lib/i18n';
 
 /**
@@ -30,7 +36,8 @@ export function useScanSave(requestId: string, items: ScanItem[]) {
       saveStates[index] = 'saved';
   });
   const [savingAll, setSavingAll] = useState(false);
-  const setSaveState = (index: number, state: ItemSaveState) => setSaveStates(prev => ({ ...prev, [index]: state }));
+  const setSaveState = (index: number, state: ItemSaveState) =>
+    setSaveStates(prev => ({ ...prev, [index]: state }));
 
   /** Opens the add-word form on the destination topic, prefilled from the word when the dictionary knows it. */
   const openForm = async (item: ScanItem) => {
@@ -49,45 +56,68 @@ export function useScanSave(requestId: string, items: ScanItem[]) {
           scanRequestId: requestId,
         },
       });
-    }
-    catch {
+    } catch {
       showErrorMessage(translate('scan.result.save_error'));
     }
   };
 
   /** The remembered topic may have been deleted since: forget it, say so, and save into the default topic. */
-  const saveInto = async (word: LookupResultDTO, target: SaveDestination, skipInvalidate = false) => {
+  const saveInto = async (
+    word: LookupResultDTO,
+    target: SaveDestination,
+    skipInvalidate = false,
+  ) => {
     try {
-      return { outcome: await quickSave({ word, destination: target, scanRequestId: requestId, skipInvalidate }), target };
-    }
-    catch (error) {
-      if (!isDestinationGone(error))
-        throw error;
+      return {
+        outcome: await quickSave({
+          word,
+          destination: target,
+          scanRequestId: requestId,
+          skipInvalidate,
+        }),
+        target,
+      };
+    } catch (error) {
+      if (!isDestinationGone(error)) throw error;
       forgetSaveDestination();
       showErrorMessage(translate('scan.result.destination_gone'));
       const fallback = await resolveSaveDestination(null);
-      return { outcome: await quickSave({ word, destination: fallback, scanRequestId: requestId, skipInvalidate }), target: fallback };
+      return {
+        outcome: await quickSave({
+          word,
+          destination: fallback,
+          scanRequestId: requestId,
+          skipInvalidate,
+        }),
+        target: fallback,
+      };
     }
   };
 
   const saveOne = async (index: number, item: ScanItem) => {
-    if (!item.word)
-      return;
+    if (!item.word) return;
     setSaveState(index, 'saving');
     try {
-      const { outcome, target } = await saveInto(item.word as LookupResultDTO, await resolveSaveDestination(destination));
+      const { outcome, target } = await saveInto(
+        item.word as LookupResultDTO,
+        await resolveSaveDestination(destination),
+      );
       setSaveState(index, outcome);
       if (outcome === 'saved')
         showSuccessMessage(translate('scan.result.saved_to', { topic: target.topicName }));
-    }
-    catch {
+    } catch {
       setSaveState(index, 'error');
     }
   };
 
   // Low-reliability guesses are saved one by one, never in bulk.
-  const bulkIndexes = items.flatMap((item, index) => item.word?.wordId && item.reliability !== 'LOW'
-    && ['idle', 'error', undefined].includes(saveStates[index]) ? [index] : []);
+  const bulkIndexes = items.flatMap((item, index) =>
+    item.word?.wordId &&
+    item.reliability !== 'LOW' &&
+    ['idle', 'error', undefined].includes(saveStates[index])
+      ? [index]
+      : [],
+  );
   const savedCount = Object.values(saveStates).filter(state => state === 'saved').length;
   const busy = savingAll || Object.values(saveStates).includes('saving');
 
@@ -97,8 +127,7 @@ export function useScanSave(requestId: string, items: ScanItem[]) {
     let target: SaveDestination;
     try {
       target = await resolveSaveDestination(destination);
-    }
-    catch {
+    } catch {
       setSavingAll(false);
       showErrorMessage(translate('scan.result.save_error'));
       return;
@@ -112,22 +141,20 @@ export function useScanSave(requestId: string, items: ScanItem[]) {
         // After a fallback the rest of the batch goes to the default topic too.
         target = result.target;
         setSaveState(index, result.outcome);
-        if (result.outcome === 'saved')
-          saved += 1;
-        if (result.outcome === 'needs_form')
-          manual += 1;
-      }
-      catch {
+        if (result.outcome === 'saved') saved += 1;
+        if (result.outcome === 'needs_form') manual += 1;
+      } catch {
         setSaveState(index, 'error');
       }
     }
-    if (saved > 0)
-      invalidateAfterTopicItemAdded(queryClient, target.topicId);
+    if (saved > 0) invalidateAfterTopicItemAdded(queryClient, target.topicId);
     setSavingAll(false);
     if (saved > 0)
-      showSuccessMessage(translate('scan.result.saved_many', { count: saved, topic: target.topicName }));
-    if (manual > 0)
-      showErrorMessage(translate('scan.result.needs_form_many', { count: manual }));
+      showSuccessMessage(
+        translate('scan.result.saved_many', { count: saved, topic: target.topicName }),
+        { big: true },
+      );
+    if (manual > 0) showErrorMessage(translate('scan.result.needs_form_many', { count: manual }));
   };
 
   return {

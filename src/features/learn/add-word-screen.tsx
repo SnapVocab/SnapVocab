@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 import type { LookupStatusValue } from './components/add-word/use-word-pick';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
@@ -163,9 +164,8 @@ export function AddWordScreen() {
 
     const mutationCallbacks = {
       onSuccess: () => {
-        showSuccessMessage(
-          translate(isEditing ? 'learn.add_word.update_success' : 'learn.add_word.add_success'),
-        );
+        const done = isEditing ? 'learn.add_word.update_success' : 'learn.add_word.add_success';
+        showSuccessMessage(translate(done), { big: true });
         // A scan result waiting behind this form marks its card as saved.
         if (!isEditing && word) useSavedThroughForm.getState().add(word);
         // "Topic gần nhất" (BF-07 step 2): the next save, from any screen, offers this topic first.

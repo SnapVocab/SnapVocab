@@ -137,7 +137,7 @@ export function useSaveTemplate({
   ) => {
     reset();
     setOpen(false);
-    showSuccessMessage(translate(messageTx));
+    showSuccessMessage(translate(messageTx), { big: true });
     leaving.current = true;
     router.back();
   };
