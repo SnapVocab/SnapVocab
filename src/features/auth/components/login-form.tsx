@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
+import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useUniwind } from 'uniwind';
 
@@ -21,7 +22,6 @@ import {
   getLastLoginEmail,
   getStoredPasskeyBinding,
   isPasskeyCancelledError,
-  isPasskeySupported,
   markBiometricOffered,
   registerBiometricDevice,
   setLastLoginEmail,
@@ -76,6 +76,11 @@ export function LoginForm() {
   const { mutate: login, isPending } = useLogin();
   const { mutate: loginWithPasskey, isPending: isPasskeyPending } = usePasskeyLogin();
   const biometricSupported = useBiometricSupported();
+  // State, not a read per render: a revoked binding is cleared below and the button must go away.
+  const [hasBiometricSetup, setHasBiometricSetup] = React.useState(() =>
+    Boolean(getStoredPasskeyBinding()),
+  );
+  const showBiometricButton = biometricSupported && hasBiometricSetup;
 
   const {
     control,
@@ -117,16 +122,6 @@ export function LoginForm() {
   };
 
   const handleBiometricLogin = () => {
-    if (!biometricSupported || !getStoredPasskeyBinding()) {
-      showDialog({
-        title: translate('login.biometric_a11y'),
-        message: biometricSupported
-          ? translate('login.biometric_setup_hint')
-          : translate('login.biometric_unavailable'),
-        icon: FingerprintIcon,
-      });
-      return;
-    }
     const email = getValues('email')?.trim() || getLastLoginEmail() || undefined;
     loginWithPasskey(
       { email },
@@ -148,6 +143,7 @@ export function LoginForm() {
             (error as Error)?.message === 'MISSING_BIOMETRIC_TOKEN'
           ) {
             clearStoredPasskeyBinding();
+            setHasBiometricSetup(false);
             showErrorMessage(translate('login.biometric_revoked'));
           } else {
             showErrorMessage(translate('login.biometric_error'));
@@ -200,25 +196,27 @@ export function LoginForm() {
         </ThemedLink>
       </View>
 
-      <View className="mt-6 gap-3">
+      <View className="mt-6 flex-row items-center gap-3">
         <Button
           label={translate('login.sign_in')}
           variant="brand"
           loading={isPending || isSubmitting}
           disabled={isPasskeyPending}
           onPress={handleSubmit(onSubmit)}
+          className="flex-1 rounded-2xl"
           size="lg"
         />
-        {isPasskeySupported() && (
+        {showBiometricButton && (
           <Button
             variant="secondary"
             size="lg"
             loading={isPasskeyPending}
             disabled={isPending || isSubmitting}
             onPress={handleBiometricLogin}
-            label={translate('login.biometric_a11y')}
+            accessibilityLabel={translate('login.biometric_a11y')}
             testID="login-biometric-button"
             icon={<FingerprintIcon color={fingerprintColor} size={24} />}
+            className="w-14 rounded-2xl px-0"
           />
         )}
       </View>

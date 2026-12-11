@@ -719,8 +719,6 @@
     "biometric_offer_later": "Not now",
     "biometric_offer_title": "Turn on fingerprint sign-in?",
     "biometric_revoked": "Fingerprint sign-in is off on this device. Sign in with your password, then turn it back on in Settings.",
-    "biometric_setup_hint": "Sign in with your password, then go to Settings → Security to turn on fingerprint sign-in for this device.",
-    "biometric_unavailable": "To use this option, your device needs to support biometrics and have a fingerprint or Face ID set up. You can sign in with your password.",
     "email": "Email",
     "email_placeholder": "Enter your email",
     "error": "Login failed. Please check your credentials.",

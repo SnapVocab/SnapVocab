@@ -719,8 +719,6 @@
     "biometric_offer_later": "Để sau",
     "biometric_offer_title": "Bật đăng nhập bằng vân tay?",
     "biometric_revoked": "Đăng nhập vân tay trên máy này đã bị tắt. Hãy đăng nhập bằng mật khẩu, rồi bật lại trong Cài đặt.",
-    "biometric_setup_hint": "Hãy đăng nhập bằng mật khẩu, rồi vào Cài đặt → Bảo mật để bật đăng nhập bằng vân tay cho thiết bị này.",
-    "biometric_unavailable": "Để dùng tính năng này, thiết bị cần hỗ trợ sinh trắc học và đã thiết lập vân tay hoặc Face ID. Bạn có thể đăng nhập bằng mật khẩu.",
     "email": "Email",
     "email_placeholder": "Nhập email của bạn",
     "error": "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",

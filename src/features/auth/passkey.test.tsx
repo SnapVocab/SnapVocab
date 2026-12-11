@@ -1,8 +1,6 @@
 /* eslint-disable react/no-unnecessary-use-prefix -- Test mocks match production hook names. */
 import { jest } from '@jest/globals';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
-import { showDialog } from '@/components/ui';
-import { translate } from '@/lib/i18n/utils';
 import { storage } from '@/lib/storage';
 import { LoginForm } from './components/login-form';
 import {
@@ -12,7 +10,6 @@ import {
   isPasskeyCancelledError,
   setLastLoginEmail,
   setStoredPasskeyBinding,
-  useBiometricSupported,
 } from './passkey';
 
 const mockPasskeyLogin = jest.fn();
@@ -41,7 +38,6 @@ jest.mock('@/components/ui', () => {
       </RN.Pressable>
     ),
     ThemedLink: ({ children }: { children?: React.ReactNode }) => children ?? null,
-    showDialog: jest.fn(),
     showErrorMessage: jest.fn(),
   };
 });
@@ -62,7 +58,7 @@ jest.mock('./passkey', () => {
   const actual = jest.requireActual<Record<string, unknown>>('./passkey');
   return {
     ...actual,
-    useBiometricSupported: jest.fn(() => true),
+    useBiometricSupported: () => true,
     usePasskeyLogin: () => ({ mutate: mockPasskeyLogin, isPending: false }),
   };
 });
@@ -71,7 +67,6 @@ let deviceValues: Map<string, string>;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.mocked(useBiometricSupported).mockReturnValue(true);
   deviceValues = new Map();
   jest.mocked(storage.getString).mockImplementation(key => deviceValues.get(key));
   jest.mocked(storage.set).mockImplementation((key, value) => {
@@ -110,23 +105,7 @@ it('detects cancelled passkey errors', () => {
   expect(isPasskeyCancelledError({ error: 'RequestFailed', message: 'Network error' })).toBe(false);
 });
 
-it.each([
-  [true, 'login.biometric_setup_hint'],
-  [false, 'login.biometric_unavailable'],
-] as const)(
-  'explains fingerprint sign-in before setup (biometrics available: %s)',
-  (supported, hint) => {
-    jest.mocked(useBiometricSupported).mockReturnValue(supported);
-    render(<LoginForm />);
-
-    fireEvent.press(screen.getByText(translate('login.biometric_a11y')));
-
-    expect(showDialog).toHaveBeenCalledWith(expect.objectContaining({ message: translate(hint) }));
-    expect(mockPasskeyLogin).not.toHaveBeenCalled();
-  },
-);
-
-it('triggers fingerprint login with the saved email after setup', () => {
+it('renders fingerprint button beside login button and triggers passkey login with saved email', () => {
   deviceValues.set('passkey_last_email', 'saved@example.com');
   deviceValues.set(
     'passkey_device_binding',
