@@ -1623,6 +1623,7 @@
       "back_camera": "Quay lại camera",
       "change_topic": "Đổi",
       "change_topic_a11y": "Đổi chủ đề lưu từ, hiện là {{path}}",
+      "close_meanings": "Đóng chi tiết từ",
       "default_topic": "Chủ đề mặc định",
       "destination_gone": "Chủ đề bạn chọn lần trước không còn nữa. Từ được lưu vào chủ đề mặc định.",
       "destination_gone_pick": "Chủ đề lưu lần trước không còn nữa. Hãy chọn chủ đề khác.",
@@ -1637,6 +1638,7 @@
       "needs_form_hint": "Chủ đề này cần thêm thông tin từ điển không có.",
       "needs_form_many": "{{count}} từ cần điền thủ công.",
       "not_in_dictionary": "Chưa có từ vựng tương ứng trong từ điển",
+      "open_meanings": "Chạm vào từ để xem các nghĩa",
       "retake": "Chụp lại",
       "retry": "Thử lại",
       "retry_save": "Thử lưu lại",
@@ -1651,7 +1653,8 @@
       "saved_many": "Đã lưu {{count}} từ vào {{topic}}",
       "saved_to": "Đã lưu vào {{topic}}",
       "title": "Kết quả nhận diện",
-      "try_other": "Thử ảnh khác"
+      "try_other": "Thử ảnh khác",
+      "vietnamese_translations": "Bản dịch tiếng Việt"
     },
     "save": {
       "create_subtopic": "Tạo chủ đề con",

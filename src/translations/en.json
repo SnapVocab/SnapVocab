@@ -1623,6 +1623,7 @@
       "back_camera": "Back to camera",
       "change_topic": "Change",
       "change_topic_a11y": "Change where words are saved, now {{path}}",
+      "close_meanings": "Close word details",
       "default_topic": "Default topic",
       "destination_gone": "The topic you picked last time is gone. Words go to the default topic.",
       "destination_gone_pick": "The topic you saved to last is gone. Choose another one.",
@@ -1637,6 +1638,7 @@
       "needs_form_hint": "This topic needs details the dictionary does not have.",
       "needs_form_many": "Words to fill in manually: {{count}}.",
       "not_in_dictionary": "Not in the dictionary yet",
+      "open_meanings": "Tap a word to see its meanings",
       "retake": "Retake",
       "retry": "Try again",
       "retry_save": "Try saving again",
@@ -1651,7 +1653,8 @@
       "saved_many": "Saved to {{topic}}: {{count}}",
       "saved_to": "Saved to {{topic}}",
       "title": "Scan results",
-      "try_other": "Try another photo"
+      "try_other": "Try another photo",
+      "vietnamese_translations": "Vietnamese translations"
     },
     "save": {
       "create_subtopic": "Create a subtopic",
