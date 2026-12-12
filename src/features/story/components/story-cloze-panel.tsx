@@ -27,23 +27,22 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
       const display = b.displayWord || b.answer;
       const key = display.toLowerCase();
       const prev = counts.get(key);
-      if (prev)
-        prev.total += 1;
-      else
-        counts.set(key, { word: display, total: 1 });
+      if (prev) prev.total += 1;
+      else counts.set(key, { word: display, total: 1 });
     }
     return Array.from(counts.values()).sort((a, b) => a.word.localeCompare(b.word));
   }, [allBlanks]);
 
   const [answers, setAnswers] = React.useState<Record<number, string>>({});
-  const [activeBlank, setActiveBlank] = React.useState<number>(allBlanks[0]?.blankIndex ?? 1);
+  const [activeBlank, setActiveBlank] = React.useState<number | null>(
+    allBlanks[0]?.blankIndex ?? null,
+  );
   const [result, setResult] = React.useState<SubmitStoryClozeResponse | null>(null);
 
   const usedCountByWord = React.useMemo(() => {
     const used = new Map<string, number>();
     for (const val of Object.values(answers)) {
-      if (!val)
-        continue;
+      if (!val) continue;
       const key = val.toLowerCase();
       used.set(key, (used.get(key) ?? 0) + 1);
     }
@@ -54,8 +53,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
   const progressPct = allBlanks.length > 0 ? Math.round((filledCount / allBlanks.length) * 100) : 0;
 
   const handleTapSlot = (blankIndex: number) => {
-    if (result)
-      return;
+    if (result) return;
     if (answers[blankIndex] && activeBlank === blankIndex) {
       const next = { ...answers };
       delete next[blankIndex];
@@ -66,8 +64,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
   };
 
   const handlePickWord = (word: string) => {
-    if (result || !activeBlank)
-      return;
+    if (result || activeBlank === null) return;
     const next = { ...answers, [activeBlank]: word };
     setAnswers(next);
     const nextEmpty = allBlanks.find(b => !next[b.blankIndex]);
@@ -79,7 +76,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
   const handleReset = () => {
     setAnswers({});
     setResult(null);
-    setActiveBlank(allBlanks[0]?.blankIndex ?? 1);
+    setActiveBlank(allBlanks[0]?.blankIndex ?? null);
   };
 
   const handleSubmit = async () => {
@@ -93,8 +90,7 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
         data: { answers: payload },
       });
       setResult(res);
-    }
-    catch (err: any) {
+    } catch (err: any) {
       showErrorMessage(apiErrorMessage(err, 'story.submit_error'));
     }
   };
@@ -124,19 +120,25 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
           )}
         </View>
         <View className="h-2.5 overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-800">
-          <View className="h-full rounded-full bg-primary-500" style={{ width: `${progressPct}%` }} />
+          <View
+            className="h-full rounded-full bg-primary-500"
+            style={{ width: `${progressPct}%` }}
+          />
         </View>
       </View>
 
       {/* Interactive Cloze Story Page */}
       <View className="gap-5 rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
-        {paragraphs.map((para) => {
+        {paragraphs.map(para => {
           return (
-            <Text key={para.paragraph} className="font-inter text-[16.5px]/9 text-mascot-navy dark:text-neutral-100">
+            <Text
+              key={para.paragraph}
+              className="font-inter text-[16.5px]/9 text-mascot-navy dark:text-neutral-100"
+            >
               {para.sentences.map(({ sentence, segments }, sIdx) => (
                 <React.Fragment key={sentence.index}>
                   {sIdx > 0 ? ' ' : ''}
-                  {segments.map((seg) => {
+                  {segments.map(seg => {
                     if (seg.type === 'text') {
                       return <Text key={seg.id}>{seg.text}</Text>;
                     }
@@ -228,7 +230,11 @@ export function StoryClozePanel({ story, onBackToRead }: Props) {
         >
           <View className="flex-row items-center gap-3">
             <View className="size-12 items-center justify-center rounded-2xl bg-white/80 dark:bg-neutral-900/60">
-              <TrophyIcon width={24} height={24} color={result.accuracyPercent >= 70 ? '#58CC02' : '#F59E0B'} />
+              <TrophyIcon
+                width={24}
+                height={24}
+                color={result.accuracyPercent >= 70 ? '#58CC02' : '#F59E0B'}
+              />
             </View>
             <View className="flex-1">
               <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white">
