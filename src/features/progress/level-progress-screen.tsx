@@ -4,9 +4,9 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { XPOrb3D } from '@/components/snapvocab';
 import { FocusAwareStatusBar, SafeAreaView, ScreenHeader, Text } from '@/components/ui';
 import { EarnXpGuide, LevelRoadmapSection, useLevelRoadmap } from '@/features/levels';
-import { translate } from '@/lib/i18n';
+import { getLanguage, translate } from '@/lib/i18n';
 import { useXpOverview } from './api';
-import { RatioBar, RecentXpEventsList, SectionError } from './components';
+import { CardSkeleton, RatioBar, RecentXpEventsList, SectionError } from './components';
 
 export function LevelProgressScreen() {
   const router = useRouter();
@@ -22,16 +22,25 @@ export function LevelProgressScreen() {
   const level = xpOverview?.level;
   const levelNumber = level?.levelNumber;
   // A level without a title is still that level; only a missing level is "no level".
-  const levelTitle = level ? (level.title ?? translate('progressUx.levelNumber', { count: level.levelNumber })) : translate('progressUx.noLevel');
+  const levelTitle = level
+    ? (level.title ?? translate('progressUx.levelNumber', { count: level.levelNumber }))
+    : translate('progressUx.noLevel');
   const progressPercent = level?.progress ? Math.min(100, Math.round(level.progress * 100)) : 0;
   const nextXp = level?.nextLevelXp;
   const remainingXp = nextXp ? Math.max(0, nextXp - totalXp) : 0;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1 }}
+      className="flex-1 bg-background"
+    >
       <FocusAwareStatusBar />
 
-      <ScreenHeader title={translate('progressUx.levelExperienceTitle')} onBack={() => router.back()} />
+      <ScreenHeader
+        title={translate('progressUx.levelExperienceTitle')}
+        onBack={() => router.back()}
+      />
 
       {/* Content */}
       <ScrollView
@@ -69,7 +78,7 @@ export function LevelProgressScreen() {
               {/* Cumulative XP, not a numerator for the bar: the bar is progress inside this level. */}
               <View className="mt-2 items-center">
                 <Text className="font-nunito text-3xl font-black text-info-600 dark:text-info-400">
-                  {`${totalXp.toLocaleString()} XP`}
+                  {`${totalXp.toLocaleString(getLanguage())} XP`}
                 </Text>
                 <Text className="font-inter text-[13px] font-semibold text-neutral-500 dark:text-neutral-300">
                   {translate('progressUx.totalXpEarned')}
@@ -79,14 +88,23 @@ export function LevelProgressScreen() {
               {/* Level Progress Bar */}
               {nextXp ? (
                 <View className="mt-4 w-full">
-                  <RatioBar progress={level?.progress ?? 0} label={translate('progressUx.levelProgressFor', { count: levelNumber })} />
+                  <RatioBar
+                    progress={level?.progress ?? 0}
+                    label={translate('progressUx.levelProgressFor', { count: levelNumber })}
+                  />
 
                   <View className="mt-2 flex-row justify-between">
                     <Text className="font-inter text-[13px] text-neutral-500 dark:text-neutral-300">
-                      {translate('progressUx.levelPercent', { percent: progressPercent, count: levelNumber })}
+                      {translate('progressUx.levelPercent', {
+                        percent: progressPercent,
+                        count: levelNumber,
+                      })}
                     </Text>
                     <Text className="font-inter text-[13px] font-bold text-info-700 dark:text-info-400">
-                      {translate('progressUx.remainingToNextLevel', { xp: remainingXp.toLocaleString(), level: (levelNumber ?? 0) + 1 })}
+                      {translate('progressUx.remainingToNextLevel', {
+                        xp: remainingXp.toLocaleString(getLanguage()),
+                        level: (levelNumber ?? 0) + 1,
+                      })}
                     </Text>
                   </View>
                 </View>
@@ -98,7 +116,9 @@ export function LevelProgressScreen() {
             </View>
 
             {/* What each next level pays, then how to earn the XP for it. */}
-            {roadmap.data && <LevelRoadmapSection roadmap={roadmap.data} />}
+            {roadmap.isLoading && <CardSkeleton rows={2} />}
+            {roadmap.isError && <SectionError onRetry={() => void roadmap.refetch()} />}
+            {!roadmap.isError && roadmap.data && <LevelRoadmapSection roadmap={roadmap.data} />}
             <EarnXpGuide />
 
             {/* Recent XP Events */}

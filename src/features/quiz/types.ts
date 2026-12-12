@@ -8,24 +8,24 @@ export type QuizStatus = 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED';
 
 export type QuizOutcome = 'UNCOMMITTED' | 'CORRECT' | 'INCORRECT';
 
-export type QuizErrorCode
-  = | 'INVALID_REQUEST'
-    | 'IDEMPOTENCY_KEY_REQUIRED'
-    | 'QUIZ_NOT_FOUND'
-    | 'QUESTION_ALREADY_CHECKED'
-    | 'MATCHING_LEFT_ALREADY_RESOLVED'
-    | 'MATCHING_TILE_ALREADY_MATCHED'
-    | 'QUIZ_NOT_IN_PROGRESS'
-    | 'QUIZ_HAS_UNRESOLVED_UNITS'
-    | 'QUIZ_NOT_FINISHED'
-    | 'TOPIC_TEMPLATE_NOT_CONFIGURED'
-    | 'SEMANTIC_ROLE_NOT_BOUND'
-    | 'SEMANTIC_ROLE_AMBIGUOUS'
-    | 'QUIZ_INSUFFICIENT_ELIGIBLE_ITEMS'
-    | 'NOT_ENOUGH_DISTINCT_ANSWERS'
-    | 'INVALID_OPTION'
-    | 'INVALID_MATCHING_PAIR'
-    | 'QUIZ_SESSION_EXPIRED';
+export type QuizErrorCode =
+  | 'INVALID_REQUEST'
+  | 'IDEMPOTENCY_KEY_REQUIRED'
+  | 'QUIZ_NOT_FOUND'
+  | 'QUESTION_ALREADY_CHECKED'
+  | 'MATCHING_LEFT_ALREADY_RESOLVED'
+  | 'MATCHING_TILE_ALREADY_MATCHED'
+  | 'QUIZ_NOT_IN_PROGRESS'
+  | 'QUIZ_HAS_UNRESOLVED_UNITS'
+  | 'QUIZ_NOT_FINISHED'
+  | 'TOPIC_TEMPLATE_NOT_CONFIGURED'
+  | 'SEMANTIC_ROLE_NOT_BOUND'
+  | 'SEMANTIC_ROLE_AMBIGUOUS'
+  | 'QUIZ_INSUFFICIENT_ELIGIBLE_ITEMS'
+  | 'NOT_ENOUGH_DISTINCT_ANSWERS'
+  | 'INVALID_OPTION'
+  | 'INVALID_MATCHING_PAIR'
+  | 'QUIZ_SESSION_EXPIRED';
 
 export type QuizErrorData = {
   requestedCount?: number;
@@ -61,12 +61,14 @@ export type QuizPlayQuestion = {
   questionId: number;
   position: number;
   prompt: string;
+  hint?: { meaning: string | null; pattern: string | null } | null;
   options: QuizPlayOption[];
   outcome: QuizOutcome;
   resolved: boolean;
 };
 
 export type QuizPlayLeftTile = {
+  matchedRightKey?: string | null;
   key: string;
   label: string;
   displayOrder: number;

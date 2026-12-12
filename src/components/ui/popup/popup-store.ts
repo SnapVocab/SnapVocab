@@ -7,12 +7,14 @@ export type PopupKind = 'success' | 'error' | 'info' | 'warning';
 
 export type PopupIcon = React.ComponentType<SvgProps & { size?: number }>;
 
-/** A short message after an action: closes by itself or on any tap. */
+/** A message after an action: a success closes by itself, an error or a notice stays until closed. */
 export type ToastPopup = {
   id: number;
   kind: Exclude<PopupKind, 'warning'>;
   title: string;
   message?: string;
+  /** Success only: a whole task is done (profile saved, password changed), not a quick repeated action. */
+  big?: boolean;
 };
 
 /** Same shape as React Native's Alert buttons, so call sites read the same. */
@@ -51,14 +53,19 @@ export const usePopupStore = create<PopupState>(() => ({ toast: null, dialogs: [
 let nextId = 1;
 
 /** A newer message replaces the one on screen. */
-export function showToast(kind: ToastPopup['kind'], title: string, message?: string) {
-  usePopupStore.setState({ toast: { id: nextId++, kind, title, message } });
+export function showToast(
+  kind: ToastPopup['kind'],
+  title: string,
+  options?: Pick<ToastPopup, 'message' | 'big'>,
+) {
+  usePopupStore.setState({ toast: { id: nextId++, kind, title, ...options } });
 }
 
 /** Without an id, closes whatever message is showing. */
 export function hideToast(id?: number) {
   usePopupStore.setState(state =>
-    state.toast && (id === undefined || state.toast.id === id) ? { toast: null } : state);
+    state.toast && (id === undefined || state.toast.id === id) ? { toast: null } : state,
+  );
 }
 
 export type DialogRequest = DialogOptions & {

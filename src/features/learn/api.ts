@@ -17,6 +17,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { syncBadges } from '@/features/badges/api';
 import { invalidateProgress } from '@/features/progress/api';
 import { invalidateStudy } from '@/features/study/api';
+import { MY_TEMPLATES_KEY } from '@/features/template-builder/api';
 import { client } from '@/lib/api';
 
 export type GetCollectionsParams = {
@@ -84,7 +85,7 @@ export function useCreateCollection() {
   const queryClient = useQueryClient();
 
   return useMutation<Collection, AxiosError<ApiResponse<unknown>>, UpdateCollectionDTO>({
-    mutationFn: async (data) => {
+    mutationFn: async data => {
       const response = await client<ApiResponse<Collection>>({
         url: '/api/collections',
         method: 'POST',
@@ -104,7 +105,7 @@ export function useDeleteCollection() {
   const queryClient = useQueryClient();
 
   return useMutation<void, AxiosError<ApiResponse<unknown>>, number>({
-    mutationFn: async (id) => {
+    mutationFn: async id => {
       await client({
         url: `/api/collections/${id}`,
         method: 'DELETE',
@@ -175,7 +176,7 @@ export function useInfiniteCollectionTopics(
       return response.data.data;
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage) => {
+    getNextPageParam: lastPage => {
       const { page, pages } = lastPage.meta;
       return page + 1 < pages ? page + 1 : undefined;
     },
@@ -203,9 +204,14 @@ export function useCreateTopic() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['collection-topics', variables.collectionId] });
-      queryClient.invalidateQueries({ queryKey: ['collection-topics', String(variables.collectionId)] });
+      queryClient.invalidateQueries({
+        queryKey: ['collection-topics', String(variables.collectionId)],
+      });
+      if (variables.data.activeTemplateId)
+        void queryClient.invalidateQueries({ queryKey: MY_TEMPLATES_KEY });
       // Every infinite topic list: the topic picker keys the collection id as a number, this mutation gets a string.
       queryClient.invalidateQueries({ queryKey: ['collection-topics-infinite'] });
+      queryClient.invalidateQueries({ queryKey: ['quiz-available-topics'] });
       queryClient.invalidateQueries({ queryKey: ['collections'] });
       void invalidateStudy(queryClient);
     },
@@ -232,6 +238,7 @@ export function useAddTopicItem() {
 
 /** Everything a new topic item changes: the topic's lists, counts, study queue, progress and badges. */
 export function invalidateAfterTopicItemAdded(queryClient: QueryClient, topicId: number | string) {
+  queryClient.invalidateQueries({ queryKey: ['quiz-available-topics'] });
   queryClient.invalidateQueries({ queryKey: ['topic-items', topicId] });
   queryClient.invalidateQueries({ queryKey: ['topic-items', String(topicId)] });
   queryClient.invalidateQueries({ queryKey: ['topic-items-cursor', topicId] });
@@ -280,13 +287,19 @@ export function useUpdateTopicItem() {
       return response.data.data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['topic-item', variables.topicId, variables.itemId] });
+      queryClient.invalidateQueries({
+        queryKey: ['topic-item', variables.topicId, variables.itemId],
+      });
       queryClient.invalidateQueries({ queryKey: ['topic-items', variables.topicId] });
       queryClient.invalidateQueries({ queryKey: ['topic-items', String(variables.topicId)] });
       queryClient.invalidateQueries({ queryKey: ['topic-items-cursor', variables.topicId] });
-      queryClient.invalidateQueries({ queryKey: ['topic-items-cursor', String(variables.topicId)] });
+      queryClient.invalidateQueries({
+        queryKey: ['topic-items-cursor', String(variables.topicId)],
+      });
       queryClient.invalidateQueries({ queryKey: ['topic-items-infinite', variables.topicId] });
-      queryClient.invalidateQueries({ queryKey: ['topic-items-infinite', String(variables.topicId)] });
+      queryClient.invalidateQueries({
+        queryKey: ['topic-items-infinite', String(variables.topicId)],
+      });
       queryClient.invalidateQueries({ queryKey: ['collections'] });
       void invalidateStudy(queryClient);
       queryClient.invalidateQueries({ queryKey: ['collection-topics'] });
@@ -305,13 +318,18 @@ export function useDeleteTopicItem() {
       });
     },
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['quiz-available-topics'] });
       queryClient.removeQueries({ queryKey: ['topic-item', variables.topicId, variables.itemId] });
       queryClient.invalidateQueries({ queryKey: ['topic-items', variables.topicId] });
       queryClient.invalidateQueries({ queryKey: ['topic-items', String(variables.topicId)] });
       queryClient.invalidateQueries({ queryKey: ['topic-items-cursor', variables.topicId] });
-      queryClient.invalidateQueries({ queryKey: ['topic-items-cursor', String(variables.topicId)] });
+      queryClient.invalidateQueries({
+        queryKey: ['topic-items-cursor', String(variables.topicId)],
+      });
       queryClient.invalidateQueries({ queryKey: ['topic-items-infinite', variables.topicId] });
-      queryClient.invalidateQueries({ queryKey: ['topic-items-infinite', String(variables.topicId)] });
+      queryClient.invalidateQueries({
+        queryKey: ['topic-items-infinite', String(variables.topicId)],
+      });
       queryClient.invalidateQueries({ queryKey: ['collections'] });
       void invalidateStudy(queryClient);
       queryClient.invalidateQueries({ queryKey: ['collection-topics'] });
@@ -351,7 +369,7 @@ export function useInfiniteTopicItems(topicId?: number | string | null, limit = 
       return response.data.data;
     },
     initialPageParam: null as number | null,
-    getNextPageParam: (lastPage) => {
+    getNextPageParam: lastPage => {
       if (!lastPage.hasNext || lastPage.nextCursor === null || lastPage.nextCursor === undefined) {
         return undefined;
       }

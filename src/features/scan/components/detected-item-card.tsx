@@ -1,10 +1,11 @@
 import type { ScanItem } from '../types';
 import { ActivityIndicator, Pressable } from 'react-native';
 import { Button, showErrorMessage, showSuccessMessage, Text, View } from '@/components/ui';
-import { CheckCircleIcon } from '@/components/ui/icons';
+import { CheckCircleIcon, ChevronRightIcon } from '@/components/ui/icons';
+import { useSurface } from '@/components/ui/surface';
 import { useSetMyWord } from '@/features/my-words/api';
 import { translate } from '@/lib/i18n';
-import { primaryIpa, RELIABILITY_COLORS, RELIABILITY_KEYS, translationFor } from '../display';
+import { primaryIpa, RELIABILITY_COLORS, RELIABILITY_KEYS } from '../display';
 
 /** Where one detected word stands on its way into the learner's topic. */
 export type ItemSaveState = 'idle' | 'saving' | 'saved' | 'duplicate' | 'needs_form' | 'error';
@@ -22,80 +23,88 @@ type Props = {
   onOpenForm: () => void;
 };
 
-export function DetectedItemCard({ item, color, selected, onPress, saveState, onSave, onOpenForm }: Props) {
+export function DetectedItemCard({
+  item,
+  color,
+  selected,
+  onPress,
+  saveState,
+  onSave,
+  onOpenForm,
+}: Props) {
+  const surface = useSurface();
   const reliabilityColor = RELIABILITY_COLORS[item.reliability];
   const word = item.word;
   const ipa = primaryIpa(word);
-  const meaning = translationFor(word);
   const title = word?.word ?? item.label;
 
   return (
-    <Pressable
-      onPress={onPress}
-      testID={`scan-item-${item.label}`}
-      // Only override when selected: an explicit `undefined` border colour renders black.
+    <View
       style={selected ? { borderColor: color } : undefined}
-      className="flex-row overflow-hidden rounded-3xl border-2 border-b-4 border-line bg-surface"
+      className="overflow-hidden rounded-2xl border border-line bg-surface"
     >
-      {/* Same colour as the box on the photo. */}
-      <View style={{ width: 6, backgroundColor: color }} />
-
-      <View className="flex-1 p-4">
-        <View className="flex-row items-start gap-3">
-          <Text
-            numberOfLines={2}
-            className="flex-1 font-nunito text-2xl/8 font-extrabold text-mascot-navy dark:text-white"
-          >
-            {title}
-          </Text>
-          <View
-            style={{ borderColor: `${reliabilityColor}66`, backgroundColor: `${reliabilityColor}1A` }}
-            className="mt-1 flex-row items-center gap-1.5 rounded-full border px-2.5 py-1"
-          >
-            <View style={{ backgroundColor: reliabilityColor }} className="size-2 rounded-full" />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={translate('scan.result.open_meanings')}
+        onPress={onPress}
+        testID={`scan-item-${item.label}`}
+        className="min-h-12 flex-row items-center gap-3 px-4 py-3 active:bg-pressed"
+      >
+        <View style={{ backgroundColor: color }} className="size-2.5 rounded-full" />
+        <View className="flex-1 gap-1">
+          <Text className="font-nunito text-xl font-extrabold text-foreground">{title}</Text>
+          {ipa && <Text className="text-sm text-neutral-600 dark:text-neutral-300">{ipa}</Text>}
+          <View className="flex-row items-center gap-1.5">
+            <View style={{ backgroundColor: reliabilityColor }} className="size-1.5 rounded-full" />
             <Text
-              className="text-[10px] font-extrabold tracking-wide text-neutral-700 uppercase dark:text-neutral-200"
+              className="text-xs text-neutral-600 dark:text-neutral-300"
               tx={RELIABILITY_KEYS[item.reliability]}
             />
           </View>
+          {!word && (
+            <Text
+              className="text-xs text-neutral-600 dark:text-neutral-300"
+              tx="scan.result.not_in_dictionary"
+            />
+          )}
         </View>
-
-        {title.toLowerCase() !== item.label.toLowerCase() && (
-          <Text className="text-xs text-neutral-400">{item.label}</Text>
+        <ChevronRightIcon width={18} height={18} color={surface.textMuted} />
+      </Pressable>
+      <View className="gap-1 border-t border-line px-4 pb-2 pt-3">
+        {word?.wordId ? (
+          <SaveAction
+            state={saveState}
+            onSave={onSave}
+            onOpenForm={onOpenForm}
+            label={item.label}
+          />
+        ) : (
+          <Button
+            tx="scan.result.fill_manually"
+            variant="white"
+            onPress={onOpenForm}
+            testID={`scan-item-form-${item.label}`}
+            className="h-auto min-h-12 py-2.5"
+            textClassName="shrink"
+          />
         )}
-
-        {word
-          ? (
-              <View className="mt-1 flex-row flex-wrap items-center">
-                {ipa && <Text className="mr-2 text-[15px] text-neutral-500">{ipa}</Text>}
-                {meaning && (
-                  <Text className="text-[15px] font-bold text-neutral-800 dark:text-neutral-100">{meaning}</Text>
-                )}
-              </View>
-            )
-          : <Text className="mt-1 text-[13px] font-medium text-danger-500" tx="scan.result.not_in_dictionary" />}
-
-        <View className="mt-3 gap-2">
-          {word?.wordId
-            ? <SaveAction state={saveState} onSave={onSave} onOpenForm={onOpenForm} label={item.label} />
-            : (
-                <Button
-                  tx="scan.result.fill_manually"
-                  variant="white"
-                  onPress={onOpenForm}
-                  testID={`scan-item-form-${item.label}`}
-                  className="h-auto min-h-12 py-2.5"
-                  textClassName="shrink"
-                />
-              )}
-          {word?.wordId ? <MyWordsLink wordId={word.wordId} saved={word.inMyVocabulary} /> : null}
-        </View>
+        {word?.wordId ? <MyWordsLink wordId={word.wordId} saved={word.inMyVocabulary} /> : null}
       </View>
-    </Pressable>
+    </View>
   );
 }
 
-function SaveAction({ state, onSave, onOpenForm, label }: { state: ItemSaveState; onSave: () => void; onOpenForm: () => void; label: string }) {
+function SaveAction({
+  state,
+  onSave,
+  onOpenForm,
+  label,
+}: {
+  state: ItemSaveState;
+  onSave: () => void;
+  onOpenForm: () => void;
+  label: string;
+}) {
   if (state === 'saved' || state === 'duplicate') {
     return (
       <View
@@ -114,7 +123,10 @@ function SaveAction({ state, onSave, onOpenForm, label }: { state: ItemSaveState
   if (state === 'needs_form') {
     return (
       <View className="gap-1.5">
-        <Text className="text-xs text-neutral-600 dark:text-neutral-300" tx="scan.result.needs_form_hint" />
+        <Text
+          className="text-xs text-neutral-600 dark:text-neutral-300"
+          tx="scan.result.needs_form_hint"
+        />
         <Button
           tx="scan.result.fill_manually"
           variant="white"
@@ -128,10 +140,15 @@ function SaveAction({ state, onSave, onOpenForm, label }: { state: ItemSaveState
   }
   return (
     <View className="gap-1.5">
-      {state === 'error' && <Text className="text-xs text-danger-600 dark:text-danger-400" tx="scan.result.save_error" />}
+      {state === 'error' && (
+        <Text
+          className="text-xs text-danger-600 dark:text-danger-400"
+          tx="scan.result.save_error"
+        />
+      )}
       <Button
         tx={state === 'error' ? 'scan.result.retry_save' : 'scan.result.add_to_topic'}
-        variant="primary"
+        variant="white"
         loading={state === 'saving'}
         onPress={onSave}
         testID={`scan-item-save-${label}`}
@@ -150,11 +167,17 @@ function MyWordsLink({ wordId, saved }: { wordId: number; saved: boolean }) {
       accessibilityRole="button"
       disabled={mutation.isPending}
       hitSlop={6}
-      onPress={() => mutation.mutate({ wordId, saved: !saved }, {
-        onSuccess: () => showSuccessMessage(translate(saved ? 'my_words.removed' : 'my_words.saved')),
-        onError: () => showErrorMessage(translate('my_words.save_error')),
-      })}
-      className="min-h-10 flex-row items-center justify-center gap-2 self-center px-2"
+      onPress={() =>
+        mutation.mutate(
+          { wordId, saved: !saved },
+          {
+            onSuccess: () =>
+              showSuccessMessage(translate(saved ? 'my_words.removed' : 'my_words.saved')),
+            onError: () => showErrorMessage(translate('my_words.save_error')),
+          },
+        )
+      }
+      className="min-h-12 flex-row items-center justify-center gap-2 self-center px-2 active:opacity-70"
     >
       {mutation.isPending && <ActivityIndicator size="small" />}
       <Text

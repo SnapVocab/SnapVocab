@@ -1,4 +1,10 @@
-import type { CreateQuizRequest, QuizHistorySummaryResponse, QuizMode, QuizPlayDTO, QuizStatus } from './types';
+import type {
+  CreateQuizRequest,
+  QuizHistorySummaryResponse,
+  QuizMode,
+  QuizPlayDTO,
+  QuizStatus,
+} from './types';
 
 export * from './utils/idempotency';
 
@@ -10,8 +16,7 @@ export type HistoryFilterMode = 'ALL' | QuizMode;
  */
 export function formatQuizDuration(durationSeconds?: number | null): string {
   const total = Math.floor(durationSeconds ?? 0);
-  if (!Number.isFinite(total) || total <= 0)
-    return '00:00';
+  if (!Number.isFinite(total) || total <= 0) return '00:00';
   const pad = (n: number) => n.toString().padStart(2, '0');
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
@@ -45,12 +50,12 @@ const RESYNC_CODES = new Set([
  * - UNCONFIRMED: no response or 5xx — the server may have committed; only the SAME request with
  *   the SAME key may be retried, otherwise the replayed grading would not match the shown answer.
  */
-export function classifyQuizError(error: unknown): 'EXPIRED' | 'RESYNC' | 'REJECTED' | 'UNCONFIRMED' {
+export function classifyQuizError(
+  error: unknown,
+): 'EXPIRED' | 'RESYNC' | 'REJECTED' | 'UNCONFIRMED' {
   const response = (error as QuizApiError)?.response;
-  if (response?.data?.error === 'QUIZ_SESSION_EXPIRED')
-    return 'EXPIRED';
-  if (response?.data?.error && RESYNC_CODES.has(response.data.error))
-    return 'RESYNC';
+  if (response?.data?.error === 'QUIZ_SESSION_EXPIRED') return 'EXPIRED';
+  if (response?.data?.error && RESYNC_CODES.has(response.data.error)) return 'RESYNC';
   return response?.status && response.status < 500 ? 'REJECTED' : 'UNCONFIRMED';
 }
 
@@ -67,20 +72,17 @@ export function isQuizFullyResolved(quiz: QuizPlayDTO): boolean {
 }
 
 export function formatQuizSubmittedDate(submittedAt?: string | null): string {
-  if (!submittedAt)
-    return '';
+  if (!submittedAt) return '';
   try {
     const date = new Date(submittedAt);
-    if (Number.isNaN(date.getTime()))
-      return '';
+    if (Number.isNaN(date.getTime())) return '';
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
     return `${hours}:${minutes} · ${day}/${month}/${year}`;
-  }
-  catch {
+  } catch {
     return '';
   }
 }
@@ -90,8 +92,7 @@ export function formatQuizSubmittedDate(submittedAt?: string | null): string {
  * Handles both double ratio (0..1) from Quiz v2 and legacy bps (0..10000).
  */
 export function formatQuizAccuracy(accuracy?: number | null): number {
-  if (accuracy === undefined || accuracy === null)
-    return 0;
+  if (accuracy === undefined || accuracy === null) return 0;
   if (accuracy <= 1) {
     return Math.round(accuracy * 100);
   }
@@ -103,8 +104,7 @@ export function formatQuizAccuracy(accuracy?: number | null): number {
  * already turned anything past its 24h TTL into EXPIRED, which offers nothing.
  */
 export function quizHistoryAction(status: QuizStatus): 'RESUME' | 'REVIEW' | 'NONE' {
-  if (status === 'EXPIRED')
-    return 'NONE';
+  if (status === 'EXPIRED' || status === 'CANCELLED') return 'NONE';
   return status === 'IN_PROGRESS' ? 'RESUME' : 'REVIEW';
 }
 
@@ -117,10 +117,12 @@ export function findResumableQuiz(
   items: QuizHistorySummaryResponse[],
   request: CreateQuizRequest,
 ): QuizHistorySummaryResponse | undefined {
-  return items.find(item =>
-    item.status === 'IN_PROGRESS'
-    && item.topicId === request.topicId
-    && item.mode === request.mode
-    && (item.direction ?? null) === (request.direction ?? null)
-    && item.questionCount === request.requestedCount);
+  return items.find(
+    item =>
+      item.status === 'IN_PROGRESS' &&
+      item.topicId === request.topicId &&
+      item.mode === request.mode &&
+      (item.direction ?? null) === (request.direction ?? null) &&
+      item.questionCount === request.requestedCount,
+  );
 }

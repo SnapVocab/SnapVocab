@@ -5,17 +5,25 @@ import * as React from 'react';
 import { showDialog, showErrorMessage, showSuccessMessage } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/use-auth-store';
 import { translate } from '@/lib/i18n/utils';
-import { useCreateTemplate, useForkTopicSchema, useMyTemplates, useSetActiveTemplate, useUpdateTemplate } from './api';
+import {
+  useCreateTemplate,
+  useForkTopicSchema,
+  useMyTemplates,
+  useSetActiveTemplate,
+  useUpdateTemplate,
+} from './api';
 import { builderSectionsToTemplateElements } from './mappers';
 import { useTemplateBuilderStore } from './use-template-builder-store';
 
 function summarizeSections(sections: BuilderSection[], fallback: string) {
-  return sections
-    .flatMap(s => s.fields)
-    .map(f => f.fieldLabel)
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(', ') || fallback;
+  return (
+    sections
+      .flatMap(s => s.fields)
+      .map(f => f.fieldLabel)
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(', ') || fallback
+  );
 }
 
 type Params = {
@@ -35,14 +43,22 @@ type Params = {
  * Saving in Template Builder (template library): "Cập nhật mẫu này" rewrites the learner's own template for every
  * topic using it; "Lưu thành mẫu mới" adds one to "Mẫu thẻ của tôi" and leaves the current one alone.
  */
-export function useSaveTemplate({ topicId, templateId, forCreateTopic, fullSchema, topicSchema, schemaId, loadedTemplate }: Params) {
+export function useSaveTemplate({
+  topicId,
+  templateId,
+  forCreateTopic,
+  fullSchema,
+  topicSchema,
+  schemaId,
+  loadedTemplate,
+}: Params) {
   const router = useRouter();
   const userId = useAuthStore(s => s.user?.id);
   const frontSections = useTemplateBuilderStore(s => s.frontSections);
   const backSections = useTemplateBuilderStore(s => s.backSections);
   const isDirty = useTemplateBuilderStore(s => s.isDirty);
   const setSavedCustomTemplate = useTemplateBuilderStore(s => s.setSavedCustomTemplate);
-  const markSaved = useTemplateBuilderStore(s => s.markSaved);
+  const reset = useTemplateBuilderStore(s => s.reset);
 
   const forkMutation = useForkTopicSchema();
   const createTemplateMutation = useCreateTemplate();
@@ -50,8 +66,13 @@ export function useSaveTemplate({ topicId, templateId, forCreateTopic, fullSchem
   const setActiveTemplateMutation = useSetActiveTemplate();
 
   // "Cập nhật mẫu này" only for a template of the learner's own schema; a system one is saved as new.
-  const ownsSchema = !!fullSchema && !fullSchema.isSystem && fullSchema.userId != null && fullSchema.userId === userId;
-  const editingOwnTemplate = ownsSchema && templateId !== undefined && loadedTemplate?.id === templateId;
+  const ownsSchema =
+    !!fullSchema &&
+    !fullSchema.isSystem &&
+    fullSchema.userId != null &&
+    fullSchema.userId === userId;
+  const editingOwnTemplate =
+    ownsSchema && templateId !== undefined && loadedTemplate?.id === templateId;
   const myTemplates = useMyTemplates(editingOwnTemplate);
   const usageCount = myTemplates.data?.find(item => item.id === templateId)?.usageCount ?? 0;
   const [open, setOpen] = React.useState(false);
@@ -66,10 +87,22 @@ export function useSaveTemplate({ topicId, templateId, forCreateTopic, fullSchem
       navigation.dispatch(data.action);
       return;
     }
-    showDialog({ title: translate('learn.add_word.discard_title'), message: translate('template_builder.discard_body'), buttons: [
-      { text: translate('template_builder.keep_editing'), style: 'cancel' },
-      { text: translate('learn.add_word.discard'), style: 'destructive', onPress: () => navigation.dispatch(data.action) },
-    ] });
+    showDialog({
+      title: translate('learn.add_word.discard_title'),
+      message: translate('template_builder.discard_body'),
+      buttons: [
+        { text: translate('template_builder.keep_editing'), style: 'cancel' },
+        {
+          text: translate('learn.add_word.discard'),
+          style: 'destructive',
+          onPress: () => {
+            leaving.current = true;
+            reset();
+            navigation.dispatch(data.action);
+          },
+        },
+      ],
+    });
   });
 
   const elements = () => builderSectionsToTemplateElements(frontSections, backSections);
@@ -83,43 +116,58 @@ export function useSaveTemplate({ topicId, templateId, forCreateTopic, fullSchem
   };
 
   const offerToCreateTopic = (saved: { schemaId: number; id: number; name: string }) => {
-    if (!forCreateTopic)
-      return;
+    if (!forCreateTopic) return;
     setSavedCustomTemplate({
       schemaId: saved.schemaId,
       templateId: saved.id,
       name: saved.name,
-      frontSummary: summarizeSections(frontSections, translate('learn.create_topic.layout_front_value')),
-      backSummary: summarizeSections(backSections, translate('learn.create_topic.layout_back_value')),
+      frontSummary: summarizeSections(
+        frontSections,
+        translate('learn.create_topic.layout_front_value'),
+      ),
+      backSummary: summarizeSections(
+        backSections,
+        translate('learn.create_topic.layout_back_value'),
+      ),
     });
   };
 
-  const finish = (messageTx: 'template_builder.save_sheet.updated' | 'template_builder.save_sheet.created') => {
-    markSaved();
+  const finish = (
+    messageTx: 'template_builder.save_sheet.updated' | 'template_builder.save_sheet.created',
+  ) => {
+    reset();
     setOpen(false);
-    showSuccessMessage(translate(messageTx));
+    showSuccessMessage(translate(messageTx), { big: true });
     leaving.current = true;
     router.back();
   };
 
   const fail = (error: any) => {
     const code = error?.response?.data?.error;
-    showErrorMessage(translate(code === 'TEMPLATE_IN_USE' ? 'template_builder.library.in_use' : 'template_builder.save_sheet.error'));
+    showErrorMessage(
+      translate(
+        code === 'TEMPLATE_IN_USE'
+          ? 'template_builder.library.in_use'
+          : 'template_builder.save_sheet.error',
+      ),
+    );
   };
 
   const update = async (name: string) => {
-    if (!fullSchema || templateId === undefined)
-      return;
+    if (!fullSchema || templateId === undefined) return;
     setSaving('update');
     try {
-      const updated = await updateTemplateMutation.mutateAsync({ schemaId: fullSchema.id, templateId, name, elements: elements() });
+      const updated = await updateTemplateMutation.mutateAsync({
+        schemaId: fullSchema.id,
+        templateId,
+        name,
+        elements: elements(),
+      });
       offerToCreateTopic(updated);
       finish('template_builder.save_sheet.updated');
-    }
-    catch (error) {
+    } catch (error) {
       fail(error);
-    }
-    finally {
+    } finally {
       setSaving(null);
     }
   };
@@ -128,26 +176,30 @@ export function useSaveTemplate({ topicId, templateId, forCreateTopic, fullSchem
     setSaving('new');
     try {
       let targetSchemaId = schemaId;
+      let sourceTemplateId = loadedTemplate?.id;
       // A topic's layout must live on the topic's schema: a shared one is forked for this topic first.
       if (topicId && topicSchema?.shared) {
         const forked = await forkMutation.mutateAsync({ topicId });
         targetSchemaId = forked.schemaId;
+        sourceTemplateId = forked.activeTemplateId ?? undefined;
       }
       if (!targetSchemaId) {
         showErrorMessage(translate('template_builder.save_sheet.error'));
         return;
       }
       // A system schema lands in the learner's single personal copy of it (server side).
-      const created = await createTemplateMutation.mutateAsync({ schemaId: targetSchemaId, name, elements: elements() });
-      if (topicId)
-        await setActiveTemplateMutation.mutateAsync({ topicId, templateId: created.id });
+      const created = await createTemplateMutation.mutateAsync({
+        schemaId: targetSchemaId,
+        sourceTemplateId,
+        name,
+        elements: elements(),
+      });
+      if (topicId) await setActiveTemplateMutation.mutateAsync({ topicId, templateId: created.id });
       offerToCreateTopic(created);
       finish('template_builder.save_sheet.created');
-    }
-    catch (error) {
+    } catch (error) {
       fail(error);
-    }
-    finally {
+    } finally {
       setSaving(null);
     }
   };
@@ -157,7 +209,7 @@ export function useSaveTemplate({ topicId, templateId, forCreateTopic, fullSchem
     saving,
     modal: {
       visible: open,
-      initialName: editingOwnTemplate ? loadedTemplate?.name ?? '' : '',
+      initialName: editingOwnTemplate ? (loadedTemplate?.name ?? '') : '',
       update: editingOwnTemplate ? { usageCount } : undefined,
       saving,
       onUpdate: (name: string) => void update(name),

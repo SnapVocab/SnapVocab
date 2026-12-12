@@ -7,7 +7,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { BackButton, BouncingDots, Button, Pressable, SafeAreaView, showDialog, Text } from '@/components/ui';
+import {
+  BackButton,
+  BouncingDots,
+  Button,
+  Pressable,
+  SafeAreaView,
+  showDialog,
+  Text,
+} from '@/components/ui';
 import { FlameIcon, MicIcon, RotateCwIcon } from '@/components/ui/icons';
 import { Snapy } from '@/components/ui/snapy';
 import { useColorMode, useSurface } from '@/components/ui/surface';
@@ -18,6 +26,7 @@ import { invalidateProgress, useStreak } from '@/features/progress';
 import { PronunciationQuickSheet } from '@/features/pronunciation/components/pronunciation-quick-sheet';
 import { generateIdempotencyKey } from '@/features/quiz/utils/idempotency';
 import { useSchema, useTopicSchema } from '@/features/template-builder/api';
+import { selectTemplate } from '@/features/template-builder/select-template';
 import { translate } from '@/lib/i18n';
 import { invalidateStudy, useStudyQueue, useStudyToday, useSubmitStudyRating } from './api';
 import { MnemonicSheet } from './components/mnemonic-sheet';
@@ -74,18 +83,19 @@ function CardPronounceButton({
 }) {
   const surface = useSurface();
   const display = extractTopicItemDisplay(card.item);
-  if (!display.word || display.word === '—')
-    return null;
+  if (!display.word || display.word === '—') return null;
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => onPractice({
-        text: display.word,
-        ipa: display.phonetic,
-        meaningVi: display.translation,
-        itemType: display.word.includes(' ') ? 'SENTENCE' : 'WORD',
-      })}
+      onPress={() =>
+        onPractice({
+          text: display.word,
+          ipa: display.phonetic,
+          meaningVi: display.translation,
+          itemType: display.word.includes(' ') ? 'SENTENCE' : 'WORD',
+        })
+      }
       className="mt-1 mb-4 min-h-11 flex-row items-center justify-center gap-2 self-center rounded-full border border-line bg-surface-raised px-4 py-2 active:bg-pressed"
     >
       <MicIcon width={16} height={16} color={surface.action} />
@@ -117,7 +127,12 @@ function StudyEmptyState({
         <Text className="mt-2 max-w-sm text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
           {translate('learn.today.empty_desc')}
         </Text>
-        <Button className="mt-6 px-8" label={translate('learn.today.cta_explore')} variant="primary" onPress={onExplore} />
+        <Button
+          className="mt-6 px-8"
+          label={translate('learn.today.cta_explore')}
+          variant="primary"
+          onPress={onExplore}
+        />
       </View>
     );
   }
@@ -130,7 +145,12 @@ function StudyEmptyState({
       <Text className="mt-2 max-w-sm text-center font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
         {translate(isToday ? 'learn.session.empty_today_desc' : 'learn.session.empty_scope_desc')}
       </Text>
-      <Button className="mt-6 px-8" label={translate('learn.session.done')} variant="primary" onPress={onDone} />
+      <Button
+        className="mt-6 px-8"
+        label={translate('learn.session.done')}
+        variant="primary"
+        onPress={onDone}
+      />
     </View>
   );
 }
@@ -169,10 +189,13 @@ export function StudySessionScreen() {
   const [pronTarget, setPronTarget] = React.useState<PracticeTarget | null>(null);
 
   // Learn and Home refresh once when the learner leaves, not after every card.
-  React.useEffect(() => () => {
-    void invalidateStudy(queryClient);
-    void invalidateProgress(queryClient);
-  }, [queryClient]);
+  React.useEffect(
+    () => () => {
+      void invalidateStudy(queryClient);
+      void invalidateProgress(queryClient);
+    },
+    [queryClient],
+  );
 
   const allCards = queueQuery.data?.cards ?? [];
   const cards = allCards.filter(card => !removedCardIds.has(card.item.topicItemId));
@@ -184,16 +207,14 @@ export function StudySessionScreen() {
 
   // At the end, today's numbers decide whether to offer the next session.
   React.useEffect(() => {
-    if (finished)
-      void invalidateStudy(queryClient);
+    if (finished) void invalidateStudy(queryClient);
   }, [finished, queryClient]);
 
-  const { data: topicSchema, isLoading: isTopicSchemaLoading } = useTopicSchema(currentCard?.topicId);
-  const { data: fullSchema, isLoading: isFullSchemaLoading } = useSchema(topicSchema?.schemaId);
-  const template = React.useMemo(
-    () => fullSchema?.templates?.find(item => item.isDefault) ?? fullSchema?.templates?.[0],
-    [fullSchema],
+  const { data: topicSchema, isLoading: isTopicSchemaLoading } = useTopicSchema(
+    currentCard?.topicId,
   );
+  const { data: fullSchema, isLoading: isFullSchemaLoading } = useSchema(topicSchema?.schemaId);
+  const template = selectTemplate(fullSchema?.templates, topicSchema?.activeTemplateId);
 
   const dropCard = (topicItemId: number) => {
     setRemovedCardIds(previous => new Set(previous).add(topicItemId));
@@ -201,14 +222,18 @@ export function StudySessionScreen() {
   };
 
   const handleRate = async (rating: FsrsRating) => {
-    if (!currentCard || submitRating.isPending)
-      return;
+    if (!currentCard || submitRating.isPending) return;
     const topicItemId = currentCard.item.topicItemId;
     // One key per card on screen: tapping again after a lost response replays the rating the server already took.
     if (ratingKey.current?.topicItemId !== topicItemId)
       ratingKey.current = { topicItemId, key: generateIdempotencyKey() };
     try {
-      const result = await submitRating.mutateAsync({ ...scope, topicItemId, rating, idempotencyKey: ratingKey.current.key });
+      const result = await submitRating.mutateAsync({
+        ...scope,
+        topicItemId,
+        rating,
+        idempotencyKey: ratingKey.current.key,
+      });
       mnemonics.onRated(currentCard, result);
       setStats(s => ({
         reviewed: s.reviewed + 1,
@@ -216,15 +241,21 @@ export function StudySessionScreen() {
         xp: s.xp + result.xpAwarded,
       }));
       dropCard(topicItemId);
-    }
-    catch (error: any) {
+    } catch (error: any) {
       if (error?.response?.data?.error === 'DAILY_QUOTA_REACHED') {
         // A collection's allowance may have changed on another topic or device.
-        showDialog({ title: translate('study_limits.quota_title'), message: translate('study_limits.quota_desc'), kind: 'warning' });
+        showDialog({
+          title: translate('study_limits.quota_title'),
+          message: translate('study_limits.quota_desc'),
+          kind: 'warning',
+        });
         dropCard(topicItemId);
-      }
-      else {
-        showDialog({ title: translate('learn.session.save_error_title'), message: translate('learn.session.save_error_desc'), kind: 'error' });
+      } else {
+        showDialog({
+          title: translate('learn.session.save_error_title'),
+          message: translate('learn.session.save_error_desc'),
+          kind: 'error',
+        });
       }
     }
   };
@@ -272,7 +303,12 @@ export function StudySessionScreen() {
         <Text className="mt-4 text-center font-nunito text-lg font-black text-mascot-navy dark:text-white">
           {translate('learn.session.queue_error')}
         </Text>
-        <Button className="mt-5 px-6" label={translate('learn.session.retry')} variant="primary" onPress={() => void queueQuery.refetch()} />
+        <Button
+          className="mt-5 px-6"
+          label={translate('learn.session.retry')}
+          variant="primary"
+          onPress={() => void queueQuery.refetch()}
+        />
       </SafeAreaView>
     );
   }
@@ -287,7 +323,10 @@ export function StudySessionScreen() {
         <View className="flex-row items-center gap-3">
           <BackButton onPress={() => router.back()} className="mr-0.5" />
           <View className="flex-1">
-            <Text className="font-nunito text-lg font-black text-mascot-navy dark:text-white" numberOfLines={1}>
+            <Text
+              className="font-nunito text-lg font-black text-mascot-navy dark:text-white"
+              numberOfLines={1}
+            >
               {title}
             </Text>
             {total > 0 && (
@@ -298,15 +337,23 @@ export function StudySessionScreen() {
           </View>
           {/* design.md §10.3: the streak stays visible during a session. */}
           {streak !== undefined && (
-            <View className="flex-row items-center gap-1" accessibilityLabel={translate('learn.session.streak', { count: streak })}>
+            <View
+              className="flex-row items-center gap-1"
+              accessibilityLabel={translate('learn.session.streak', { count: streak })}
+            >
               <FlameIcon color="#F97316" width={18} height={18} />
-              <Text className="font-nunito text-sm font-black text-mascot-navy dark:text-white">{streak}</Text>
+              <Text className="font-nunito text-sm font-black text-mascot-navy dark:text-white">
+                {streak}
+              </Text>
             </View>
           )}
         </View>
         {total > 0 && (
           <View className="mt-3 h-3 overflow-hidden rounded-full border border-emerald-100 bg-emerald-50 dark:border-emerald-900 dark:bg-neutral-800">
-            <View className="h-full rounded-full bg-emerald-500" style={{ width: `${(done / total) * 100}%` }} />
+            <View
+              className="h-full rounded-full bg-emerald-500"
+              style={{ width: `${(done / total) * 100}%` }}
+            />
           </View>
         )}
       </View>
@@ -319,113 +366,115 @@ export function StudySessionScreen() {
         />
       )}
 
-      {currentCard
-        ? (
-            <>
-              <View className="flex-1 justify-center px-4 py-3">
-                {isToday && (
-                  <Text className="mb-2 font-inter text-xs font-bold text-neutral-400" numberOfLines={1}>
-                    {currentCard.collectionName}
-                  </Text>
-                )}
-                {schemaLoading
-                  ? (
-                      <View className="items-center py-12">
-                        <ActivityIndicator color="#16A34A" />
-                      </View>
-                    )
-                  : frameUrl
-                    ? (
-                        <View className="flex-1 justify-center" onLayout={e => setFrameAreaHeight(e.nativeEvent.layout.height)}>
-                          {frameAreaHeight > 0 && (
-                            <DynamicCardRenderer
-                              key={currentCard.item.topicItemId}
-                              template={template}
-                              schema={topicSchema || fullSchema}
-                              data={currentCard.item}
-                              side={side}
-                              onFlip={setSide}
-                              isInteractive
-                              minHeight={400}
-                              frameUrl={frameUrl}
-                              maxHeight={frameAreaHeight}
-                              onFrameError={onFrameError}
-                            />
-                          )}
-                        </View>
-                      )
-                    : (
-                        <DynamicCardRenderer
-                          key={currentCard.item.topicItemId}
-                          template={template}
-                          schema={topicSchema || fullSchema}
-                          data={currentCard.item}
-                          side={side}
-                          onFlip={setSide}
-                          isInteractive
-                          minHeight={400}
-                        />
-                      )}
-                {side === 'FRONT' && !schemaLoading && (
-                  <Pressable
-                    onPress={() => setSide('BACK')}
-                    className="mt-3 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-emerald-200 border-b-emerald-400 bg-emerald-50 py-3.5 active:translate-y-px dark:border-emerald-900 dark:border-b-emerald-950 dark:bg-emerald-950/50"
-                  >
-                    <RotateCwIcon width={17} height={17} color="#64748B" />
-                    <Text className="font-nunito font-black text-emerald-800 dark:text-emerald-200">
-                      {translate('learn.session.show_answer')}
-                    </Text>
-                  </Pressable>
+      {currentCard ? (
+        <>
+          <View className="flex-1 justify-center px-4 py-3">
+            {isToday && (
+              <Text
+                className="mb-2 font-inter text-xs font-bold text-neutral-400"
+                numberOfLines={1}
+              >
+                {currentCard.collectionName}
+              </Text>
+            )}
+            {schemaLoading ? (
+              <View className="items-center py-12">
+                <ActivityIndicator color="#16A34A" />
+              </View>
+            ) : frameUrl ? (
+              <View
+                className="flex-1 justify-center"
+                onLayout={e => setFrameAreaHeight(e.nativeEvent.layout.height)}
+              >
+                {frameAreaHeight > 0 && (
+                  <DynamicCardRenderer
+                    key={currentCard.item.topicItemId}
+                    template={template}
+                    schema={topicSchema || fullSchema}
+                    data={currentCard.item}
+                    side={side}
+                    onFlip={setSide}
+                    isInteractive
+                    minHeight={400}
+                    frameUrl={frameUrl}
+                    maxHeight={frameAreaHeight}
+                    onFrameError={onFrameError}
+                  />
                 )}
               </View>
-              <View className="bg-surface px-4 pt-3 pb-5">
-                {side === 'BACK'
-                  ? (
-                      <>
-                        <CardPronounceButton
-                          card={currentCard}
-                          onPractice={(target) => {
-                            setPronTarget(target);
-                            pronSheetRef.current?.present();
-                          }}
-                        />
-                        <CardMnemonic card={currentCard} mnemonics={mnemonics} />
-                        <StudyRatingControls
-                          isPending={submitRating.isPending}
-                          onRate={handleRate}
-                          showGuide={showRatingGuide}
-                          onToggleGuide={() => setShowRatingGuide(value => !value)}
-                        />
-                      </>
-                    )
-                  : (
-                      <Text className="text-center font-inter text-xs font-semibold text-neutral-400">
-                        {translate('learn.session.rate_prompt')}
-                      </Text>
-                    )}
-              </View>
-            </>
-          )
-        : finished
-          ? (
-              <SessionSummary
-                stats={stats}
-                next={isToday
-                  ? (today.isFetching ? 0 : today.data?.sessionCount ?? 0)
-                  // Scoped queues carry no totals: a full session means there may be more.
-                  : (stats.reviewed >= (queueQuery.data?.limit ?? Infinity) ? -1 : 0)}
-                onNext={startNextSession}
-                onDone={() => router.back()}
-              />
-            )
-          : (
-              <StudyEmptyState
-                noLibrary={noLibrary}
-                isToday={isToday}
-                onExplore={() => router.replace(EXPLORE_HREF)}
-                onDone={() => router.back()}
+            ) : (
+              <DynamicCardRenderer
+                key={currentCard.item.topicItemId}
+                template={template}
+                schema={topicSchema || fullSchema}
+                data={currentCard.item}
+                side={side}
+                onFlip={setSide}
+                isInteractive
+                minHeight={400}
               />
             )}
+            {side === 'FRONT' && !schemaLoading && (
+              <Pressable
+                onPress={() => setSide('BACK')}
+                className="mt-3 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-emerald-200 border-b-emerald-400 bg-emerald-50 py-3.5 active:translate-y-px dark:border-emerald-900 dark:border-b-emerald-950 dark:bg-emerald-950/50"
+              >
+                <RotateCwIcon width={17} height={17} color="#64748B" />
+                <Text className="font-nunito font-black text-emerald-800 dark:text-emerald-200">
+                  {translate('learn.session.show_answer')}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+          <View className="bg-surface px-4 pt-3 pb-5">
+            {side === 'BACK' ? (
+              <>
+                <CardPronounceButton
+                  card={currentCard}
+                  onPractice={target => {
+                    setPronTarget(target);
+                    pronSheetRef.current?.present();
+                  }}
+                />
+                <CardMnemonic card={currentCard} mnemonics={mnemonics} />
+                <StudyRatingControls
+                  isPending={submitRating.isPending}
+                  onRate={handleRate}
+                  showGuide={showRatingGuide}
+                  onToggleGuide={() => setShowRatingGuide(value => !value)}
+                />
+              </>
+            ) : (
+              <Text className="text-center font-inter text-xs font-semibold text-neutral-400">
+                {translate('learn.session.rate_prompt')}
+              </Text>
+            )}
+          </View>
+        </>
+      ) : finished ? (
+        <SessionSummary
+          stats={stats}
+          next={
+            isToday
+              ? today.isFetching
+                ? 0
+                : (today.data?.sessionCount ?? 0)
+              : // Scoped queues carry no totals: a full session means there may be more.
+                stats.reviewed >= (queueQuery.data?.limit ?? Infinity)
+                ? -1
+                : 0
+          }
+          onNext={startNextSession}
+          onDone={() => router.back()}
+        />
+      ) : (
+        <StudyEmptyState
+          noLibrary={noLibrary}
+          isToday={isToday}
+          onExplore={() => router.replace(EXPLORE_HREF)}
+          onDone={() => router.back()}
+        />
+      )}
       <MnemonicSheet {...mnemonics.sheet} />
       <PronunciationQuickSheet
         ref={pronSheetRef}
@@ -466,31 +515,50 @@ function SessionSummary({ stats, next, onNext, onDone }: SummaryProps) {
         </Text>
       )}
       <View className="mt-6 w-full max-w-sm gap-2">
-        {next !== 0
-          ? (
-              <>
-                <Button
-                  label={next > 0 ? translate('learn.session.next_count', { count: next }) : translate('learn.session.next')}
-                  variant="primary"
-                  onPress={onNext}
-                />
-                <Button label={translate('learn.session.back_to_learn')} variant="ghost" onPress={onDone} />
-              </>
-            )
-          : <Button label={translate('learn.session.done')} variant="primary" onPress={onDone} />}
+        {next !== 0 ? (
+          <>
+            <Button
+              label={
+                next > 0
+                  ? translate('learn.session.next_count', { count: next })
+                  : translate('learn.session.next')
+              }
+              variant="primary"
+              onPress={onNext}
+            />
+            <Button
+              label={translate('learn.session.back_to_learn')}
+              variant="ghost"
+              onPress={onDone}
+            />
+          </>
+        ) : (
+          <Button label={translate('learn.session.done')} variant="primary" onPress={onDone} />
+        )}
       </View>
     </View>
   );
 }
 
 /** The back of a card: its mnemonic or, for a leech, the offer to make one. */
-function CardMnemonic({ card, mnemonics }: { card: StudyCard; mnemonics: ReturnType<typeof useSessionMnemonics> }) {
+function CardMnemonic({
+  card,
+  mnemonics,
+}: {
+  card: StudyCard;
+  mnemonics: ReturnType<typeof useSessionMnemonics>;
+}) {
   const strip = mnemonics.stripFor(card);
   return (
     <MnemonicStrip
       mnemonic={strip.mnemonic}
       offer={strip.offer}
-      onOpen={() => mnemonics.open(card.item.topicItemId, strip.forgetCount, { word: mnemonics.wordOf(card), fromQueue: card.mnemonic })}
+      onOpen={() =>
+        mnemonics.open(card.item.topicItemId, strip.forgetCount, {
+          word: mnemonics.wordOf(card),
+          fromQueue: card.mnemonic,
+        })
+      }
     />
   );
 }
@@ -502,7 +570,12 @@ type StudyRatingControlsProps = {
   onToggleGuide: () => void;
 };
 
-function StudyRatingControls({ isPending, onRate, showGuide, onToggleGuide }: StudyRatingControlsProps) {
+function StudyRatingControls({
+  isPending,
+  onRate,
+  showGuide,
+  onToggleGuide,
+}: StudyRatingControlsProps) {
   const isDark = useColorMode() === 'dark';
   return (
     <>
@@ -518,9 +591,17 @@ function StudyRatingControls({ isPending, onRate, showGuide, onToggleGuide }: St
             className={`h-12 flex-1 items-center justify-center rounded-xl border-2 border-b-4 border-line border-b-edge active:translate-y-px ${rating.background}`}
           >
             {isPending ? (
-              <BouncingDots color={isDark ? rating.darkColor : rating.color} size={6} gap={4} bounceHeight={5} />
+              <BouncingDots
+                color={isDark ? rating.darkColor : rating.color}
+                size={6}
+                gap={4}
+                bounceHeight={5}
+              />
             ) : (
-              <Text style={{ color: isDark ? rating.darkColor : rating.color }} className="font-nunito text-xs font-black">
+              <Text
+                style={{ color: isDark ? rating.darkColor : rating.color }}
+                className="font-nunito text-xs font-black"
+              >
                 {translate(rating.titleKey)}
               </Text>
             )}
@@ -540,11 +621,12 @@ function StudyRatingControls({ isPending, onRate, showGuide, onToggleGuide }: St
       {showGuide && (
         <View className="mt-1 gap-1 rounded-xl border border-line bg-surface-raised px-3 py-2">
           {RATINGS.map(rating => (
-            <Text key={rating.value} className="font-inter text-xs/5 text-neutral-600 dark:text-neutral-200">
+            <Text
+              key={rating.value}
+              className="font-inter text-xs/5 text-neutral-600 dark:text-neutral-200"
+            >
               <Text style={{ color: rating.color }} className="font-bold">
-                {translate(rating.titleKey)}
-                :
-                {' '}
+                {translate(rating.titleKey)}:{' '}
               </Text>
               {translate(`learn.hub.rating_${rating.value.toLowerCase()}_hint` as TxKeyPath)}
             </Text>

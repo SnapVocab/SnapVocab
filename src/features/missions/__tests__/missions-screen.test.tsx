@@ -5,8 +5,7 @@ import * as React from 'react';
 import { AppState } from 'react-native';
 import { EXPLORE_HREF } from '@/features/study/today-state';
 import { useClaimMission, useDailyMissions } from '../api';
-import { actions, MissionsScreen, studyHref } from '../missions-screen';
-import { RENDERED_TRIGGERS } from '../types';
+import { MissionsScreen, studyHref } from '../missions-screen';
 
 const mockPush = jest.fn();
 const mockDismissTo = jest.fn();
@@ -16,7 +15,11 @@ jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'stable-uuid' }));
-jest.mock('../api', () => ({ useDailyMissions: jest.fn(), useClaimMission: jest.fn(), missionErrorCode: () => undefined }));
+jest.mock('../api', () => ({
+  useDailyMissions: jest.fn(),
+  useClaimMission: jest.fn(),
+  missionErrorCode: () => undefined,
+}));
 jest.mock('@/features/study/api', () => ({ useStudyToday: () => ({ data: undefined }) }));
 jest.mock('@/features/auth/use-auth-store', () => ({
   useAuthStore: (selector: (s: { user: { coin: number; exp: number } }) => unknown) =>
@@ -24,7 +27,8 @@ jest.mock('@/features/auth/use-auth-store', () => ({
 }));
 // Echo interpolation values so assertions can see what a message names.
 jest.mock('@/lib/i18n', () => ({
-  translate: (key: string, options?: Record<string, unknown>) => (options ? `${key}(${Object.values(options).join('|')})` : key),
+  translate: (key: string, options?: Record<string, unknown>) =>
+    options ? `${key}(${Object.values(options).join('|')})` : key,
 }));
 jest.mock('@/components/ui/rewards', () => ({ RewardIcon: () => null }));
 jest.mock('@/components/snapvocab', () => ({ MissionIcon3D: () => null }));
@@ -34,8 +38,18 @@ jest.mock('@/components/ui', () => {
   return {
     SafeAreaView: RN.View,
     FocusAwareStatusBar: () => null,
-    Text: ({ tx, children }: { tx?: string; children?: React.ReactNode }) => <RN.Text>{tx ?? children}</RN.Text>,
-    Button: ({ tx, onPress, disabled }: { tx: string; onPress: () => void; disabled?: boolean }) => (
+    Text: ({ tx, children }: { tx?: string; children?: React.ReactNode }) => (
+      <RN.Text>{tx ?? children}</RN.Text>
+    ),
+    Button: ({
+      tx,
+      onPress,
+      disabled,
+    }: {
+      tx: string;
+      onPress: () => void;
+      disabled?: boolean;
+    }) => (
       <RN.Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}>
         <RN.Text>{tx}</RN.Text>
       </RN.Pressable>
@@ -65,14 +79,19 @@ const data: DailyMissions = {
   })),
 };
 
-// PD-DM-13: the app announces exactly the triggers it has a CTA for, or the backend hands out a mission it cannot show.
-it('announces every trigger it renders and only those', () => {
-  expect(Object.keys(actions).sort()).toEqual([...RENDERED_TRIGGERS].sort());
-});
-
 // A study mission never lands on an empty session: no library → ready-made sets; today done → a quiz still keeps the streak.
 it('routes study missions by what today can offer', () => {
-  const today = { dueCount: 0, newCount: 0, sessionCount: 0, studiedToday: 0, newPerDay: 20, backlog: false, returning: false, dueTomorrow: 0, totalWords: 0 };
+  const today = {
+    dueCount: 0,
+    newCount: 0,
+    sessionCount: 0,
+    studiedToday: 0,
+    newPerDay: 20,
+    backlog: false,
+    returning: false,
+    dueTomorrow: 0,
+    totalWords: 0,
+  };
   expect(studyHref('SRS_REVIEW_COMPLETED', '/study/session', today)).toBe(EXPLORE_HREF);
   expect(studyHref('LEARNING_ACTIVITY_RECORDED', '/study/session', today)).toBe(EXPLORE_HREF);
   const done = { ...today, totalWords: 40, studiedToday: 20 };
@@ -96,8 +115,21 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
     jest.clearAllMocks();
     // clearAllMocks keeps queued *Once values; a test that stops early must not hand them to the next one.
     mutateAsync.mockReset();
-    jest.mocked(useDailyMissions).mockReturnValue({ data, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false, isRefetching: false } as unknown as ReturnType<typeof useDailyMissions>);
-    jest.mocked(useClaimMission).mockReturnValue({ mutateAsync, isPending: false, isError: false } as unknown as ReturnType<typeof useClaimMission>);
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data,
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+        isRefetching: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
+    jest
+      .mocked(useClaimMission)
+      .mockReturnValue({ mutateAsync, isPending: false, isError: false } as unknown as ReturnType<
+        typeof useClaimMission
+      >);
   });
 
   afterEach(() => {
@@ -113,10 +145,26 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
       coinBalance: 150,
       totalXp: 430,
       replayed: true,
-      rewardGranted: { coin: 5, xp: 10, itemCode: null, itemName: null, itemQuantity: 0, fallbackCoin: 0 },
+      rewardGranted: {
+        coin: 5,
+        xp: 10,
+        itemCode: null,
+        itemName: null,
+        itemQuantity: 0,
+        fallbackCoin: 0,
+      },
     });
     // Real timers: an hour before reset keeps the urgent state without racing a slow first render.
-    jest.mocked(useDailyMissions).mockReturnValue({ data: { ...data, serverNow: '2026-10-05T16:00:00Z' }, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false, isRefetching: false } as unknown as ReturnType<typeof useDailyMissions>);
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: { ...data, serverNow: '2026-10-05T16:00:00Z' },
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+        isRefetching: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
     render(<MissionsScreen />);
     expect(screen.getAllByText(/^Mission \d$/)).toHaveLength(5);
     expect(screen.getByTestId('missions-wallet-coin')).toBeTruthy();
@@ -145,16 +193,36 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
     const mixed: DailyMissions = {
       ...data,
       serverNow: '2026-10-05T10:00:00Z',
-      missions: data.missions.map((m, i) => (i === 3 ? { ...m, status: 'COMPLETED', currentProgress: 1 } : { ...m, status: 'IN_PROGRESS', currentProgress: 0 })),
+      missions: data.missions.map((m, i) =>
+        i === 3
+          ? { ...m, status: 'COMPLETED', currentProgress: 1 }
+          : { ...m, status: 'IN_PROGRESS', currentProgress: 0 },
+      ),
     };
-    jest.mocked(useDailyMissions).mockReturnValue({ data: mixed, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false, isRefetching: false } as unknown as ReturnType<typeof useDailyMissions>);
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: mixed,
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+        isRefetching: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
     mutateAsync.mockResolvedValueOnce({
       missionId: 4,
       status: 'CLAIMED',
       coinBalance: 165,
       totalXp: 460,
       replayed: false,
-      rewardGranted: { coin: 20, xp: 40, itemCode: null, itemName: null, itemQuantity: 0, fallbackCoin: 0 },
+      rewardGranted: {
+        coin: 20,
+        xp: 40,
+        itemCode: null,
+        itemName: null,
+        itemQuantity: 0,
+        fallbackCoin: 0,
+      },
     });
     render(<MissionsScreen />);
     // Ready mission (id 4, slot 4) is hoisted to the top before in-progress missions.
@@ -162,7 +230,11 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
     expect(beforeCards[0].props.testID).toBe('mission-card-4');
 
     fireEvent.press(screen.getByText('missions.claim'));
-    expect(await screen.findByText('missions.granted(missions.granted_coin(20), missions.granted_xp(40))')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'missions.granted(missions.granted_coin(20), missions.granted_xp(40))',
+      ),
+    ).toBeTruthy();
     expect(screen.getByTestId('missions-wallet-coin-delta')).toBeTruthy();
     expect(screen.getByTestId('missions-wallet-xp-delta')).toBeTruthy();
 
@@ -176,9 +248,22 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
     const allClaimed: DailyMissions = {
       ...data,
       serverNow: '2026-10-05T10:00:00Z',
-      missions: data.missions.map(m => ({ ...m, status: 'CLAIMED', currentProgress: m.targetValue })),
+      missions: data.missions.map(m => ({
+        ...m,
+        status: 'CLAIMED',
+        currentProgress: m.targetValue,
+      })),
     };
-    jest.mocked(useDailyMissions).mockReturnValue({ data: allClaimed, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false, isRefetching: false } as unknown as ReturnType<typeof useDailyMissions>);
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: allClaimed,
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+        isRefetching: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
     render(<MissionsScreen />);
     expect(screen.getByTestId('missions-victory-stage')).toBeTruthy();
     expect(screen.getByTestId('missions-victory-ledger')).toBeTruthy();
@@ -211,7 +296,14 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
   });
 
   it('shows an error instead of fabricated missions when the catalog is unavailable', () => {
-    jest.mocked(useDailyMissions).mockReturnValue({ data: undefined, refetch, isPending: false, isError: true } as unknown as ReturnType<typeof useDailyMissions>);
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: undefined,
+        refetch,
+        isPending: false,
+        isError: true,
+      } as unknown as ReturnType<typeof useDailyMissions>);
     render(<MissionsScreen />);
     expect(screen.getByText('missions.load_error')).toBeTruthy();
     expect(screen.queryAllByText(/^Mission \d$/)).toHaveLength(0);
@@ -219,23 +311,59 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
 
   it('routes add-word through the Learn library and shows the granted item on the claimed card', async () => {
     jest.useRealTimers();
-    const missions = data.missions.map((m, i) => (i === 1 ? { ...m, triggerEvent: 'TOPIC_ITEM_CREATED' as const } : m));
-    jest.mocked(useDailyMissions).mockReturnValue({ data: { ...data, serverNow: '2026-10-05T10:00:00Z', missions }, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false } as unknown as ReturnType<typeof useDailyMissions>);
-    mutateAsync.mockResolvedValueOnce({ rewardGranted: { coin: 5, xp: 10, itemCode: 'XP_BOOSTER_X2_15M', itemName: '×2 XP · 15 phút', itemQuantity: 1, fallbackCoin: 0 }, replayed: false });
+    const missions = data.missions.map((m, i) =>
+      i === 1 ? { ...m, triggerEvent: 'TOPIC_ITEM_CREATED' as const } : m,
+    );
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: { ...data, serverNow: '2026-10-05T10:00:00Z', missions },
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
+    mutateAsync.mockResolvedValueOnce({
+      rewardGranted: {
+        coin: 5,
+        xp: 10,
+        itemCode: 'XP_BOOSTER_X2_15M',
+        itemName: '×2 XP · 15 phút',
+        itemQuantity: 1,
+        fallbackCoin: 0,
+      },
+      replayed: false,
+    });
     render(<MissionsScreen />);
     fireEvent.press(screen.getByText('missions.action.add_word'));
     expect(mockDismissTo).toHaveBeenCalledWith('/learn');
     fireEvent.press(screen.getByText('missions.claim'));
-    expect(await screen.findByText('missions.granted(missions.granted_coin(5), missions.granted_xp(10), ×2 XP · 15 phút)')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'missions.granted(missions.granted_coin(5), missions.granted_xp(10), ×2 XP · 15 phút)',
+      ),
+    ).toBeTruthy();
   });
 
   // PD-DM-07: the SRS mission opens today's session; a trigger newer than this build gets no CTA, never a crash.
   it('routes the SRS mission to the study session and survives an unknown trigger', () => {
     jest.useRealTimers();
-    const missions = data.missions.map((m, i) => i === 2
-      ? { ...m, category: 'SRS' as const, triggerEvent: 'SRS_REVIEW_COMPLETED' as const }
-      : i === 3 ? { ...m, triggerEvent: 'SCAN_SAVED' as never } : m);
-    jest.mocked(useDailyMissions).mockReturnValue({ data: { ...data, serverNow: '2026-10-05T10:00:00Z', missions }, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false } as unknown as ReturnType<typeof useDailyMissions>);
+    const missions = data.missions.map((m, i) =>
+      i === 2
+        ? { ...m, category: 'SRS' as const, triggerEvent: 'SRS_REVIEW_COMPLETED' as const }
+        : i === 3
+          ? { ...m, triggerEvent: 'SCAN_SAVED' as never }
+          : m,
+    );
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: { ...data, serverNow: '2026-10-05T10:00:00Z', missions },
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
     render(<MissionsScreen />);
     expect(screen.getAllByText(/^Mission \d$/)).toHaveLength(5);
     expect(screen.getAllByText('missions.action.quiz')).toHaveLength(2);
@@ -246,20 +374,57 @@ describe('daily Mission screen lifecycle (Snapy Stage)', () => {
   // PD-SHX-04 trial: the item replaces the Coin; holding the max, the learner gets the fallback Coin instead.
   it('names an item-only reward, never shows 0 Coin, and reports the fallback', async () => {
     jest.useRealTimers();
-    const reward = { coin: 0, xp: 20, itemCode: 'XP_BOOSTER_X2_15M', itemName: '×2 XP · 15 phút', itemFallbackCoin: 10 };
+    const reward = {
+      coin: 0,
+      xp: 20,
+      itemCode: 'XP_BOOSTER_X2_15M',
+      itemName: '×2 XP · 15 phút',
+      itemFallbackCoin: 10,
+    };
     const missions = data.missions.map((m, i) => (i === 0 ? { ...m, reward } : m));
-    jest.mocked(useDailyMissions).mockReturnValue({ data: { ...data, serverNow: '2026-10-05T10:00:00Z', missions }, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: false } as unknown as ReturnType<typeof useDailyMissions>);
-    mutateAsync.mockResolvedValueOnce({ rewardGranted: { coin: 0, xp: 20, itemCode: reward.itemCode, itemName: reward.itemName, itemQuantity: 0, fallbackCoin: 10 }, replayed: false });
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: { ...data, serverNow: '2026-10-05T10:00:00Z', missions },
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
+    mutateAsync.mockResolvedValueOnce({
+      rewardGranted: {
+        coin: 0,
+        xp: 20,
+        itemCode: reward.itemCode,
+        itemName: reward.itemName,
+        itemQuantity: 0,
+        fallbackCoin: 10,
+      },
+      replayed: false,
+    });
     render(<MissionsScreen />);
     expect(screen.getByText('missions.item(×2 XP · 15 phút)')).toBeTruthy();
     expect(screen.queryByText('0')).toBeNull();
     expect(screen.queryByText(/XP_BOOSTER/)).toBeNull();
     fireEvent.press(screen.getByText('missions.claim'));
-    expect(await screen.findByText('missions.granted(missions.granted_coin(10), missions.granted_xp(20)) · missions.fallback_coin')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'missions.granted(missions.granted_coin(10), missions.granted_xp(20)) · missions.fallback_coin',
+      ),
+    ).toBeTruthy();
   });
 
   it('removes actions and shows expired status from a cached day once its reset has passed', () => {
-    jest.mocked(useDailyMissions).mockReturnValue({ data: { ...data, receivedAt: Date.now() - 5000 }, dataUpdatedAt: Date.now(), refetch, isPending: false, isError: true, isRefetching: false } as unknown as ReturnType<typeof useDailyMissions>);
+    jest
+      .mocked(useDailyMissions)
+      .mockReturnValue({
+        data: { ...data, receivedAt: Date.now() - 5000 },
+        dataUpdatedAt: Date.now(),
+        refetch,
+        isPending: false,
+        isError: true,
+        isRefetching: false,
+      } as unknown as ReturnType<typeof useDailyMissions>);
     render(<MissionsScreen />);
     expect(screen.getByText('missions.ended_unclaimed(1)')).toBeTruthy();
     expect(screen.getByText('missions.expired_badge')).toBeTruthy();

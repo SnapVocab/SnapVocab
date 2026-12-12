@@ -3,11 +3,13 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
+import { formatCount } from '@/lib/format-count';
 import { SRS_ENABLED } from '../utils';
 import { CardSkeleton } from './progress-primitives';
 
 const VALUE = 'font-nunito text-2xl font-black';
-const LABEL = 'text-center font-inter text-[13px]/4 font-semibold text-neutral-500 dark:text-neutral-400';
+const LABEL =
+  'text-center font-inter text-[13px]/4 font-semibold text-neutral-500 dark:text-neutral-400';
 
 export type AccuracyStatsCardProps = {
   summary?: ProgressSummaryDTO;
@@ -16,7 +18,7 @@ export type AccuracyStatsCardProps = {
 
 export function AccuracyStatsCard({ summary, isLoading }: AccuracyStatsCardProps) {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   if (isLoading || !summary) {
     return <CardSkeleton titled rows={1} />;
@@ -65,10 +67,12 @@ export function AccuracyStatsCard({ summary, isLoading }: AccuracyStatsCardProps
       {/* Quiz count is already in the Activity row (unless SRS replaces it there with "due"). */}
       <View className="flex-row divide-x divide-line rounded-2xl border border-line bg-surface p-3.5">
         <View className="flex-1 items-center px-2">
-          <Text numberOfLines={1} adjustsFontSizeToFit className={`${VALUE} text-primary-700 dark:text-primary-400`}>
-            {summary.accuracy !== null
-              ? `${Math.round(summary.accuracy * 100)}%`
-              : '--'}
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            className={`${VALUE} text-primary-700 dark:text-primary-400`}
+          >
+            {summary.accuracy !== null ? `${Math.round(summary.accuracy * 100)}%` : '--'}
           </Text>
           <Text className={LABEL}>{t('progressUx.accuracy')}</Text>
         </View>
@@ -76,14 +80,24 @@ export function AccuracyStatsCard({ summary, isLoading }: AccuracyStatsCardProps
         {SRS_ENABLED && (
           <>
             <View className="flex-1 items-center px-2">
-              <Text numberOfLines={1} adjustsFontSizeToFit className={`${VALUE} text-neutral-900 dark:text-white`}>
-                {summary.completedQuizCount}
+              <Text
+                accessibilityLabel={summary.completedQuizCount.toLocaleString(i18n.language)}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                className={`${VALUE} text-neutral-900 dark:text-white`}
+              >
+                {formatCount(summary.completedQuizCount, i18n.language)}
               </Text>
               <Text className={LABEL}>{t('progressUx.quizzes')}</Text>
             </View>
             <View className="flex-1 items-center px-2">
-              <Text numberOfLines={1} adjustsFontSizeToFit className={`${VALUE} text-neutral-900 dark:text-white`}>
-                {summary.reviewCount}
+              <Text
+                accessibilityLabel={summary.reviewCount.toLocaleString(i18n.language)}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                className={`${VALUE} text-neutral-900 dark:text-white`}
+              >
+                {formatCount(summary.reviewCount, i18n.language)}
               </Text>
               <Text className={LABEL}>{t('progressUx.reviews')}</Text>
             </View>
@@ -97,7 +111,7 @@ export function AccuracyStatsCard({ summary, isLoading }: AccuracyStatsCardProps
       </Text>
 
       {summary.accuracy === null && (
-        <Text className="font-inter text-xs text-neutral-500">
+        <Text className="font-inter text-xs text-neutral-500 dark:text-neutral-400">
           {t('progressUx.accuracyHint')}
         </Text>
       )}

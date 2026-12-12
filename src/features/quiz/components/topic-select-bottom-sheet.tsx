@@ -3,21 +3,11 @@ import type { QuizAvailableTopic } from '../api/quiz-api';
 import { BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import * as React from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, Text, useSurface } from '@/components/ui';
 import { AppBottomSheetModal } from '@/components/ui/app-bottom-sheet-modal';
-import {
-  BookIcon,
-  CheckCircleIcon,
-  CloseIcon,
-  SearchIcon,
-  TargetIcon,
-} from '@/components/ui/icons';
+import { BookIcon, CheckCircleIcon, CloseIcon, SearchIcon } from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -26,6 +16,7 @@ type Props = {
   selectedTopicId?: number;
   topics: QuizAvailableTopic[];
   isLoading?: boolean;
+  minimumWords?: number;
   onSelectTopic: (topic: QuizAvailableTopic) => void;
 };
 
@@ -34,6 +25,7 @@ export function TopicSelectBottomSheet({
   selectedTopicId,
   topics,
   isLoading,
+  minimumWords,
   onSelectTopic,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -68,10 +60,10 @@ export function TopicSelectBottomSheet({
     const q = searchQuery.toLowerCase().trim();
     return topics.filter(
       t =>
-        t.name.toLowerCase().includes(q)
-        || (t.translation && t.translation.toLowerCase().includes(q))
-        || (t.collectionName && t.collectionName.toLowerCase().includes(q))
-        || (t.parentName && t.parentName.toLowerCase().includes(q)),
+        t.name.toLowerCase().includes(q) ||
+        (t.translation && t.translation.toLowerCase().includes(q)) ||
+        (t.collectionName && t.collectionName.toLowerCase().includes(q)) ||
+        (t.parentName && t.parentName.toLowerCase().includes(q)),
     );
   }, [topics, searchQuery]);
 
@@ -92,10 +84,7 @@ export function TopicSelectBottomSheet({
       }}
     >
       <View style={{ flex: 1, backgroundColor: surface.surface }}>
-        <View
-          className="border-b px-5 pt-1 pb-3"
-          style={{ borderBottomColor: surface.border }}
-        >
+        <View className="border-b px-5 pt-1 pb-3" style={{ borderBottomColor: surface.border }}>
           <View className="flex-row items-center justify-between">
             <View>
               <Text className="font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-white">
@@ -173,15 +162,29 @@ export function TopicSelectBottomSheet({
             </View>
           ) : (
             <View className="gap-2.5">
-              {filteredTopics.map((topic) => {
+              {filteredTopics.map(topic => {
                 const isSelected = topic.id === selectedTopicId;
+                const tooSmall =
+                  minimumWords !== undefined &&
+                  topic.wordCount !== undefined &&
+                  topic.wordCount < minimumWords;
+                const countLabel =
+                  minimumWords !== undefined && topic.wordCount !== undefined
+                    ? translate('quiz.topic_word_count', { count: topic.wordCount })
+                    : '';
+                const minimumLabel = tooSmall
+                  ? translate('quiz.topic_minimum', { count: minimumWords })
+                  : '';
                 return (
                   <Pressable
                     key={topic.id}
                     onPress={() => handleSelect(topic)}
                     accessibilityRole="radio"
-                    accessibilityLabel={topic.name}
-                    accessibilityState={{ selected: isSelected }}
+                    disabled={tooSmall}
+                    accessibilityLabel={[topic.name, countLabel, minimumLabel]
+                      .filter(Boolean)
+                      .join(', ')}
+                    accessibilityState={{ checked: isSelected, disabled: tooSmall }}
                     className={cn(
                       'flex-row items-center justify-between rounded-2xl border-2 border-b-4 p-3.5 active:translate-y-px',
                       isSelected
@@ -190,43 +193,40 @@ export function TopicSelectBottomSheet({
                     )}
                   >
                     <View className="flex-1 flex-row items-center gap-3 pr-2">
-                      <View
-                        className={cn(
-                          'size-10 items-center justify-center rounded-xl border',
-                          isSelected
-                            ? 'border-primary-200 bg-surface dark:border-primary-800'
-                            : 'border-line bg-surface-raised',
-                        )}
-                      >
-                        <TargetIcon size={18} color={isSelected ? surface.action : surface.textMuted} />
-                      </View>
                       <View className="flex-1">
                         <Text
                           className={cn(
                             'mb-0.5 font-nunito text-[15px] font-extrabold',
-                            isSelected ? 'text-primary-800 dark:text-primary-200' : 'text-mascot-navy dark:text-white',
+                            isSelected
+                              ? 'text-primary-800 dark:text-primary-200'
+                              : 'text-mascot-navy dark:text-white',
                           )}
-                          numberOfLines={1}
+                          numberOfLines={2}
                         >
                           {topic.name}
                         </Text>
-                        <View className="flex-row items-center gap-1.5">
-                          <View className="max-w-[180px] shrink rounded-md bg-surface-raised px-1.5 py-0.5">
+                        {!!countLabel && (
+                          <Text className="font-inter text-[12px] text-muted-foreground">
+                            {[countLabel, minimumLabel].filter(Boolean).join(' · ')}
+                          </Text>
+                        )}
+                        <View className="items-start gap-1">
+                          <View className="shrink rounded-md bg-surface-raised px-1.5 py-0.5">
                             <Text
                               className="font-inter text-[11px] font-medium text-neutral-600 dark:text-neutral-300"
-                              numberOfLines={1}
+                              numberOfLines={2}
                             >
-                              {topic.parentName ? `${topic.collectionName} › ${topic.parentName}` : topic.collectionName}
+                              {topic.parentName
+                                ? `${topic.collectionName} › ${topic.parentName}`
+                                : topic.collectionName}
                             </Text>
                           </View>
                           {topic.translation && (
                             <Text
                               className="font-inter text-[11.5px] font-medium text-muted-foreground"
-                              numberOfLines={1}
+                              numberOfLines={2}
                             >
-                              ·
-                              {' '}
-                              {topic.translation}
+                              · {topic.translation}
                             </Text>
                           )}
                         </View>

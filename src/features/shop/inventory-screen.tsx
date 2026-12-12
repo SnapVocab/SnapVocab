@@ -1,22 +1,11 @@
 import type { ActiveBoosterDTO, InventoryItemDTO } from './types';
 import type { ShopCategory } from '@/components/shop/shop-category-tabs';
 import { router } from 'expo-router';
-import {
-  ClockIcon,
-  PackageIcon,
-  RefreshCwIcon,
-  ZapIcon,
-} from 'lucide-react-native';
+import { ClockIcon, PackageIcon, RefreshCwIcon, ZapIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BoosterActivateModal } from '@/components/shop/booster-activate-modal';
 import { FramePreviewModal } from '@/components/shop/item-preview-modal';
@@ -24,13 +13,8 @@ import { ShopCategoryTabs } from '@/components/shop/shop-category-tabs';
 import { CardAction, ItemCard } from '@/components/shop/ShopItemCard';
 import { Snapy } from '@/components/Snapy';
 import { ScreenHeader, useSurface } from '@/components/ui';
-import { translate } from '@/lib/i18n';
 import { ShopCatalogSkeleton } from './components/shop-catalog-skeleton';
-import {
-  useEquipMutation,
-  useInventory,
-  useUnequipMutation,
-} from './hooks/use-shop-queries';
+import { useEquipMutation, useInventory, useUnequipMutation } from './hooks/use-shop-queries';
 import { isEquippable, isKnownItemType } from './types';
 import { formatRemainingTime, getRemainingBoosterMs } from './utils/booster-timer';
 
@@ -38,14 +22,17 @@ import { formatRemainingTime, getRemainingBoosterMs } from './utils/booster-time
  * Watches only the expiry boundary of an active booster so the entire InventoryScreen
  * does not re-render every 1 second; the countdown pill ticks independently below.
  */
-function useActiveBooster(active: ActiveBoosterDTO | null | undefined, serverOffset: number, refetch: () => unknown) {
+function useActiveBooster(
+  active: ActiveBoosterDTO | null | undefined,
+  serverOffset: number,
+  refetch: () => unknown,
+) {
   const [, setExpiredEpoch] = useState(0);
   const remainingMs = active ? getRemainingBoosterMs(active.expiresAt, serverOffset) : 0;
   const running = remainingMs > 0;
 
   useEffect(() => {
-    if (!active)
-      return;
+    if (!active) return;
     if (!running) {
       void refetch();
       return;
@@ -58,14 +45,19 @@ function useActiveBooster(active: ActiveBoosterDTO | null | undefined, serverOff
 }
 
 /** Isolated 1s timer so only the small time pill re-renders while a booster is running. */
-function BoosterCountdownText({ expiresAt, serverOffset }: { expiresAt: string; serverOffset: number }) {
+function BoosterCountdownText({
+  expiresAt,
+  serverOffset,
+}: {
+  expiresAt: string;
+  serverOffset: number;
+}) {
   const [, setTick] = useState(0);
   const remainingMs = getRemainingBoosterMs(expiresAt, serverOffset);
   const running = remainingMs > 0;
 
   useEffect(() => {
-    if (!running)
-      return;
+    if (!running) return;
     const interval = setInterval(() => setTick(t => t + 1), 1000);
     return () => clearInterval(interval);
   }, [expiresAt, serverOffset, running]);
@@ -91,28 +83,18 @@ export default function InventoryScreen() {
   const [boosterItem, setBoosterItem] = useState<InventoryItemDTO | null>(null);
 
   // Queries & Mutations
-  const {
-    data: inventoryData,
-    isLoading,
-    isError,
-    refetch,
-    serverOffset,
-  } = useInventory();
+  const { data: inventoryData, isLoading, isError, refetch, serverOffset } = useInventory();
 
   const refreshFromGesture = async () => {
-    if (isRefreshing)
-      return;
+    if (isRefreshing) return;
     const epoch = ++refreshEpoch.current;
     setIsRefreshing(true);
     try {
       await refetch();
-    }
-    catch {
+    } catch {
       setFeedbackMessage(t('shopUi.refreshError'));
-    }
-    finally {
-      if (epoch === refreshEpoch.current)
-        setIsRefreshing(false);
+    } finally {
+      if (epoch === refreshEpoch.current) setIsRefreshing(false);
     }
   };
 
@@ -141,11 +123,15 @@ export default function InventoryScreen() {
 
   // Hide types this app version cannot run, and used-up boosters except the one currently running (shop.md §11.2).
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
+    return items.filter(item => {
       if (!isKnownItemType(item.type)) {
         return false;
       }
-      if (item.type === 'XP_BOOSTER' && item.quantity <= 0 && item.itemId !== activeBooster?.itemId) {
+      if (
+        item.type === 'XP_BOOSTER' &&
+        item.quantity <= 0 &&
+        item.itemId !== activeBooster?.itemId
+      ) {
         return false;
       }
       if (activeCategory === 'all') {
@@ -167,8 +153,7 @@ export default function InventoryScreen() {
 
     if (item.equipped) {
       unequipMutation.mutate({ slot: item.type });
-    }
-    else {
+    } else {
       equipMutation.mutate({ slot: item.type, itemId: item.itemId });
     }
   };
@@ -179,8 +164,8 @@ export default function InventoryScreen() {
     // Passive: it works on its own when a study day is missed (streak_freeze.md §7), so there is nothing to press.
     const isFreeze = item.type === 'STREAK_FREEZE';
     const isActionPending =
-      (equipMutation.isPending && equipMutation.variables?.itemId === item.itemId)
-      || (unequipMutation.isPending && unequipMutation.variables?.slot === item.type);
+      (equipMutation.isPending && equipMutation.variables?.itemId === item.itemId) ||
+      (unequipMutation.isPending && unequipMutation.variables?.slot === item.type);
 
     const preview = () => {
       if (isEquippable(item.type)) {
@@ -196,14 +181,30 @@ export default function InventoryScreen() {
         onPress={isBooster || isFreeze ? undefined : preview}
         onFrameError={onFrameError}
       >
-        {isFreeze ? (
-          <CardAction tone="done" label={translate('shop.freeze.ready')} />
-        ) : isBooster ? (
-          activeBooster
-            ? <CardAction tone="disabled" label={activeBooster.itemId === item.itemId ? t('shopUi.actionActive') : t('shopUi.actionWaitBooster')} />
-            : <CardAction tone="primary" label={t('shopUi.actionActivate')} onPress={() => setBoosterItem(item)} />
+        {isFreeze ? null : isBooster ? (
+          activeBooster ? (
+            <CardAction
+              tone="disabled"
+              label={
+                activeBooster.itemId === item.itemId
+                  ? t('shopUi.actionActive')
+                  : t('shopUi.actionWaitBooster')
+              }
+            />
+          ) : (
+            <CardAction
+              tone="primary"
+              label={t('shopUi.actionActivate')}
+              onPress={() => setBoosterItem(item)}
+            />
+          )
         ) : item.equipped ? (
-          <CardAction tone="secondary" label={t('shopUi.actionUnequip')} loading={isActionPending} onPress={() => handleToggleEquip(item)} />
+          <CardAction
+            tone="secondary"
+            label={t('shopUi.actionUnequip')}
+            loading={isActionPending}
+            onPress={() => handleToggleEquip(item)}
+          />
         ) : (
           <CardAction
             tone="primary"
@@ -220,15 +221,8 @@ export default function InventoryScreen() {
   const toPreview = (item: InventoryItemDTO | null) => (item ? { ...item, owned: true } : null);
 
   return (
-    <SafeAreaView
-      className="flex-1"
-      style={{ backgroundColor: s.background }}
-      edges={['top']}
-    >
-      <ScreenHeader
-        title={t('shopUi.inventory')}
-        onBack={() => router.back()}
-      />
+    <SafeAreaView style={{ flex: 1, backgroundColor: s.background }} edges={['top', 'bottom']}>
+      <ScreenHeader title={t('shopUi.inventory')} onBack={() => router.back()} />
 
       {feedbackMessage && (
         <View
@@ -257,16 +251,16 @@ export default function InventoryScreen() {
       {/* 3. CONTENT AREA */}
       <ScrollView
         ref={catalogRef}
-        contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={(
+        refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refreshFromGesture}
             colors={['#2563EB']}
             tintColor="#2563EB"
           />
-        )}
+        }
       >
         {/* ACTIVE BOOSTER BANNER (if active) */}
         {activeBooster && (
@@ -290,7 +284,10 @@ export default function InventoryScreen() {
                 className="shrink-0 flex-row items-center gap-1.5 rounded-full border border-amber-200/80 px-3 py-1 shadow-sm dark:border-[#544220]"
               >
                 <ClockIcon size={13} color={isDark ? '#FCD34D' : '#D97706'} />
-                <BoosterCountdownText expiresAt={activeBooster.expiresAt} serverOffset={serverOffset} />
+                <BoosterCountdownText
+                  expiresAt={activeBooster.expiresAt}
+                  serverOffset={serverOffset}
+                />
               </View>
             </View>
 
@@ -307,12 +304,18 @@ export default function InventoryScreen() {
         {isLoading ? (
           <ShopCatalogSkeleton label={t('shopUi.inventoryLoading')} />
         ) : isError ? (
-          <View style={{ backgroundColor: s.surface, borderColor: s.border }} className="items-center justify-center rounded-3xl border p-8">
+          <View
+            style={{ backgroundColor: s.surface, borderColor: s.border }}
+            className="items-center justify-center rounded-3xl border p-8"
+          >
             <Snapy pose="suy_nghi" animation="idle" className="mb-4 size-24 opacity-80" />
             <Text style={{ color: s.text }} className="mb-2 font-nunito text-[18px] font-extrabold">
               {t('shopUi.inventoryErrorTitle')}
             </Text>
-            <Text style={{ color: s.textMuted }} className="mb-5 text-center font-inter text-[13px]">
+            <Text
+              style={{ color: s.textMuted }}
+              className="mb-5 text-center font-inter text-[13px]"
+            >
               {t('shopUi.inventoryErrorBody')}
             </Text>
             <Pressable
@@ -328,12 +331,18 @@ export default function InventoryScreen() {
           </View>
         ) : filteredItems.length === 0 ? (
           /* EMPTY STATE */
-          <View style={{ backgroundColor: s.surface, borderColor: s.border }} className="items-center justify-center rounded-3xl border p-8">
+          <View
+            style={{ backgroundColor: s.surface, borderColor: s.border }}
+            className="items-center justify-center rounded-3xl border p-8"
+          >
             <Snapy pose="suy_nghi" animation="idle" className="mb-4 size-28 opacity-90" />
             <Text style={{ color: s.text }} className="mb-1 font-nunito text-[20px] font-extrabold">
               {t('shopUi.inventoryEmptyTitle')}
             </Text>
-            <Text style={{ color: s.textMuted }} className="mb-6 px-4 text-center font-inter text-[14px] leading-relaxed">
+            <Text
+              style={{ color: s.textMuted }}
+              className="mb-6 px-4 text-center font-inter text-[14px] leading-relaxed"
+            >
               {t('shopUi.inventoryEmptyBody')}
             </Text>
             <Pressable

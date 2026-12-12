@@ -1,7 +1,13 @@
 import type { TextProps, TextStyle } from 'react-native';
 import type { TxKeyPath } from '@/lib/i18n';
 import * as React from 'react';
-import { I18nManager, Text as NNText, StyleSheet } from 'react-native';
+import {
+  I18nManager,
+  Text as NNText,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 
 import { twMerge } from 'tailwind-merge';
 import { translate } from '@/lib/i18n';
@@ -12,13 +18,10 @@ type Props = {
   tx?: TxKeyPath;
 } & TextProps;
 
-export function Text({
-  className = '',
-  style,
-  tx,
-  children,
-  ...props
-}: Props) {
+export function Text({ className = '', style, tx, children, ...props }: Props) {
+  const { fontScale } = useWindowDimensions();
+  const useNativeLineMetrics =
+    Platform.OS === 'android' && fontScale > 1 && props.allowFontScaling !== false;
   const textStyle = React.useMemo(
     () =>
       twMerge(
@@ -35,8 +38,10 @@ export function Text({
           writingDirection: I18nManager.isRTL ? 'rtl' : 'ltr',
         },
         style,
+        // Android scales text nonlinearly. Let the font measure wrapped lines and Vietnamese diacritics.
+        useNativeLineMetrics && { lineHeight: undefined, includeFontPadding: true },
       ]) as TextStyle,
-    [style],
+    [style, useNativeLineMetrics],
   );
   return (
     <NNText className={textStyle} style={nStyle} {...props}>

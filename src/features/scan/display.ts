@@ -38,8 +38,7 @@ export const RELIABILITY_KEYS = {
 /** "HH:mm" in the device's local time, e.g. the quota reset at local midnight. */
 export function formatLocalTime(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime()))
-    return '00:00';
+  if (Number.isNaN(date.getTime())) return '00:00';
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
@@ -47,22 +46,6 @@ export function formatLocalTime(iso: string): string {
 /** First IPA, e.g. "/ˈbɒtl/"; null when the entry has none. */
 export function primaryIpa(word: LookupResult | null): string | null {
   const ipa = word?.pronunciations?.find(p => p.ipa)?.ipa;
-  if (!ipa)
-    return null;
+  if (!ipa) return null;
   return ipa.startsWith('/') ? ipa : `/${ipa}/`;
-}
-
-/**
- * Meaning in `langCode` (Vietnamese by default): the translation if the entry
- * has one, else the first definition written in that language. The imported
- * dictionary mostly carries Vietnamese as definitions, with no translations.
- */
-export function translationFor(word: LookupResult | null, langCode = 'vi'): string | null {
-  const translation = word?.translations?.find(t => t.langCode === langCode)?.translation;
-  if (translation)
-    return translation;
-  const definition = word?.meanings
-    ?.find(m => m.definitionLang === langCode && m.definition)
-    ?.definition;
-  return definition?.trim().replace(/\.$/, '') || null;
 }
