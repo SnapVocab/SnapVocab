@@ -62,7 +62,9 @@ export function ProfileScreen() {
   const inventory = useInventory();
   const badges = useBadges().data;
   const openAchievements = (badgeId?: number) =>
-    router.push((badgeId ? `/profile/achievements?open=${badgeId}` : '/profile/achievements') as Href);
+    router.push(
+      (badgeId ? `/profile/achievements?open=${badgeId}` : '/profile/achievements') as Href,
+    );
   const isFocused = useIsFocused();
   const [, setExpiredCheck] = useState(0);
   const frame = inventory.data?.items.find(i => i.type === 'AVATAR_FRAME' && i.equipped);
@@ -70,9 +72,11 @@ export function ProfileScreen() {
   const boosterLive = isBoosterLive(activeBooster, inventory.serverOffset);
   // Schedule a single wake-up at expiry instead of re-rendering the entire profile every 1s.
   useEffect(() => {
-    if (!boosterLive || !isFocused || !activeBooster)
-      return;
-    const msLeft = Math.max(250, new Date(activeBooster.expiresAt).getTime() - (Date.now() + inventory.serverOffset));
+    if (!boosterLive || !isFocused || !activeBooster) return;
+    const msLeft = Math.max(
+      250,
+      new Date(activeBooster.expiresAt).getTime() - (Date.now() + inventory.serverOffset),
+    );
     const timer = setTimeout(() => setExpiredCheck(n => n + 1), msLeft);
     return () => clearTimeout(timer);
   }, [boosterLive, isFocused, activeBooster, inventory.serverOffset]);
@@ -80,12 +84,15 @@ export function ProfileScreen() {
     isError && translate('profile.account_data'),
     streak.isError && translate('profile.streak'),
     inventory.isError && translate('profile.inventory_data'),
-  ].filter(Boolean).join(', ');
-  const retryFailed = () => Promise.allSettled([
-    ...(isError ? [refetch()] : []),
-    ...(streak.isError ? [streak.refetch()] : []),
-    ...(inventory.isError ? [inventory.refetch()] : []),
-  ]);
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const retryFailed = () =>
+    Promise.allSettled([
+      ...(isError ? [refetch()] : []),
+      ...(streak.isError ? [streak.refetch()] : []),
+      ...(inventory.isError ? [inventory.refetch()] : []),
+    ]);
 
   if (!user) {
     return (
@@ -99,8 +106,16 @@ export function ProfileScreen() {
           />
           {!isLoading && (
             <>
-              <Text className="mb-6 text-center text-sm text-neutral-500" tx="profile.error_description" />
-              <Button tx="profile.retry" loading={isRefetching} onPress={() => refetch()} className="px-6" />
+              <Text
+                className="mb-6 text-center text-sm text-neutral-500"
+                tx="profile.error_description"
+              />
+              <Button
+                tx="profile.retry"
+                loading={isRefetching}
+                onPress={() => refetch()}
+                className="px-6"
+              />
             </>
           )}
         </View>
@@ -112,7 +127,10 @@ export function ProfileScreen() {
     <View style={{ flex: 1, backgroundColor: surface.background }}>
       <FocusAwareStatusBar />
 
-      <View style={{ paddingTop: insets.top + 14, backgroundColor: surface.headerBg }} className="z-10 flex-row items-center justify-between border-b border-neutral-100 px-5 pb-3.5 dark:border-line">
+      <View
+        style={{ paddingTop: insets.top + 14, backgroundColor: surface.headerBg }}
+        className="z-10 flex-row items-center justify-between border-b border-neutral-100 px-5 pb-3.5 dark:border-line"
+      >
         <Text
           className="font-nunito text-xl font-extrabold tracking-tight text-mascot-navy dark:text-white"
           tx="profile.title"
@@ -135,20 +153,40 @@ export function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {!!failedSources && (
-          <View accessibilityRole="alert" className="mb-4 gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 dark:border-amber-500/40 dark:bg-amber-950/40">
+          <View
+            accessibilityRole="alert"
+            className="mb-4 gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 dark:border-amber-500/40 dark:bg-amber-950/40"
+          >
             <Text className="font-inter text-sm text-amber-950 dark:text-amber-100">
               {translate('profile.refresh_error', { sections: failedSources })}
             </Text>
-            <Button size="sm" variant="secondary" tx="profile.retry" onPress={retryFailed} loading={isRefetching || streak.isRefetching || inventory.isRefetching} />
+            <Button
+              size="sm"
+              variant="secondary"
+              tx="profile.retry"
+              onPress={retryFailed}
+              loading={isRefetching || streak.isRefetching || inventory.isRefetching}
+            />
           </View>
         )}
-        <IdentityCard user={user} frame={frame} onEdit={() => router.push('/edit-profile')} locale={i18n.language}>
+        <IdentityCard
+          user={user}
+          frame={frame}
+          onEdit={() => router.push('/edit-profile')}
+          locale={i18n.language}
+        >
           <ProfileBadgeStrip view={badges} onPress={openAchievements} />
         </IdentityCard>
 
         <View className="mt-4 flex-row gap-3">
           <StatTile
-            icon={<FlameIcon color={iconColor.stat.streak} />}
+            icon={
+              <FlameIcon
+                color={
+                  (streak.data?.currentStreak ?? 0) >= 1 ? iconColor.stat.streak : iconColor.muted
+                }
+              />
+            }
             tint="bg-mascot-100 border-mascot-200 dark:bg-mascot-500/15 dark:border-mascot-500/30"
             value={streak.data?.currentStreak ?? '–'}
             locale={i18n.language}
@@ -173,7 +211,9 @@ export function ProfileScreen() {
         {boosterLive && !inventory.isError && (
           <View className="mt-3 rounded-xl border-2 border-reward-border bg-reward-surface px-4 py-3">
             <Text className="font-nunito text-sm font-extrabold text-on-reward-surface">
-              {translate('profile.booster_active', { multiplier: inventory.data!.activeBooster!.multiplier })}
+              {translate('profile.booster_active', {
+                multiplier: inventory.data!.activeBooster!.multiplier,
+              })}
             </Text>
             <Text className="mt-1 font-inter text-xs text-on-reward-surface">
               {translate('profile.booster_hint')}
@@ -182,7 +222,10 @@ export function ProfileScreen() {
         )}
 
         {/* Progress screens used to be reachable only from Home cards or after a quiz (UX audit #13). */}
-        <Text className="mt-5 mb-2 px-1 font-nunito text-sm font-extrabold text-neutral-500 dark:text-neutral-400" tx="profile.progress_section" />
+        <Text
+          className="mt-5 mb-2 px-1 font-nunito text-sm font-extrabold text-neutral-500 dark:text-neutral-400"
+          tx="profile.progress_section"
+        />
         <View className="overflow-hidden rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface">
           <ProfileMenuRow
             icon={<StatisticIcon color={iconColor.stat.trophy} width={20} height={20} />}
@@ -233,7 +276,14 @@ export function ProfileScreen() {
             tint="bg-reward-50 border-reward-100 dark:bg-reward-500/15 dark:border-reward-500/30"
             tx="profile.menu.achievements"
             hintTx="profile.menu_hints.achievements"
-            hint={badges ? translate('badges.profile.count', { earned: badges.earnedCount, total: badges.totalCount }) : undefined}
+            hint={
+              badges
+                ? translate('badges.profile.count', {
+                    earned: badges.earnedCount,
+                    total: badges.totalCount,
+                  })
+                : undefined
+            }
             dot={(badges?.unseenCount ?? 0) > 0}
             chevron={iconColor.muted}
             onPress={() => openAchievements()}
@@ -256,7 +306,6 @@ export function ProfileScreen() {
             last
           />
         </View>
-
       </ScrollView>
     </View>
   );
@@ -287,7 +336,19 @@ function HeaderButton({
   );
 }
 
-function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; frame?: InventoryItemDTO; onEdit: () => void; locale: string; children?: ReactNode }) {
+function IdentityCard({
+  user,
+  frame,
+  onEdit,
+  locale,
+  children,
+}: {
+  user: User;
+  frame?: InventoryItemDTO;
+  onEdit: () => void;
+  locale: string;
+  children?: ReactNode;
+}) {
   const iconColor = useIconColors();
   const name = fullName(user);
   const joined = formatDate(user.createdAt, locale);
@@ -298,7 +359,7 @@ function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; f
       <View className="flex-row items-center gap-4">
         <View>
           {frame ? (
-          // Same renderer as the Shop preview, so the bought frame looks the same here.
+            // Same renderer as the Shop preview, so the bought frame looks the same here.
             <AvatarFrame
               frameUrl={frame.config?.frameUrl}
               avatarUri={user.avatarUrl}
@@ -308,9 +369,17 @@ function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; f
           ) : (
             <View className="size-20 shrink-0 items-center justify-center rounded-full border-2 border-primary-400 bg-primary-50/50 p-1 dark:bg-primary-500/10">
               <View className="size-full items-center justify-center overflow-hidden rounded-full bg-primary-500">
-                {user.avatarUrl
-                  ? <Image source={{ uri: user.avatarUrl }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
-                  : <Text className="font-nunito text-2xl font-extrabold text-[#17330B] dark:text-[#17330B]">{initials(name)}</Text>}
+                {user.avatarUrl ? (
+                  <Image
+                    source={{ uri: user.avatarUrl }}
+                    contentFit="cover"
+                    style={{ width: '100%', height: '100%' }}
+                  />
+                ) : (
+                  <Text className="font-nunito text-2xl font-extrabold text-[#17330B] dark:text-[#17330B]">
+                    {initials(name)}
+                  </Text>
+                )}
               </View>
             </View>
           )}
@@ -326,7 +395,10 @@ function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; f
           </Text>
 
           {/* An email is far longer than the design's username, so it gets its own line. */}
-          <Text numberOfLines={1} className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-300">
+          <Text
+            numberOfLines={1}
+            className="text-[13px] font-semibold text-neutral-500 dark:text-neutral-300"
+          >
             {user.email}
           </Text>
           {!!joined && (
@@ -338,10 +410,19 @@ function IdentityCard({ user, frame, onEdit, locale, children }: { user: User; f
       </View>
 
       {!!user.bio && (
-        <Text className="text-center text-sm text-neutral-600 dark:text-neutral-300">{user.bio}</Text>
+        <Text className="text-center text-sm text-neutral-600 dark:text-neutral-300">
+          {user.bio}
+        </Text>
       )}
       {children}
-      <Button size="sm" variant="secondary" tx="profile.edit" testID="profile-edit-button" onPress={onEdit} icon={<EditIcon width={16} height={16} color={iconColor.muted} />} />
+      <Button
+        size="sm"
+        variant="secondary"
+        tx="profile.edit"
+        testID="profile-edit-button"
+        onPress={onEdit}
+        icon={<EditIcon width={16} height={16} color={iconColor.muted} />}
+      />
     </View>
   );
 }
@@ -361,11 +442,22 @@ function StatTile({
 }) {
   const formatted = typeof value === 'number' ? value.toLocaleString(locale) : value;
   return (
-    <View accessible accessibilityLabel={`${translate(labelTx)}: ${formatted}`} className="min-w-0 flex-1 items-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-2 py-3.5">
+    <View
+      accessible
+      accessibilityLabel={`${translate(labelTx)}: ${formatted}`}
+      className="min-w-0 flex-1 items-center rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface px-2 py-3.5"
+    >
       <View className={`mb-2 size-9 items-center justify-center rounded-xl border ${tint}`}>
         {icon}
       </View>
-      <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} className="max-w-full font-nunito text-lg font-black text-mascot-navy tabular-nums dark:text-white">{formatted}</Text>
+      <Text
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        numberOfLines={1}
+        className="max-w-full font-nunito text-lg font-black text-mascot-navy tabular-nums dark:text-white"
+      >
+        {formatted}
+      </Text>
       <Text
         className="mt-0.5 text-center text-[11px] font-bold text-neutral-500 uppercase dark:text-neutral-300"
         tx={labelTx}
@@ -401,19 +493,36 @@ function ProfileMenuRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={translate(tx)}
-      accessibilityHint={[hint ?? translate(hintTx), dot ? translate('badges.profile.has_new') : null].filter(Boolean).join(', ')}
+      accessibilityHint={[
+        hint ?? translate(hintTx),
+        dot ? translate('badges.profile.has_new') : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={onPress}
       className={`flex-row items-center p-4 active:bg-pressed ${last ? '' : 'border-b border-neutral-100 dark:border-line'}`}
     >
       <View className={`mr-3.5 size-10 items-center justify-center rounded-xl border ${tint}`}>
         {icon}
-        {dot && <View className="absolute -top-1 -right-1 size-[11px] rounded-full border-2 border-white bg-danger-500 dark:border-neutral-900" />}
+        {dot && (
+          <View className="absolute -top-1 -right-1 size-[11px] rounded-full border-2 border-white bg-danger-500 dark:border-neutral-900" />
+        )}
       </View>
       <View className="flex-1">
-        <Text className="font-nunito text-[16px] font-black text-mascot-navy dark:text-white" tx={tx} />
-        {hint
-          ? <Text className="text-[13px] font-medium text-neutral-500 dark:text-neutral-300">{hint}</Text>
-          : <Text className="text-[13px] font-medium text-neutral-500 dark:text-neutral-300" tx={hintTx} />}
+        <Text
+          className="font-nunito text-[16px] font-black text-mascot-navy dark:text-white"
+          tx={tx}
+        />
+        {hint ? (
+          <Text className="text-[13px] font-medium text-neutral-500 dark:text-neutral-300">
+            {hint}
+          </Text>
+        ) : (
+          <Text
+            className="text-[13px] font-medium text-neutral-500 dark:text-neutral-300"
+            tx={hintTx}
+          />
+        )}
       </View>
       <ChevronRightIcon color={chevron} width={18} height={18} />
     </Pressable>

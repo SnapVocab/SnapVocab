@@ -71,6 +71,74 @@ export type MatchingQuizViewProps = {
 
 const SCORING_RULE = 'quiz.matching_scoring_rule';
 
+type MatchingTileProps = {
+  label: string;
+  selected: boolean;
+  matched: boolean;
+  failed: boolean;
+  locked: boolean;
+  pairNumber?: number;
+  onPress: () => void;
+};
+
+function MatchingTile({
+  label,
+  selected,
+  matched,
+  failed,
+  locked,
+  pairNumber,
+  onPress,
+}: MatchingTileProps) {
+  const state = matched ? 'matched' : failed ? 'failed' : selected ? 'selected' : 'idle';
+  const colors = tileColors[state];
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={matched || locked}
+      accessibilityRole="button"
+      accessibilityLabel={
+        matched
+          ? [translate('quiz.matched_pair', { number: pairNumber ?? '' }), label].join(', ')
+          : label
+      }
+      accessibilityState={{ selected, disabled: matched || locked }}
+      className={cn('overflow-hidden rounded-2xl pb-[3px] active:translate-y-px', colors.edge)}
+    >
+      <View className={cn('min-h-[55px] justify-center rounded-2xl border-2 p-3', colors.face)}>
+        <Text className={cn('text-center font-nunito text-[15px] font-extrabold', colors.text)}>
+          {matched && `✓ ${pairNumber ?? ''} · `}
+          {label}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const tileColors = {
+  idle: {
+    edge: 'bg-edge',
+    face: 'border-line bg-surface',
+    text: 'text-mascot-navy dark:text-neutral-50',
+  },
+  selected: {
+    edge: 'bg-info-700 dark:bg-info-600',
+    face: 'border-info-500 bg-info-50 dark:border-info-400 dark:bg-info-900',
+    text: 'text-info-700 dark:text-info-200',
+  },
+  failed: {
+    edge: 'bg-error-700',
+    face: 'border-error-500 bg-error-50 dark:bg-error-900',
+    text: 'text-error-700 dark:text-error-200',
+  },
+  matched: {
+    edge: 'bg-success-800 dark:bg-success-600',
+    face: 'border-success-700 bg-success-50 dark:border-success-300 dark:bg-success-900',
+    text: 'text-success-800 dark:text-success-200',
+  },
+};
+
 export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewProps) {
   const surface = useSurface();
   const matchingRounds = quiz.matchingRounds || [];
@@ -330,60 +398,18 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
                   ? translate('quiz.vietnamese')
                   : translate('quiz.english')}
               </Text>
-              {activeRound?.leftTiles?.map(tile => {
-                const isMatched = matchedLeftKeys.has(tile.key);
-                const isSelected = selectedLeftKey === tile.key;
-                const isFailed = failedKeys.has(tile.key);
-
-                return (
-                  <Pressable
-                    key={tile.key}
-                    onPress={() => handleLeftTap(tile.key, tile.label)}
-                    disabled={isMatched || tilesLocked}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      isMatched
-                        ? [
-                            translate('quiz.matched_pair', {
-                              number: matchedPairNumbers[tile.key] ?? '',
-                            }),
-                            tile.label,
-                          ].join(', ')
-                        : tile.label
-                    }
-                    accessibilityState={{
-                      selected: isSelected,
-                      disabled: isMatched || tilesLocked,
-                    }}
-                    className={cn(
-                      'min-h-[58px] justify-center rounded-2xl border-2 p-3 active:translate-y-px',
-                      isMatched
-                        ? 'border-success-700 bg-success-50 dark:border-success-300 dark:bg-success-500/15'
-                        : isFailed
-                          ? 'border-error-500 bg-error-50 dark:bg-error-500/15'
-                          : isSelected
-                            ? 'border-b-4 border-info-500 border-b-info-700 bg-info-50 dark:border-info-400 dark:border-b-info-600 dark:bg-info-500/15'
-                            : 'border-b-4 border-line border-b-edge bg-surface active:bg-pressed',
-                    )}
-                  >
-                    <Text
-                      className={cn(
-                        'text-center font-nunito text-[15px] font-extrabold',
-                        isMatched
-                          ? 'text-success-800 dark:text-success-300'
-                          : isFailed
-                            ? 'text-error-700 dark:text-error-300'
-                            : isSelected
-                              ? 'text-info-700 dark:text-info-300'
-                              : 'text-mascot-navy dark:text-neutral-50',
-                      )}
-                    >
-                      {isMatched && `✓ ${matchedPairNumbers[tile.key] ?? ''} · `}
-                      {tile.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {activeRound?.leftTiles?.map(tile => (
+                <MatchingTile
+                  key={tile.key}
+                  label={tile.label}
+                  selected={selectedLeftKey === tile.key}
+                  matched={matchedLeftKeys.has(tile.key)}
+                  failed={failedKeys.has(tile.key)}
+                  locked={tilesLocked}
+                  pairNumber={matchedPairNumbers[tile.key]}
+                  onPress={() => handleLeftTap(tile.key, tile.label)}
+                />
+              ))}
             </View>
 
             {/* RIGHT COLUMN */}
@@ -393,60 +419,18 @@ export function MatchingQuizView({ quiz, onExit, onResync }: MatchingQuizViewPro
                   ? translate('quiz.english')
                   : translate('quiz.vietnamese')}
               </Text>
-              {activeRound?.rightTiles?.map(tile => {
-                const isMatched = matchedRightKeys.has(tile.key);
-                const isSelected = selectedRightKey === tile.key;
-                const isFailed = failedKeys.has(tile.key);
-
-                return (
-                  <Pressable
-                    key={tile.key}
-                    onPress={() => handleRightTap(tile.key, tile.label)}
-                    disabled={isMatched || tilesLocked}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      isMatched
-                        ? [
-                            translate('quiz.matched_pair', {
-                              number: matchedPairNumbers[tile.key] ?? '',
-                            }),
-                            tile.label,
-                          ].join(', ')
-                        : tile.label
-                    }
-                    accessibilityState={{
-                      selected: isSelected,
-                      disabled: isMatched || tilesLocked,
-                    }}
-                    className={cn(
-                      'min-h-[58px] justify-center rounded-2xl border-2 p-3 active:translate-y-px',
-                      isMatched
-                        ? 'border-success-700 bg-success-50 dark:border-success-300 dark:bg-success-500/15'
-                        : isFailed
-                          ? 'border-error-500 bg-error-50 dark:bg-error-500/15'
-                          : isSelected
-                            ? 'border-b-4 border-info-500 border-b-info-700 bg-info-50 dark:border-info-400 dark:border-b-info-600 dark:bg-info-500/15'
-                            : 'border-b-4 border-line border-b-edge bg-surface active:bg-pressed',
-                    )}
-                  >
-                    <Text
-                      className={cn(
-                        'text-center font-nunito text-[14px] font-bold',
-                        isMatched
-                          ? 'text-success-800 dark:text-success-300'
-                          : isFailed
-                            ? 'text-error-700 dark:text-error-300'
-                            : isSelected
-                              ? 'text-info-700 dark:text-info-300'
-                              : 'text-mascot-navy dark:text-neutral-50',
-                      )}
-                    >
-                      {isMatched && `✓ ${matchedPairNumbers[tile.key] ?? ''} · `}
-                      {tile.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {activeRound?.rightTiles?.map(tile => (
+                <MatchingTile
+                  key={tile.key}
+                  label={tile.label}
+                  selected={selectedRightKey === tile.key}
+                  matched={matchedRightKeys.has(tile.key)}
+                  failed={failedKeys.has(tile.key)}
+                  locked={tilesLocked}
+                  pairNumber={matchedPairNumbers[tile.key]}
+                  onPress={() => handleRightTap(tile.key, tile.label)}
+                />
+              ))}
             </View>
           </View>
         </View>

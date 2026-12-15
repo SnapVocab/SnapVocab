@@ -1,5 +1,6 @@
 import axios from 'axios';
 import Env from 'env';
+import i18n from 'i18next';
 import { store } from '@/features/auth/use-auth-store';
 
 export const client = axios.create({
@@ -12,6 +13,8 @@ client.interceptors.request.use(config => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // Catalog names (badges, missions, Shop items, levels) come back in this language when the server has it.
+  config.headers['Accept-Language'] = i18n.language;
   return config;
 });
 

@@ -48,6 +48,8 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
   const answerLocked = answerNotice === 'UNCONFIRMED';
 
   const currentQ = questions[currentIndex] || questions[0];
+  const meaning = currentQ?.hint?.meaning?.trim();
+  const pattern = currentQ?.hint?.pattern?.trim();
 
   const nextIndex = firstUnresolvedIndex(questions, currentIndex);
 
@@ -165,14 +167,14 @@ export function FillBlankQuizView({ quiz, onExit, onResync }: FillBlankQuizViewP
                 ? currentQ?.prompt
                 : currentQ?.prompt.replace(/_{2,}/g, () => correctAnswerText)}
             </Text>
-            {currentQ?.hint?.meaning ? (
-              <Text className="mt-2 font-inter text-[15px] text-muted-foreground">
-                {translate('quiz.meaning_hint', { meaning: currentQ.hint.meaning })}
-              </Text>
-            ) : currentQ?.hint?.pattern ? (
-              <Text className="mt-2 font-inter text-[15px] text-muted-foreground">
-                {translate('quiz.spelling_hint', { pattern: currentQ.hint.pattern })}
-              </Text>
+            {meaning || pattern ? (
+              <View className="mt-3 rounded-xl bg-info-50 px-3 py-2 dark:bg-info-900/30">
+                <Text className="font-inter text-[15px] font-semibold text-info-800 dark:text-info-200">
+                  {meaning
+                    ? translate('quiz.meaning_hint', { meaning })
+                    : translate('quiz.spelling_hint', { pattern })}
+                </Text>
+              </View>
             ) : null}
           </View>
 

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import type { FsrsRating, StudyCard } from './api';
 import type { CardSide } from '@/features/card-renderer/types';
@@ -341,7 +342,7 @@ export function StudySessionScreen() {
               className="flex-row items-center gap-1"
               accessibilityLabel={translate('learn.session.streak', { count: streak })}
             >
-              <FlameIcon color="#F97316" width={18} height={18} />
+              <FlameIcon color={streak >= 1 ? '#F97316' : '#A1A1AA'} width={18} height={18} />
               <Text className="font-nunito text-sm font-black text-mascot-navy dark:text-white">
                 {streak}
               </Text>

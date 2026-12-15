@@ -1,9 +1,16 @@
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { Text } from '@/components/ui';
 import { ChevronLeftIcon } from '@/components/ui/icons';
 import { RewardIcon } from '@/components/ui/rewards';
+import { useSurface } from '@/components/ui/surface';
 import { useAuthStore } from '@/features/auth/use-auth-store';
 import { translate } from '@/lib/i18n';
 
@@ -23,13 +30,13 @@ export function SnapyHeader({ onBack, delta, compact = false }: SnapyHeaderProps
   const coin = useAuthStore(s => s.user?.coin);
   const exp = useAuthStore(s => s.user?.exp);
   const reducedMotion = useReducedMotion();
+  const s = useSurface();
 
   const coinScale = useSharedValue(1);
   const xpScale = useSharedValue(1);
 
   React.useEffect(() => {
-    if (!delta || reducedMotion)
-      return;
+    if (!delta || reducedMotion) return;
     if (delta.coin > 0) {
       coinScale.value = withSequence(
         withTiming(1.13, { duration: 140 }),
@@ -55,21 +62,19 @@ export function SnapyHeader({ onBack, delta, compact = false }: SnapyHeaderProps
   const showXpPop = Boolean(delta && delta.xp > 0);
 
   return (
-    <View
-      className="z-20 min-h-[54px] flex-row flex-wrap items-center gap-2 border-b border-white/10 bg-[#102444] px-3 py-1"
-    >
+    <View className="z-20 min-h-[54px] flex-row flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-1">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={translate('missions.back')}
         onPress={onBack}
         hitSlop={12}
-        className="-ml-1 size-9 items-center justify-center rounded-full active:bg-white/10"
+        className="-ml-1 size-9 items-center justify-center rounded-full active:bg-surface-raised"
       >
-        <ChevronLeftIcon width={22} height={22} color="#FFFFFF" />
+        <ChevronLeftIcon width={22} height={22} color={s.text} />
       </Pressable>
 
       <Text
-        className={`min-w-20 flex-1 font-nunito font-black text-white ${compact ? 'text-[14.5px]' : 'text-[16.5px]'}`}
+        className={`min-w-20 flex-1 font-nunito font-black text-mascot-navy dark:text-white ${compact ? 'text-[14.5px]' : 'text-[16.5px]'}`}
       >
         {translate('missions.title')}
       </Text>
@@ -81,15 +86,13 @@ export function SnapyHeader({ onBack, delta, compact = false }: SnapyHeaderProps
               testID="missions-wallet-coin"
               style={coinAnimStyle}
               className={`flex-row items-center gap-1 rounded-full border ${
-                showCoinPop
-                  ? 'border-[#FEF08A] bg-reward-500'
-                  : 'border-white/30 bg-white/10'
+                showCoinPop ? 'border-[#FEF08A] bg-reward-500' : 'border-line bg-surface-raised'
               } ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
             >
               <RewardIcon type="coin" size={14} />
               <Text
                 className={`font-nunito font-black ${compact ? 'text-[11.5px]' : 'text-[12.5px]'} ${
-                  showCoinPop ? 'text-[#3D2800]' : 'text-white'
+                  showCoinPop ? 'text-[#3D2800]' : 'text-mascot-navy dark:text-white'
                 }`}
               >
                 {`${coin} Coin`}
@@ -112,15 +115,13 @@ export function SnapyHeader({ onBack, delta, compact = false }: SnapyHeaderProps
               testID="missions-wallet-xp"
               style={xpAnimStyle}
               className={`flex-row items-center gap-1 rounded-full border ${
-                showXpPop
-                  ? 'border-[#BFDBFE] bg-[#3B82F6]'
-                  : 'border-white/30 bg-white/10'
+                showXpPop ? 'border-[#BFDBFE] bg-[#3B82F6]' : 'border-line bg-surface-raised'
               } ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
             >
               <RewardIcon type="xp" size={14} />
               <Text
                 className={`font-nunito font-black ${compact ? 'text-[11.5px]' : 'text-[12.5px]'} ${
-                  showXpPop ? 'text-white' : 'text-white'
+                  showXpPop ? 'text-white' : 'text-mascot-navy dark:text-white'
                 }`}
               >
                 {`${exp} XP`}

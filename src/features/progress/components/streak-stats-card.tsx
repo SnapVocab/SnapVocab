@@ -41,7 +41,7 @@ export function StreakStatsCard({ streak, isLoading }: StreakStatsCardProps) {
     return <CardSkeleton rows={1} />;
   }
 
-  // The server never sends a streak below 1 (master 2026-10-31), so only a learner who never studied is inactive.
+  // A learner who never studied gets the "start" card; after a missed day the record card keeps a grey flame.
   if (streak.lastStudiedDate === null) {
     return (
       <View className="mb-3 flex-row items-center gap-3.5 rounded-2xl border border-line bg-surface p-3.5 shadow-2xs">
@@ -62,7 +62,11 @@ export function StreakStatsCard({ streak, isLoading }: StreakStatsCardProps) {
   // The current streak is already in the Activity row; this card adds the record and last study day.
   return (
     <View className="mb-3 flex-row items-center gap-3.5 rounded-2xl border border-line bg-surface p-4 shadow-2xs">
-      <StreakFlame3D size={40} state="active" animation="none" />
+      <StreakFlame3D
+        size={40}
+        state={streak.currentStreak >= 1 ? 'active' : 'inactive'}
+        animation="none"
+      />
       <View className="flex-1 gap-0.5">
         <Text className="font-nunito text-xl font-black text-mascot-700 dark:text-mascot-500">
           {t('progressUx.record', { count: streak.longestStreak })}
