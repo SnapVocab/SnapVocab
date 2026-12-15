@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import { Button, FocusAwareStatusBar, SafeAreaView, Text } from '@/components/ui';
 import { AlertTriangleIcon } from '@/components/ui/icons';
-import { useColorMode } from '@/components/ui/surface';
+import { useSurface } from '@/components/ui/surface';
 import { useStudyToday } from '@/features/study/api';
 import { EXPLORE_HREF, todayState } from '@/features/study/today-state';
 import { translate } from '@/lib/i18n';
@@ -127,7 +127,8 @@ export function MissionsScreen() {
   const claim = useClaimMission();
   const today = useStudyToday().data;
   const router = useRouter();
-  const isDark = useColorMode() === 'dark';
+  const s = useSurface();
+  const isDark = s.isDark;
   const { width } = useWindowDimensions();
   const compact = width < 360;
 
@@ -280,17 +281,17 @@ export function MissionsScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#102444' }} edges={['top']}>
-      <FocusAwareStatusBar style="light" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: s.headerBg }} edges={['top']}>
+      <FocusAwareStatusBar />
       <SnapyHeader onBack={() => router.back()} delta={walletDelta} compact={compact} />
 
       <ScrollView
         style={{ flex: 1 }}
-        className="bg-[#102444] dark:bg-[#101B2D]"
+        className="bg-background"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 48 }}
         refreshControl={
           <RefreshControl
-            tintColor="#FFFFFF"
+            tintColor={s.text}
             refreshing={query.isRefetching}
             onRefresh={handleRefresh}
           />

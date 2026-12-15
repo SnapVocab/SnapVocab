@@ -20,7 +20,12 @@ const styles = StyleSheet.create({
   compactMascot: { width: 64, height: 72 },
 });
 
-export function SnapyStage({ summary, segments, ended, compact }: {
+export function SnapyStage({
+  summary,
+  segments,
+  ended,
+  compact,
+}: {
   summary: MissionSummary;
   segments: StatusSegment[];
   ended: boolean;
@@ -28,10 +33,20 @@ export function SnapyStage({ summary, segments, ended, compact }: {
 }) {
   const victory = summary.allClaimed;
   return (
-    <View testID={victory ? 'missions-victory-stage' : 'missions-snapy-stage'} className="flex-row items-center gap-3 p-4">
-      <Image source={victory ? celebrating : ended ? thinking : jumping} resizeMode="contain" accessible={false} style={compact ? styles.compactMascot : styles.mascot} />
+    <View
+      testID={victory ? 'missions-victory-stage' : 'missions-snapy-stage'}
+      className="flex-row items-center gap-3 p-4"
+    >
+      <Image
+        source={victory ? celebrating : ended ? thinking : jumping}
+        resizeMode="contain"
+        accessible={false}
+        style={compact ? styles.compactMascot : styles.mascot}
+      />
       <View className="flex-1 gap-2">
-        <Text className={`font-nunito text-[21px] leading-[26px] font-black ${victory ? 'text-[#B8F25D]' : 'text-white'}`}>
+        <Text
+          className={`font-nunito text-[21px] leading-[26px] font-black ${victory ? 'text-primary-700 dark:text-[#B8F25D]' : 'text-mascot-navy dark:text-white'}`}
+        >
           {victory
             ? translate('missions.victory_title', { total: summary.totalCount })
             : translate(ended ? 'missions.ended_headline' : 'missions.today_title')}
@@ -46,14 +61,27 @@ export function SnapyStage({ summary, segments, ended, compact }: {
               className="flex-row gap-1.5"
             >
               {segments.map(seg => (
-                <View key={seg.id} className="h-3 flex-1 overflow-hidden rounded-full bg-white/25">
-                  <View style={{ width: `${seg.fillPercent}%`, backgroundColor: SEGMENT_COLOR[seg.kind] }} className="h-full rounded-full" />
+                <View
+                  key={seg.id}
+                  className="h-3 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
+                >
+                  <View
+                    style={{
+                      width: `${seg.fillPercent}%`,
+                      backgroundColor: SEGMENT_COLOR[seg.kind],
+                    }}
+                    className="h-full rounded-full"
+                  />
                 </View>
               ))}
             </View>
-            <Text className="font-nunito text-sm font-extrabold text-white">
-              {translate('missions.stage_progress', { done: summary.completedCount, total: summary.totalCount })}
-              {summary.readyCount > 0 && ` · ${translate('missions.legend_ready', { count: summary.readyCount })}`}
+            <Text className="font-nunito text-sm font-extrabold text-mascot-navy dark:text-white">
+              {translate('missions.stage_progress', {
+                done: summary.completedCount,
+                total: summary.totalCount,
+              })}
+              {summary.readyCount > 0 &&
+                ` · ${translate('missions.legend_ready', { count: summary.readyCount })}`}
             </Text>
           </>
         )}
