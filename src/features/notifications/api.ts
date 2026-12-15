@@ -5,7 +5,12 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { client } from '@/lib/api';
 
 /** notification.md §4.3. An unknown future type renders like SYSTEM. */
-export type NotificationType = 'SRS_REMINDER' | 'SYSTEM' | 'STREAK_WARNING';
+export type NotificationType =
+  | 'SRS_REMINDER'
+  | 'SYSTEM'
+  | 'STREAK_WARNING'
+  | 'LEVEL_UP'
+  | 'SCAN_RESULT';
 
 export type NotificationItem = {
   /** user_notifications id: the one A3 takes and the cursor pages by. */
@@ -41,11 +46,16 @@ export async function getNotifications(cursor: number | null): Promise<Notificat
 }
 
 export async function getUnreadCount(): Promise<UnreadCount> {
-  const response = await client<ApiResponse<UnreadCount>>({ url: '/api/me/notifications/unread-count', method: 'GET' });
+  const response = await client<ApiResponse<UnreadCount>>({
+    url: '/api/me/notifications/unread-count',
+    method: 'GET',
+  });
   return response.data.data;
 }
 
-export async function markRead(id: number): Promise<{ id: number; isRead: boolean; readAt: string }> {
+export async function markRead(
+  id: number,
+): Promise<{ id: number; isRead: boolean; readAt: string }> {
   const response = await client<ApiResponse<{ id: number; isRead: boolean; readAt: string }>>({
     url: `/api/me/notifications/${id}/read`,
     method: 'PUT',
@@ -54,7 +64,10 @@ export async function markRead(id: number): Promise<{ id: number; isRead: boolea
 }
 
 export async function markAllRead(): Promise<{ updated: number }> {
-  const response = await client<ApiResponse<{ updated: number }>>({ url: '/api/me/notifications/read-all', method: 'POST' });
+  const response = await client<ApiResponse<{ updated: number }>>({
+    url: '/api/me/notifications/read-all',
+    method: 'POST',
+  });
   return response.data.data;
 }
 
@@ -73,7 +86,13 @@ export function useUnreadCount() {
 }
 
 export function useNotifications() {
-  return useInfiniteQuery<NotificationPage, AxiosError, ListData, typeof notificationKeys.list, number | null>({
+  return useInfiniteQuery<
+    NotificationPage,
+    AxiosError,
+    ListData,
+    typeof notificationKeys.list,
+    number | null
+  >({
     queryKey: notificationKeys.list,
     queryFn: ({ pageParam }) => getNotifications(pageParam),
     initialPageParam: null,
@@ -83,10 +102,14 @@ export function useNotifications() {
 
 /** Pull-to-refresh and retry reload the first page only (§3.3), not every page scrolled so far. */
 export function reloadFirstPage(queryClient: QueryClient) {
-  queryClient.setQueryData<ListData>(notificationKeys.list, old => old && {
-    pages: old.pages.slice(0, 1),
-    pageParams: old.pageParams.slice(0, 1),
-  });
+  queryClient.setQueryData<ListData>(
+    notificationKeys.list,
+    old =>
+      old && {
+        pages: old.pages.slice(0, 1),
+        pageParams: old.pageParams.slice(0, 1),
+      },
+  );
   return queryClient.refetchQueries({ queryKey: notificationKeys.list, exact: true });
 }
 
@@ -107,10 +130,14 @@ function restore(queryClient: QueryClient, previous?: Snapshot) {
 }
 
 function patchItems(queryClient: QueryClient, patch: (item: NotificationItem) => NotificationItem) {
-  queryClient.setQueryData<ListData>(notificationKeys.list, old => old && {
-    ...old,
-    pages: old.pages.map(page => ({ ...page, items: page.items.map(patch) })),
-  });
+  queryClient.setQueryData<ListData>(
+    notificationKeys.list,
+    old =>
+      old && {
+        ...old,
+        pages: old.pages.map(page => ({ ...page, items: page.items.map(patch) })),
+      },
+  );
 }
 
 /** A3, optimistic (§3.6). A 404 means retention removed it: the list is refetched instead of restored. */
@@ -118,15 +145,27 @@ export function useMarkRead() {
   const queryClient = useQueryClient();
   return useMutation<Awaited<ReturnType<typeof markRead>>, AxiosError, number, Snapshot>({
     mutationFn: markRead,
-    onMutate: async (id) => {
+    onMutate: async id => {
       const previous = await snapshot(queryClient);
-      const wasUnread = previous.list?.pages.some(page => page.items.some(item => item.id === id && !item.isRead));
-      patchItems(queryClient, item => item.id === id && !item.isRead ? { ...item, isRead: true, readAt: new Date().toISOString() } : item);
+      const wasUnread = previous.list?.pages.some(page =>
+        page.items.some(item => item.id === id && !item.isRead),
+      );
+      patchItems(queryClient, item =>
+        item.id === id && !item.isRead
+          ? { ...item, isRead: true, readAt: new Date().toISOString() }
+          : item,
+      );
       if (wasUnread)
-        queryClient.setQueryData<UnreadCount>(notificationKeys.unreadCount, old => old && { count: Math.max(0, old.count - 1) });
+        queryClient.setQueryData<UnreadCount>(
+          notificationKeys.unreadCount,
+          old => old && { count: Math.max(0, old.count - 1) },
+        );
       return previous;
     },
-    onSuccess: result => patchItems(queryClient, item => item.id === result.id ? { ...item, readAt: result.readAt } : item),
+    onSuccess: result =>
+      patchItems(queryClient, item =>
+        item.id === result.id ? { ...item, readAt: result.readAt } : item,
+      ),
     onError: (error, _id, previous) => {
       if (notificationErrorCode(error) === 'NOTIFICATION_NOT_FOUND') {
         void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
@@ -145,7 +184,9 @@ export function useMarkAllRead() {
     onMutate: async () => {
       const previous = await snapshot(queryClient);
       const now = new Date().toISOString();
-      patchItems(queryClient, item => item.isRead ? item : { ...item, isRead: true, readAt: now });
+      patchItems(queryClient, item =>
+        item.isRead ? item : { ...item, isRead: true, readAt: now },
+      );
       queryClient.setQueryData<UnreadCount>(notificationKeys.unreadCount, { count: 0 });
       return previous;
     },
