@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useUniwind } from 'uniwind';
 
@@ -75,12 +74,8 @@ export function LoginForm() {
   const setAuth = useAuthStore(s => s.login);
   const { mutate: login, isPending } = useLogin();
   const { mutate: loginWithPasskey, isPending: isPasskeyPending } = usePasskeyLogin();
-  const biometricSupported = useBiometricSupported();
-  // State, not a read per render: a revoked binding is cleared below and the button must go away.
-  const [hasBiometricSetup, setHasBiometricSetup] = React.useState(() =>
-    Boolean(getStoredPasskeyBinding()),
-  );
-  const showBiometricButton = biometricSupported && hasBiometricSetup;
+  // Shown before setup too, so learners find it; tapping it without a binding explains how to turn it on.
+  const showBiometricButton = useBiometricSupported();
 
   const {
     control,
@@ -122,6 +117,14 @@ export function LoginForm() {
   };
 
   const handleBiometricLogin = () => {
+    if (!getStoredPasskeyBinding()) {
+      showDialog({
+        title: translate('login.biometric_a11y'),
+        message: translate('login.biometric_setup_hint'),
+        icon: FingerprintIcon,
+      });
+      return;
+    }
     const email = getValues('email')?.trim() || getLastLoginEmail() || undefined;
     loginWithPasskey(
       { email },
@@ -143,7 +146,6 @@ export function LoginForm() {
             (error as Error)?.message === 'MISSING_BIOMETRIC_TOKEN'
           ) {
             clearStoredPasskeyBinding();
-            setHasBiometricSetup(false);
             showErrorMessage(translate('login.biometric_revoked'));
           } else {
             showErrorMessage(translate('login.biometric_error'));
