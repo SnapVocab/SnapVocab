@@ -15,6 +15,7 @@ import {
 const mockPasskeyLogin = jest.fn();
 const mockPasswordLogin = jest.fn();
 const mockSetAuth = jest.fn();
+const mockShowDialog = jest.fn();
 
 jest.mock('env', () => ({
   __esModule: true,
@@ -39,6 +40,7 @@ jest.mock('@/components/ui', () => {
     ),
     ThemedLink: ({ children }: { children?: React.ReactNode }) => children ?? null,
     showErrorMessage: jest.fn(),
+    showDialog: (...args: unknown[]) => mockShowDialog(...args),
   };
 });
 jest.mock('@/components/ui/icons', () => ({
@@ -127,4 +129,13 @@ it('renders fingerprint button beside login button and triggers passkey login wi
       onError: expect.any(Function),
     }),
   );
+});
+
+it('shows the fingerprint button before setup and explains how to turn it on', () => {
+  render(<LoginForm />);
+
+  fireEvent.press(screen.getByTestId('login-biometric-button'));
+
+  expect(mockPasskeyLogin).not.toHaveBeenCalled();
+  expect(mockShowDialog).toHaveBeenCalledTimes(1);
 });
