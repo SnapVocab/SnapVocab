@@ -1,10 +1,14 @@
 export type PhonemeScoreDto = {
   phoneme: string;
+  durationMs?: number | null;
+  offsetMs?: number | null;
+  candidates?: { phoneme: string; score: number }[];
   accuracyScore: number;
 };
 
 export type WordResultDto = {
   word: string;
+  syllables?: { syllable: string; accuracyScore: number }[];
   accuracyScore: number;
   errorType: string;
   phonemes: PhonemeScoreDto[];
@@ -12,6 +16,8 @@ export type WordResultDto = {
 
 export type PronunciationAssessResponse = {
   recognitionStatus: string;
+  prosodyScore?: number | null;
+  durationMs?: number | null;
   displayText: string;
   referenceText: string;
   isSentence: boolean;

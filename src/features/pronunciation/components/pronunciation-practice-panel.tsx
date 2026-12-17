@@ -9,6 +9,7 @@ import { translate } from '@/lib/i18n';
 import { useAssessPronunciation } from '../api';
 import { useVoiceRecorder } from '../hooks/use-voice-recorder';
 import { localizeFeedback } from '../i18n';
+import { SoundBreakdown } from './sound-breakdown';
 import { PhonemeScoreStrip, scoreTone } from './phoneme-score-strip';
 
 export type PracticeTarget = {
@@ -28,7 +29,12 @@ type Props = {
   onBusyChange?: (busy: boolean) => void;
 };
 
-export function PronunciationPracticePanel({ target, compact = false, onAssessed, onBusyChange }: Props) {
+export function PronunciationPracticePanel({
+  target,
+  compact = false,
+  onAssessed,
+  onBusyChange,
+}: Props) {
   const surface = useSurface();
   const { speak, isPlaying } = useTts({ lang: 'en' });
   const assess = useAssessPronunciation();
@@ -41,31 +47,32 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
     setAssessError(null);
   }, [target.text, target.lessonItemId]);
 
-  const submitAudio = React.useCallback(async (audio: { uri: string; name: string; mimeType: string } | null) => {
-    const activeTarget = recordingTargetRef.current ?? target;
-    recordingTargetRef.current = null;
-    if (!audio)
-      return;
-    setAssessError(null);
-    try {
-      const res = await assess.mutateAsync({
-        uri: audio.uri,
-        name: audio.name,
-        mimeType: audio.mimeType,
-        referenceText: activeTarget.text,
-        wordId: activeTarget.wordId,
-        lessonItemId: activeTarget.lessonItemId,
-      });
-      setResult(res);
-      onAssessed?.(res);
-    }
-    catch (err: any) {
-      const serverMsg = err?.response?.data?.message;
-      setAssessError(serverMsg || translate('pronunciation.error_assess'));
-    }
-  }, [assess, target, onAssessed]);
+  const submitAudio = React.useCallback(
+    async (audio: { uri: string; name: string; mimeType: string } | null) => {
+      const activeTarget = recordingTargetRef.current ?? target;
+      recordingTargetRef.current = null;
+      if (!audio) return;
+      setAssessError(null);
+      try {
+        const res = await assess.mutateAsync({
+          uri: audio.uri,
+          name: audio.name,
+          mimeType: audio.mimeType,
+          referenceText: activeTarget.text,
+          wordId: activeTarget.wordId,
+          lessonItemId: activeTarget.lessonItemId,
+        });
+        setResult(res);
+        onAssessed?.(res);
+      } catch (err: any) {
+        const serverMsg = err?.response?.data?.message;
+        setAssessError(serverMsg || translate('pronunciation.error_assess'));
+      }
+    },
+    [assess, target, onAssessed],
+  );
 
-  const recorder = useVoiceRecorder((audio) => {
+  const recorder = useVoiceRecorder(audio => {
     void submitAudio(audio);
   });
 
@@ -75,13 +82,15 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
     onBusyChange?.(isBusy);
   }, [isBusy, onBusyChange]);
 
-  React.useEffect(() => () => {
-    onBusyChange?.(false);
-  }, [onBusyChange]);
+  React.useEffect(
+    () => () => {
+      onBusyChange?.(false);
+    },
+    [onBusyChange],
+  );
 
   const handleToggleMic = async () => {
-    if (assess.isPending)
-      return;
+    if (assess.isPending) return;
     setAssessError(null);
     recorder.clearError();
 
@@ -90,6 +99,7 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       await submitAudio(audio);
       return;
     }
+    setResult(null);
     recordingTargetRef.current = target;
     const started = await recorder.startRecording();
     if (!started) {
@@ -98,8 +108,10 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
   };
 
   const isSentence = target.itemType === 'SENTENCE' || target.text.includes(' ');
-  const tone = result ? scoreTone(result.displayScore) : null;
-  const bestToShow = result ? Math.max(target.bestScore ?? 0, result.displayScore) : target.bestScore;
+  const recognized = result?.recognitionStatus?.toLowerCase() === 'success';
+  const tone = result && recognized ? scoreTone(result.displayScore) : null;
+  const bestToShow =
+    result && recognized ? Math.max(target.bestScore ?? 0, result.displayScore) : target.bestScore;
 
   return (
     <View className="w-full">
@@ -116,9 +128,7 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
             )}
             {bestToShow !== null && bestToShow !== undefined && bestToShow > 0 && (
               <View className="flex-row items-center gap-1 rounded-full bg-surface-raised px-2.5 py-1">
-                {bestToShow >= 75 && (
-                  <CheckCircleIcon width={13} height={13} color="#58CC02" />
-                )}
+                {bestToShow >= 75 && <CheckCircleIcon width={13} height={13} color="#58CC02" />}
                 <Text className="font-inter text-[11px] font-bold text-neutral-700 dark:text-neutral-200">
                   {translate('pronunciation.best_score', { score: bestToShow })}
                 </Text>
@@ -168,9 +178,11 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       <View className="mt-5 items-center">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={recorder.isRecording
-            ? translate('pronunciation.recording_hint', { sec: recorder.durationSec })
-            : translate('pronunciation.tap_to_record')}
+          accessibilityLabel={
+            recorder.isRecording
+              ? translate('pronunciation.recording_hint', { sec: recorder.durationSec })
+              : translate('pronunciation.tap_to_record')
+          }
           onPress={() => void handleToggleMic()}
           disabled={assess.isPending}
           className={`items-center justify-center rounded-full border-2 border-b-4 active:translate-y-[2px] ${
@@ -181,18 +193,18 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
                 : 'size-16 border-brand-edge bg-brand active:bg-brand-pressed'
           }`}
         >
-          {assess.isPending
-            ? <ActivityIndicator color={surface.text} />
-            : recorder.isRecording
-              ? (
-                  <>
-                    <View className="size-3.5 rounded-[3px] bg-white dark:bg-[#2E0E0E]" />
-                    <Text className="font-nunito text-base font-extrabold text-white tabular-nums dark:text-[#2E0E0E]">
-                      {`${recorder.durationSec}s`}
-                    </Text>
-                  </>
-                )
-              : <MicIcon width={26} height={26} color={surface.onBrand} />}
+          {assess.isPending ? (
+            <ActivityIndicator color={surface.text} />
+          ) : recorder.isRecording ? (
+            <>
+              <View className="size-3.5 rounded-[3px] bg-white dark:bg-[#2E0E0E]" />
+              <Text className="font-nunito text-base font-extrabold text-white tabular-nums dark:text-[#2E0E0E]">
+                {`${recorder.durationSec}s`}
+              </Text>
+            </>
+          ) : (
+            <MicIcon width={26} height={26} color={surface.onBrand} />
+          )}
         </Pressable>
 
         {(recorder.error || assessError) && (
@@ -205,23 +217,37 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
       </View>
 
       {/* Assessment Result */}
+      {result && !recognized && (
+        <Text
+          accessibilityRole="alert"
+          className="mt-4 text-center text-sm text-neutral-700 dark:text-neutral-200"
+        >
+          {translate('pronunciation.no_match')}
+        </Text>
+      )}
       {result && tone && (
         <View className="mt-4 rounded-3xl border-2 border-b-4 border-line border-b-edge bg-surface p-5">
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-3">
-              <View className={`min-h-[48px] min-w-[64px] items-center justify-center rounded-2xl border px-3 py-1 ${tone.chip}`}>
+              <View
+                className={`min-h-[48px] min-w-[64px] items-center justify-center rounded-2xl border px-3 py-1 ${tone.chip}`}
+              >
                 <Text className={`font-nunito text-2xl font-black tabular-nums ${tone.scoreText}`}>
                   {`${result.displayScore}%`}
                 </Text>
               </View>
-              <Text numberOfLines={1} className="shrink font-nunito text-base font-black text-mascot-navy dark:text-white">
+              <Text className="shrink font-nunito text-base font-black text-mascot-navy dark:text-white">
                 {localizeFeedback(result.displayScore, result.feedbackVi)}
               </Text>
             </View>
 
             {result.xpAwarded > 0 && (
               <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-amber-100/90 px-2.5 py-1 dark:bg-amber-500/20">
-                <SparklesIcon width={13} height={13} color={surface.isDark ? '#FBBF24' : '#B45309'} />
+                <SparklesIcon
+                  width={13}
+                  height={13}
+                  color={surface.isDark ? '#FBBF24' : '#B45309'}
+                />
                 <Text className="font-nunito text-xs font-black text-amber-800 dark:text-amber-200">
                   {translate('pronunciation.xp_earned', { xp: result.xpAwarded })}
                 </Text>
@@ -230,14 +256,21 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
           </View>
 
           {result.isSentence && (
-            <View className="mt-3.5 flex-row gap-2">
-              <MiniMetric label={translate('pronunciation.accuracy')} value={result.accuracyScore} />
+            <View className="mt-3.5 flex-row flex-wrap gap-2">
+              <MiniMetric
+                label={translate('pronunciation.accuracy')}
+                value={result.accuracyScore}
+              />
               <MiniMetric label={translate('pronunciation.fluency')} value={result.fluencyScore} />
-              <MiniMetric label={translate('pronunciation.completeness')} value={result.completenessScore} />
+              <MiniMetric
+                label={translate('pronunciation.completeness')}
+                value={result.completenessScore}
+              />
             </View>
           )}
 
-          <PhonemeScoreStrip phonemes={result.phonemes} words={result.words} />
+          <PhonemeScoreStrip phonemes={result.phonemes ?? []} words={result.words} />
+          <SoundBreakdown result={result} />
         </View>
       )}
     </View>
@@ -246,7 +279,7 @@ export function PronunciationPracticePanel({ target, compact = false, onAssessed
 
 function MiniMetric({ label, value }: { label: string; value: number }) {
   return (
-    <View className="flex-1 rounded-xl bg-surface-raised px-3 py-2">
+    <View className="min-w-[76px] flex-1 rounded-xl bg-surface-raised px-2 py-2">
       <Text className="font-inter text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
         {label}
       </Text>
