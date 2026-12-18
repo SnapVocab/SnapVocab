@@ -9,6 +9,7 @@ export type Alignment = 'LEFT' | 'CENTER' | 'RIGHT';
 export type SemanticRole =
   | 'TARGET_WORD' // Từ vựng chính
   | 'DEFINITION' // Giải nghĩa
+  | 'PART_OF_SPEECH' // Từ loại
   | 'NATIVE_TRANSLATION' // Bản dịch / Nghĩa
   | 'EXAMPLE_SENTENCE' // Câu ví dụ
   | 'PHONETIC' // Phiên âm
@@ -175,6 +176,7 @@ export const COLOR_PALETTE = [
 export const DEFAULT_SEMANTIC_ROLES: { role: SemanticRole; label: string }[] = [
   { role: 'TARGET_WORD', label: 'Từ vựng chính' },
   { role: 'DEFINITION', label: 'Giải nghĩa' },
+  { role: 'PART_OF_SPEECH', label: 'Từ loại' },
   { role: 'NATIVE_TRANSLATION', label: 'Bản dịch / Nghĩa' },
   { role: 'EXAMPLE_SENTENCE', label: 'Câu ví dụ' },
   { role: 'PHONETIC', label: 'Phiên âm' },

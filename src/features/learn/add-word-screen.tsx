@@ -100,6 +100,7 @@ export function AddWordScreen() {
         [
           'TARGET_WORD',
           'PHONETIC',
+          'PART_OF_SPEECH',
           'DEFINITION',
           'NATIVE_TRANSLATION',
           'EXAMPLE_SENTENCE',

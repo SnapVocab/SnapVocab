@@ -21,6 +21,32 @@ const definition: BuilderField = {
 const image = 'https://example.com/vocabulary/chemist.webp';
 
 describe('resolveFieldValue', () => {
+  it('keeps each definition with its own example, including older example-only rows', () => {
+    const card = {
+      main: { definition: 'Old definition' },
+      examples: [
+        { pos: 'noun', definition: 'a container', content: 'Fill the bottle.' },
+        { pos: 'verb', definition: 'to put into bottles' },
+        { content: 'An older example.' },
+      ],
+    };
+    const field = {
+      ...definition,
+      groupName: 'examples',
+      groupMultiple: true,
+      attributeName: 'definition',
+    };
+    const sentence: BuilderField = {
+      ...field,
+      attributeName: 'content',
+      semanticRole: 'EXAMPLE_SENTENCE',
+    };
+    expect(resolveFieldValue(field, card, 1).text).toBe('to put into bottles');
+    expect(resolveFieldValue(sentence, card, 1).isEmpty).toBe(true);
+    expect(resolveFieldValue(field, card, 2).isEmpty).toBe(true);
+    expect(resolveFieldValue(sentence, card, 2).text).toBe('An older example.');
+  });
+
   it('leaves the definition empty when the meaning group only contains an image', () => {
     const card = { main: { word: 'chemist' }, meaning: { image } };
     expect(resolveFieldValue(definition, card)).toMatchObject({ text: '', isEmpty: true });

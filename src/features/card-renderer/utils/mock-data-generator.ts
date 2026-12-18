@@ -14,6 +14,7 @@ export function getMockFieldValue(field: BuilderField): string {
   if (role === 'TARGET_WORD') {
     return 'perseverance';
   }
+  if (role === 'PART_OF_SPEECH') return 'noun';
   if (role === 'DEFINITION') {
     return 'Persistence in doing something despite difficulty or delay in achieving success.';
   }

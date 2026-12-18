@@ -12,18 +12,20 @@ export function generateClientId(prefix = 'id'): string {
 
 export function inferSemanticRole(name: string, dataType: string): SemanticRole {
   const lower = name.toLowerCase();
-  if (dataType === 'TEXT' && (lower.includes('phonetic') || lower === 'ipa' || lower.includes('pronunciation')))
+  if (dataType === 'TEXT' && ['pos', 'part_of_speech', 'partofspeech'].includes(lower))
+    return 'PART_OF_SPEECH';
+  if (
+    dataType === 'TEXT' &&
+    (lower.includes('phonetic') || lower === 'ipa' || lower.includes('pronunciation'))
+  )
     return 'PHONETIC';
-  if (lower === 'word' || lower.includes('target') || lower.includes('title'))
-    return 'TARGET_WORD';
+  if (lower === 'word' || lower.includes('target') || lower.includes('title')) return 'TARGET_WORD';
   if (lower === 'meaning' || lower.includes('def') || lower.includes('definition'))
     return 'DEFINITION';
-  if (lower === 'translation' || lower.includes('trans'))
-    return 'NATIVE_TRANSLATION';
+  if (lower === 'translation' || lower.includes('trans')) return 'NATIVE_TRANSLATION';
   if (lower === 'example' || lower.includes('sentence') || lower.includes('content'))
     return 'EXAMPLE_SENTENCE';
-  if (dataType === 'AUDIO' || lower === 'audio' || lower === 'sound')
-    return 'AUDIO';
+  if (dataType === 'AUDIO' || lower === 'audio' || lower === 'sound') return 'AUDIO';
   if (dataType === 'IMAGE' || lower === 'image' || lower === 'photo' || lower === 'picture')
     return 'IMAGE';
   return 'DEFINITION';
