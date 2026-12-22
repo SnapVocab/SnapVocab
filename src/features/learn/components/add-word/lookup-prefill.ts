@@ -30,26 +30,27 @@ function distinctText(values: (string | undefined)[], separator: string): string
   return [...new Set(values.map(value => value?.trim()).filter(Boolean))].join(separator);
 }
 
+function nativeTranslations(data: LookupResultDTO): string[] {
+  const translations = (data.translations ?? [])
+    .filter(item => !item.langCode || item.langCode === data.langCode)
+    .map(item => item.translation?.trim())
+    .filter((text): text is string => !!text);
+  const values = translations.length
+    ? translations
+    : (data.meanings ?? [])
+        .filter(item => item.definitionLang === data.langCode)
+        .map(item => item.definition?.trim())
+        .filter((text): text is string => !!text);
+  return [...new Set(values)];
+}
+
 function valueFor(attribute: SchemaAttributeDTO, data: LookupResultDTO, index?: number): string {
   if (attribute.dataType !== 'TEXT') return '';
   switch (attribute.semanticRole) {
     case 'TARGET_WORD':
       return data.word ?? '';
-    case 'NATIVE_TRANSLATION': {
-      // Translations belong to the word, not to individual senses. Quiz expects one text value.
-      const translations = (data.translations ?? [])
-        .filter(item => !item.langCode || item.langCode === data.langCode)
-        .map(item => item.translation);
-      return (
-        distinctText(translations, '; ') ||
-        distinctText(
-          (data.meanings ?? [])
-            .filter(item => item.definitionLang === data.langCode)
-            .map(item => item.definition),
-          '; ',
-        )
-      );
-    }
+    case 'NATIVE_TRANSLATION':
+      return nativeTranslations(data).join('; ');
     case 'PHONETIC':
       return data.pronunciations?.find(item => item.ipa?.trim())?.ipa?.trim() ?? '';
     case 'PART_OF_SPEECH':
@@ -100,6 +101,26 @@ export function prefillLookup(
     const rows: Record<string, any>[] = Array.isArray(previous[group.name])
       ? previous[group.name]
       : [];
+    // Word translations have no sense ID. Never zip them with the definitions array.
+    const translation = group.attributes.find(
+      attr => attr.semanticRole === 'NATIVE_TRANSLATION' && attr.dataType === 'TEXT',
+    );
+    if (
+      translation &&
+      !group.attributes.some(
+        attr => attr.semanticRole === 'DEFINITION' || attr.semanticRole === 'EXAMPLE_SENTENCE',
+      )
+    ) {
+      const existing = new Set(rows.map(row => String(row[translation.name] ?? '').trim()));
+      const missing = nativeTranslations(data).filter(text => !existing.has(text));
+      const filled = rows.map(row =>
+        !isBlank(row[translation.name]) || !missing.length
+          ? { ...row }
+          : { ...row, [translation.name]: missing.shift() },
+      );
+      next[group.name] = [...filled, ...missing.map(text => ({ [translation.name]: text }))];
+      continue;
+    }
     // Only create rows that have data for this group's bound fields. A word can
     // have many definitions and no examples at all.
     const senseFields = group.attributes.filter(

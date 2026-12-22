@@ -47,15 +47,24 @@ function topicSchema(required: boolean) {
             required: true,
             position: 1,
           },
+          { attributeId: 3, name: 'note', label: 'Note', dataType: 'TEXT', required, position: 3 },
+        ],
+      },
+      {
+        groupId: 3,
+        name: 'translations',
+        label: 'Translations',
+        multiple: true,
+        position: 1,
+        attributes: [
           {
             attributeId: 2,
-            name: 'meaning',
-            label: 'Meaning',
+            name: 'translation',
+            label: 'Translation',
             dataType: 'TEXT',
-            required: true,
-            position: 2,
+            required: false,
+            position: 0,
           },
-          { attributeId: 3, name: 'note', label: 'Note', dataType: 'TEXT', required, position: 3 },
         ],
       },
       {
@@ -175,7 +184,8 @@ it.each(['scan-1', undefined])(
       method: 'POST',
       params: scanRequestId ? { scanRequestId } : undefined,
       data: {
-        main: { word: 'mug', meaning: 'cốc; mặt' },
+        main: { word: 'mug' },
+        translations: [{ translation: 'cốc' }, { translation: 'mặt' }],
         examples: [
           { pos: 'noun', definition: 'a cup', content: 'My mug.' },
           { pos: 'noun', definition: 'a face', content: 'My mug.' },
@@ -199,7 +209,7 @@ it('saves the dictionary entry into the topic, with the scan it came from', asyn
   expect(client).toHaveBeenCalledWith({
     url: '/api/topics/51/items',
     method: 'POST',
-    data: { main: { word: 'mug', meaning: 'cái cốc' } },
+    data: { main: { word: 'mug' }, translations: [{ translation: 'cái cốc' }] },
     params: { scanRequestId: 'scan-1' },
   });
   expect(invalidateAfterTopicItemAdded).toHaveBeenCalledWith(expect.anything(), 51);

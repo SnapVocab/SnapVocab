@@ -227,6 +227,16 @@ export function resolveFieldValue(
     }
   }
 
+  // A sentence translation must never be copied into a missing word translation (or vice versa).
+  if (
+    value === undefined &&
+    attrName === 'translation' &&
+    (groupName === 'translations' || groupName === 'examples')
+  ) {
+    value =
+      groupName === 'translations' && instanceIndex === 0 ? (groups.main?.translation ?? '') : '';
+  }
+
   // 2. Dynamic group scan if not resolved by direct groupName
   if (value === undefined) {
     if (isRepeatableSection || field.groupMultiple) {
@@ -345,6 +355,9 @@ export function getSectionInstanceCount(
       return groups[field.groupName].length;
     }
   }
+
+  if (section.groupName === 'translations') return groups.main?.translation ? 1 : 0;
+  if (section.groupName === 'examples' && Array.isArray(groups.translations)) return 0;
 
   // 3. Dynamic scan: find any array group in data that has matching attribute values
   for (const groupVal of Object.values(groups)) {

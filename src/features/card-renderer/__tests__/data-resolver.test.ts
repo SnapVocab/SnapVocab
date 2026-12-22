@@ -82,3 +82,17 @@ describe('resolveFieldValue', () => {
     });
   });
 });
+
+it('does not borrow a translation from the other repeatable group', () => {
+  const field = { ...definition, attributeName: 'translation', groupMultiple: true };
+  const data = { translations: [{ translation: 'ngân hàng' }], examples: [{ content: 'A bank.' }] };
+  expect(
+    resolveFieldValue({ ...field, groupName: 'examples', semanticRole: null }, data).isEmpty,
+  ).toBe(true);
+  expect(
+    resolveFieldValue(
+      { ...field, groupName: 'translations', semanticRole: 'NATIVE_TRANSLATION' },
+      { examples: [{ translation: 'Một ngân hàng.' }] },
+    ).isEmpty,
+  ).toBe(true);
+});

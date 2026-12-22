@@ -383,3 +383,34 @@ it('adds a sentence repeated under several senses only once to an examples-only 
     { sentence: 'they bottle wine' },
   ]);
 });
+
+it('uses a separate row per native definition and keeps edits when a dictionary lookup repeats', () => {
+  const topic = withTemplateRoles(schema, template);
+  const translation = topic.groups[0].attributes[1];
+  topic.groups[0].attributes = topic.groups[0].attributes.filter(attr => attr !== translation);
+  topic.groups.push({
+    groupId: 4,
+    name: 'glosses',
+    label: 'Glosses',
+    position: 2,
+    multiple: true,
+    attributes: [translation],
+  });
+  const entry = {
+    ...word,
+    translations: [],
+    meanings: [
+      { definition: 'cốc', definitionLang: 'vi' },
+      { definition: 'cup', definitionLang: 'en' },
+      { definition: 'mặt', definitionLang: 'vi' },
+      { definition: 'cốc', definitionLang: 'vi' },
+    ],
+  };
+  const first = prefillLookup(topic, { glosses: [{ meaning42: 'custom' }] }, entry);
+  expect(first.glosses).toEqual([
+    { meaning42: 'custom' },
+    { meaning42: 'cốc' },
+    { meaning42: 'mặt' },
+  ]);
+  expect(prefillLookup(topic, first, entry).glosses).toEqual(first.glosses);
+});
