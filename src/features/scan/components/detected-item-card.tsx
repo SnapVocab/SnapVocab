@@ -19,7 +19,7 @@ type Props = {
   saveState: ItemSaveState;
   /** One tap: the dictionary entry into the destination topic. */
   onSave: () => void;
-  /** The add-word form, for words the dictionary cannot fill (or does not know). */
+  /** Open the editable form with any available dictionary data. */
   onOpenForm: () => void;
 };
 
@@ -153,6 +153,15 @@ function SaveAction({
         onPress={onSave}
         testID={`scan-item-save-${label}`}
         className="h-auto min-h-12 py-2.5"
+        textClassName="shrink"
+      />
+      <Button
+        tx="scan.result.fill_manually"
+        variant="ghost"
+        disabled={state === 'saving'}
+        onPress={onOpenForm}
+        testID={`scan-item-form-${label}`}
+        className="h-auto min-h-12 py-2"
         textClassName="shrink"
       />
     </View>

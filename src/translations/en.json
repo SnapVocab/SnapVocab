@@ -358,7 +358,7 @@
   "learn": {
     "add_word": {
       "add_error": "Failed to add word. Please try again.",
-      "add_item": "+ Add {{label}}",
+      "add_item": "Add {{label}}",
       "add_success": "Word added successfully!",
       "audio_error": "Cannot play this file.",
       "auto_fill": "Auto Fill",
@@ -1706,7 +1706,8 @@
       "processing_title": "Recognising objects",
       "slow_hint": "The server is busy — your photo is still being processed."
     },
-    "uploading": "Uploading photo…"
+    "uploading": "Uploading photo…",
+    "virtual_camera": "The Android emulator captures a blank image. Choose a photo from your library to scan instead."
   },
   "settings": {
     "account": "Account",
@@ -2304,8 +2305,8 @@
     "preview": "Preview",
     "preview_modal": {
       "back_subtitle": "Back Side (Back)",
-      "flip_to_back": "Flip to Back Side",
-      "flip_to_front": "Flip to Front Side",
+      "flip_to_back": "Show back",
+      "flip_to_front": "Show front",
       "front_subtitle": "Front Side (Front)",
       "tap_to_flip": "Tap to flip card",
       "title": "Flashcard Preview"

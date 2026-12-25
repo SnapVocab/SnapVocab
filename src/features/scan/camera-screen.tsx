@@ -1,14 +1,21 @@
 import type { Href } from 'expo-router';
 import type { StartScanRequest } from './api';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { isDevice } from 'expo-device';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FocusAwareStatusBar, showErrorMessage, View } from '@/components/ui';
-import { ClockRotateIcon, CloseIcon, FlashIcon, FlashOffIcon, ImagesIcon } from '@/components/ui/icons';
+import {
+  ClockRotateIcon,
+  CloseIcon,
+  FlashIcon,
+  FlashOffIcon,
+  ImagesIcon,
+} from '@/components/ui/icons';
 import { translate } from '@/lib/i18n';
 import { useScanQuota, useStartScan } from './api';
 import { CameraPermissionGate } from './components/camera-permission-gate';
@@ -48,8 +55,7 @@ export function CameraScreen() {
   const close = () => router.replace('/');
 
   const send = () => {
-    if (!photo)
-      return;
+    if (!photo) return;
     startScan.mutate(photo, {
       onSuccess: ({ requestId }) => {
         router.push({
@@ -58,7 +64,7 @@ export function CameraScreen() {
         });
         setPhoto(null);
       },
-      onError: (error) => {
+      onError: error => {
         const failure = toScanFailure(error);
         if (failure === 'QUOTA_EXCEEDED') {
           // Back to the camera, where the exhausted card explains the limit.
@@ -72,44 +78,48 @@ export function CameraScreen() {
   };
 
   const choosePictureSize = async () => {
-    if (pictureSize || !cameraRef.current)
-      return;
+    if (pictureSize || !cameraRef.current) return;
     try {
       setPictureSize(pickScanPictureSize(await cameraRef.current.getAvailablePictureSizesAsync()));
-    }
-    catch {
+    } catch {
       // keep the camera's default size
     }
   };
 
   const capture = async () => {
-    if (!cameraRef.current || exhausted)
+    if (!cameraRef.current || exhausted) return;
+    // expo-camera generates a black, timestamped placeholder on Android emulators.
+    if (Platform.OS === 'android' && isDevice === false) {
+      Alert.alert(translate('scan.choose_library'), translate('scan.virtual_camera'), [
+        { text: translate('settings.cancel'), style: 'cancel' },
+        { text: translate('scan.choose_library'), onPress: pickFromLibrary },
+      ]);
       return;
+    }
     try {
       // Full quality: re-encoding at 0.8 measurably cost ~30% of the detections.
       const shot = await cameraRef.current.takePictureAsync({ quality: 1 });
-      if (shot)
-        setPhoto({ uri: shot.uri, mimeType: 'image/jpeg' });
-    }
-    catch {
+      if (shot) setPhoto({ uri: shot.uri, mimeType: 'image/jpeg' });
+    } catch {
       showErrorMessage(translate('scan.pick_error'));
     }
   };
 
   const pickFromLibrary = async () => {
-    if (exhausted)
-      return;
+    if (exhausted) return;
     try {
       const libraryPermission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!libraryPermission.granted) {
         showErrorMessage(translate('scan.permission_library_denied'));
         return;
       }
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 1,
+      });
       if (!result.canceled)
         setPhoto({ uri: result.assets[0].uri, mimeType: result.assets[0].mimeType });
-    }
-    catch {
+    } catch {
       showErrorMessage(translate('scan.pick_error'));
     }
   };
@@ -134,8 +144,7 @@ export function CameraScreen() {
   }
 
   // Permission status is still loading: render nothing rather than a camera we may not use.
-  if (!permission)
-    return <View style={{ flex: 1 }} className="flex-1 bg-black" />;
+  if (!permission) return <View style={{ flex: 1 }} className="flex-1 bg-black" />;
 
   if (!permission.granted) {
     return (
@@ -174,7 +183,10 @@ export function CameraScreen() {
       <View pointerEvents="none" style={StyleSheet.absoluteFill} className="bg-black/35" />
 
       {/* Top controls */}
-      <View style={{ paddingTop: Math.max(insets.top, 16) }} className="flex-row items-center justify-between px-5 pb-3">
+      <View
+        style={{ paddingTop: Math.max(insets.top, 16) }}
+        className="flex-row items-center justify-between px-5 pb-3"
+      >
         <Pressable
           onPress={close}
           testID="scan-close-button"
@@ -188,20 +200,26 @@ export function CameraScreen() {
           testID="scan-flash-button"
           className="size-11 items-center justify-center rounded-full border border-white/20 bg-black/50"
         >
-          {flashOn
-            ? <FlashIcon color="#FBBF24" width={20} height={20} />
-            : <FlashOffIcon color="#fff" width={20} height={20} />}
+          {flashOn ? (
+            <FlashIcon color="#FBBF24" width={20} height={20} />
+          ) : (
+            <FlashOffIcon color="#fff" width={20} height={20} />
+          )}
         </Pressable>
       </View>
 
       {/* Centre */}
-      {exhausted && quota.data
-        ? (
-            <View style={{ flex: 1 }} className="flex-1 items-center justify-center px-6">
-              <QuotaExhaustedCard quota={quota.data} onReview={() => router.push('/(app)/study/session' as Href)} onClose={close} />
-            </View>
-          )
-        : <CameraViewfinder />}
+      {exhausted && quota.data ? (
+        <View style={{ flex: 1 }} className="flex-1 items-center justify-center px-6">
+          <QuotaExhaustedCard
+            quota={quota.data}
+            onReview={() => router.push('/(app)/study/session' as Href)}
+            onClose={close}
+          />
+        </View>
+      ) : (
+        <CameraViewfinder />
+      )}
 
       {/* Bottom controls */}
       <View

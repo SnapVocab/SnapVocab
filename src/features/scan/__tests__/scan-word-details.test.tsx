@@ -21,7 +21,7 @@ jest.mock('@/components/ui', () => {
   const RN = require('react-native');
   return {
     View: RN.View,
-    Button: () => null,
+    Button: RN.Pressable,
     Text: ({ tx, children }: { tx?: string; children?: React.ReactNode }) => (
       <RN.Text>{tx ?? children}</RN.Text>
     ),
@@ -53,6 +53,27 @@ const mouse: ScanItem = {
     ],
   },
 };
+
+it('allows editing a recognized word without triggering quick save', () => {
+  const save = jest.fn();
+  const edit = jest.fn();
+  render(
+    <DetectedItemCard
+      item={mouse}
+      color="#000"
+      selected={false}
+      onPress={jest.fn()}
+      saveState="idle"
+      onSave={save}
+      onOpenForm={edit}
+    />,
+  );
+  fireEvent.press(screen.getByTestId('scan-item-form-mouse'));
+  expect(edit).toHaveBeenCalledTimes(1);
+  expect(save).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByTestId('scan-item-save-mouse'));
+  expect(save).toHaveBeenCalledTimes(1);
+});
 
 it('keeps dictionary senses off the result card and opens them together on tap', () => {
   function Result() {

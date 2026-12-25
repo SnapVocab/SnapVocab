@@ -358,7 +358,7 @@
   "learn": {
     "add_word": {
       "add_error": "Không thể thêm từ vựng. Vui lòng thử lại.",
-      "add_item": "+ Thêm {{label}}",
+      "add_item": "Thêm {{label}}",
       "add_success": "Thêm từ vựng thành công!",
       "audio_error": "Không phát được tệp âm thanh này.",
       "auto_fill": "Tra từ nhanh",
@@ -1706,7 +1706,8 @@
       "processing_title": "Đang nhận diện",
       "slow_hint": "Máy chủ đang bận, ảnh của bạn vẫn đang được xử lý."
     },
-    "uploading": "Đang tải ảnh lên…"
+    "uploading": "Đang tải ảnh lên…",
+    "virtual_camera": "Camera trên trình giả lập Android chỉ tạo ảnh trống. Hãy chọn ảnh từ thư viện để quét."
   },
   "settings": {
     "account": "Tài khoản",
@@ -2304,8 +2305,8 @@
     "preview": "Xem trước",
     "preview_modal": {
       "back_subtitle": "Mặt sau (Back)",
-      "flip_to_back": "Lật xem Mặt sau",
-      "flip_to_front": "Lật xem Mặt trước",
+      "flip_to_back": "Xem mặt sau",
+      "flip_to_front": "Xem mặt trước",
       "front_subtitle": "Mặt trước (Front)",
       "tap_to_flip": "Chạm để lật mặt",
       "title": "Xem trước Flashcard"
