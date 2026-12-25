@@ -40,7 +40,14 @@ export function extractTopicItemDisplay(item: TopicItemData) {
         .filter(Boolean)
         .join(' · ')
     : '';
+  const meanings = Array.isArray(groups.examples)
+    ? groups.examples
+        .map(row => row?.native_translation)
+        .filter(Boolean)
+        .join(' · ')
+    : '';
   const translation =
+    meanings ||
     translations ||
     mainGroup.translation ||
     mainGroup.native_translation ||

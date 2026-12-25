@@ -152,22 +152,34 @@ export function prefillLookup(
       : group.attributes.some(attribute => !!valueFor(attribute, data))
         ? [0]
         : [];
-    const count = Math.max(rows.length, candidates.length);
+    const unified = group.name === 'examples' && translation?.name === 'native_translation';
+    const filledMeanings = unified ? rows.filter(row => !isBlank(row.native_translation)) : [];
+    const count = Math.max(rows.length, candidates.length + filledMeanings.length);
+    let candidateIndex = 0;
     next[group.name] = Array.from({ length: count }, (_, index) => {
       const row = { ...rows[index] };
+      if (unified && !isBlank(row.native_translation)) return row;
+      const candidate = candidates[candidateIndex++];
       for (const attribute of group.attributes) {
+        if (unified && attribute.name === 'native_translation') continue;
         if (
           row[attribute.name] === undefined ||
           row[attribute.name] === null ||
           row[attribute.name] === ''
         ) {
-          const value =
-            candidates[index] === undefined ? '' : valueFor(attribute, data, candidates[index]);
+          const value = candidate === undefined ? '' : valueFor(attribute, data, candidate);
           row[attribute.name] = value || (attribute.dataType === 'BOOLEAN' ? false : '');
         }
       }
       return row;
     });
+    if (unified) {
+      const existing = new Set(filledMeanings.map(row => row.native_translation?.trim()));
+      // Dictionary translations lack a sense ID. Do not attach them to an unrelated example.
+      for (const text of nativeTranslations(data)) {
+        if (!existing.has(text)) next[group.name].push({ native_translation: text });
+      }
+    }
   }
   return next;
 }

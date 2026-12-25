@@ -414,3 +414,20 @@ it('uses a separate row per native definition and keeps edits when a dictionary 
   ]);
   expect(prefillLookup(topic, first, entry).glosses).toEqual(first.glosses);
 });
+
+it('keeps native meanings in examples without attaching them to unrelated sentences', () => {
+  const unified = withTemplateRoles(schema, template);
+  const group = unified.groups[1];
+  group.name = 'examples';
+  group.attributes.push({ ...unified.groups[0].attributes[1], name: 'native_translation' });
+  unified.groups = [group];
+  const result = prefillLookup(unified, {}, word);
+  expect(buildAddWordPayload(unified, result)).toEqual({
+    examples: [
+      { a: 'a large cup', b: 'a mug of tea' },
+      { a: 'a face', b: 'a familiar mug' },
+      { native_translation: 'cốc' },
+    ],
+  });
+  expect(prefillLookup(unified, result, word)).toEqual(result);
+});

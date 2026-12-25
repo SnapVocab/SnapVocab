@@ -114,3 +114,20 @@ it('shows omitted uploads in preview without duplicating a template image', () =
     ]),
   ).toEqual([audio]);
 });
+
+it('keeps the word meaning separate from the translation of its example', () => {
+  const data = {
+    examples: [{ native_translation: 'ngân hàng' }, { translation: 'Tôi đến ngân hàng.' }],
+  };
+  const base = { ...definition, groupName: 'examples', groupMultiple: true };
+  const meaning: BuilderField = {
+    ...base,
+    attributeName: 'native_translation',
+    semanticRole: 'NATIVE_TRANSLATION',
+  };
+  const sentence: BuilderField = { ...base, attributeName: 'translation', semanticRole: null };
+  expect(resolveFieldValue(meaning, data, 0).text).toBe('ngân hàng');
+  expect(resolveFieldValue(sentence, data, 0).isEmpty).toBe(true);
+  expect(resolveFieldValue(meaning, data, 1).isEmpty).toBe(true);
+  expect(resolveFieldValue(sentence, data, 1).text).toBe('Tôi đến ngân hàng.');
+});

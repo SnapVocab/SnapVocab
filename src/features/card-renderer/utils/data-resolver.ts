@@ -220,7 +220,15 @@ export function resolveFieldValue(
     if (Array.isArray(targetGroup)) {
       const row = targetGroup[instanceIndex];
       if (row && typeof row === 'object') {
-        value = getValueFromObject(row, attrName);
+        // A word meaning and a sentence translation are independent slots in the same row.
+        if (
+          groupName === 'examples' &&
+          (attrName === 'native_translation' || attrName === 'translation')
+        ) {
+          value = row[attrName] ?? '';
+        } else {
+          value = getValueFromObject(row, attrName);
+        }
       }
     } else if (targetGroup && typeof targetGroup === 'object') {
       value = getValueFromObject(targetGroup, attrName);
@@ -230,7 +238,7 @@ export function resolveFieldValue(
   // A sentence translation must never be copied into a missing word translation (or vice versa).
   if (
     value === undefined &&
-    attrName === 'translation' &&
+    (attrName === 'translation' || attrName === 'native_translation') &&
     (groupName === 'translations' || groupName === 'examples')
   ) {
     value =
