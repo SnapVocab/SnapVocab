@@ -464,7 +464,7 @@
     "collections_intro": "Học thẻ theo bộ hoặc chủ đề.",
     "continue_deck": "Tiếp tục bộ thẻ",
     "create_topic": {
-      "banner_desc": "Hệ thống sẽ tự động gán sẵn Bố cục thẻ chuẩn (gồm từ vựng, phát âm, bản dịch và câu ví dụ).",
+      "banner_desc": "Chọn bố cục bên dưới. Mẫu chuẩn hỗ trợ nhiều nghĩa, ví dụ, hình ảnh và âm thanh.",
       "banner_title": "Tạo chủ đề từ vựng linh hoạt",
       "collection_label": "Bộ sưu tập: {{name}}",
       "create_error": "Không thể tạo chủ đề. Vui lòng thử lại.",
@@ -475,7 +475,7 @@
       "layout_back_value": "Nghĩa · Ví dụ",
       "layout_badge_default": "MẶC ĐỊNH",
       "layout_customize": "Tùy chỉnh",
-      "layout_desc": "Bố cục 4 trường chuẩn phản xạ",
+      "layout_desc": "Mặt trước là từ, mặt sau là các nghĩa",
       "layout_front_label": "MẶT TRƯỚC",
       "layout_front_value": "Từ vựng · IPA",
       "layout_name": "Tiếng Anh chuẩn",
@@ -1137,6 +1137,7 @@
   },
   "pronunciation": {
     "accuracy": "Chính xác",
+    "all_meanings": "Xem tất cả nghĩa ({{total}})",
     "analyzing": "AI đang chấm từng âm tiết...",
     "attempts_count": "{{count}} lượt đạt chuẩn",
     "best_score": "Cao nhất {{score}}%",
@@ -1157,6 +1158,7 @@
     "feedback_fair": "Khá",
     "feedback_good": "Tốt",
     "feedback_retry": "Cần sửa",
+    "fewer_meanings": "Thu gọn",
     "fluency": "Trôi chảy",
     "heard": "Nghe được",
     "hub_action": "Mở phòng luyện nói",
@@ -1419,10 +1421,10 @@
     "create_failed": "Không thể tạo bài Quiz lúc này. Vui lòng thử lại sau.",
     "default_topic": "Chủ đề từ vựng",
     "direction": "Chiều ôn tập",
-    "direction_en_vi": "EN → VI · Anh - Việt",
+    "direction_en_vi": "Anh → Việt",
     "direction_fixed": "Chế độ này luôn dùng tiếng Anh.",
     "direction_hint": "Chọn cách hiển thị câu hỏi và đáp án",
-    "direction_vi_en": "VI → EN · Việt - Anh",
+    "direction_vi_en": "Việt → Anh",
     "distractors_missing": "Không đủ đáp án phân biệt để tạo lựa chọn trắc nghiệm cho chủ đề này.",
     "done": "Xong",
     "duration": "Thời gian làm bài",
@@ -1497,9 +1499,9 @@
     "option_correct": "Đáp án đúng",
     "option_wrong": "Bạn chọn · Sai",
     "pairs": "cặp",
-    "perfect": "PERFECT! XUẤT SẮC",
+    "perfect": "Điểm tuyệt đối",
     "perfect_accuracy": "Hoàn hảo! 100% Chính Xác",
-    "perfect_body": "Bạn đã hoàn thành xuất sắc toàn bộ câu hỏi. Phản xạ tuyệt vời!",
+    "perfect_body": "Bạn đã trả lời đúng tất cả câu hỏi.",
     "play_word_a11y": "Phát âm từ cần chọn",
     "popular": "Phổ biến",
     "question_count": "Số lượng câu hỏi",
@@ -1608,7 +1610,7 @@
     },
     "got_it": "Đã hiểu",
     "grant_permission": "Cho phép Camera",
-    "guidance": "Chụp rõ vật thể để AI nhận diện từ vựng",
+    "guidance": "Đặt vật thể trong khung hình",
     "history": {
       "empty_body": "Chụp một đồ vật để nhận từ vựng tiếng Anh của nó.",
       "empty_title": "Chưa có lượt scan nào",
@@ -1626,7 +1628,7 @@
     "preview": {
       "hint": "Kiểm tra ảnh rõ nét trước khi gửi nhận diện.",
       "retake": "Chụp lại",
-      "send": "Nhận diện"
+      "send": "Quét ảnh"
     },
     "quota": {
       "badge": "{{remaining}}/{{limit}} lượt",

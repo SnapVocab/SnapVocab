@@ -437,7 +437,7 @@ it('keeps native meanings in examples without attaching them to unrelated senten
   };
   const filled = prefillLookup(unified, {}, local);
   expect(buildAddWordPayload(unified, filled)).toEqual({
-    examples: [{ a: 'cốc', b: 'a mug of tea' }],
+    examples: [{ native_translation: 'cốc', b: 'a mug of tea' }],
   });
   expect(prefillLookup(unified, filled, local)).toEqual(filled);
 });

@@ -154,14 +154,33 @@ export function prefillLookup(
         : [];
     const unified = group.name === 'examples' && translation?.name === 'native_translation';
     const filledMeanings = unified ? rows.filter(row => !isBlank(row.native_translation)) : [];
-    const count = Math.max(rows.length, candidates.length + filledMeanings.length);
+    const definition = senseFields.find(attr => attr.semanticRole === 'DEFINITION');
+    const nativeAt = (index: number) => {
+      const sense = data.meanings?.[index];
+      return unified &&
+        definition &&
+        !definition.required &&
+        sense?.definitionLang === data.langCode
+        ? sense?.definition?.trim()
+        : undefined;
+    };
+    const existing = new Set(filledMeanings.map(row => row.native_translation?.trim()));
+    const pending = candidates.filter(index => !existing.has(nativeAt(index)));
+    const count = Math.max(rows.length, pending.length + filledMeanings.length);
     let candidateIndex = 0;
     next[group.name] = Array.from({ length: count }, (_, index) => {
       const row = { ...rows[index] };
       if (unified && !isBlank(row.native_translation)) return row;
-      const candidate = candidates[candidateIndex++];
+      const candidate = pending[candidateIndex++];
+      // Keep a native definition with its own example and POS, in the field read by quizzes.
+      const native = candidate === undefined ? undefined : nativeAt(candidate);
+      if (native && definition && isBlank(row[definition.name])) {
+        row.native_translation = native;
+        existing.add(native);
+      }
       for (const attribute of group.attributes) {
         if (unified && attribute.name === 'native_translation') continue;
+        if (attribute === definition && row.native_translation && unified) continue;
         if (
           row[attribute.name] === undefined ||
           row[attribute.name] === null ||
@@ -174,15 +193,6 @@ export function prefillLookup(
       return row;
     });
     if (unified) {
-      const existing = new Set(filledMeanings.map(row => row.native_translation?.trim()));
-      // Native definitions can also be returned as translations by the dictionary.
-      const definition = senseFields.find(attr => attr.semanticRole === 'DEFINITION');
-      if (definition) {
-        for (const row of next[group.name]) {
-          const text = row[definition.name];
-          if (typeof text === 'string') existing.add(text.trim());
-        }
-      }
       // Dictionary translations lack a sense ID. Do not attach them to an unrelated example.
       for (const text of nativeTranslations(data)) {
         if (!existing.has(text)) next[group.name].push({ native_translation: text });

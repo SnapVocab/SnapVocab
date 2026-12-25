@@ -2,7 +2,7 @@ import type { PurchaseResultDTO, ShopItemDTO } from '@/features/shop/types';
 import { Image as ExpoImage } from 'expo-image';
 import { router } from 'expo-router';
 import LottieView from 'lottie-react-native';
-import { AlertCircleIcon, SparklesIcon, XIcon } from 'lucide-react-native';
+import { AlertCircleIcon, XIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,9 +65,8 @@ export function PurchaseSuccessModal({
 }: PurchaseSuccessModalProps) {
   const s = useSurface();
   const isDark = s.isDark;
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
-  const currentUser = useAuthStore(state => state.user);
   const purchaseSuccess = Boolean(result);
   const scaleValue = useSharedValue(0.85);
   const opacityValue = useSharedValue(0);
@@ -85,7 +84,7 @@ export function PurchaseSuccessModal({
       scaleValue.value = 0.85;
       opacityValue.value = 0;
     }
-  }, [visible, purchaseSuccess]);
+  }, [visible, purchaseSuccess, scaleValue, opacityValue]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scaleValue.value }],
@@ -94,7 +93,6 @@ export function PurchaseSuccessModal({
 
   if (!item) return null;
 
-  const remainingCoins = Math.max(0, userCoins - item.price);
   const isFrame = isEquippable(item.type);
   const isBooster = item.type === 'XP_BOOSTER';
   const isFreeze = item.type === 'STREAK_FREEZE';
@@ -244,7 +242,6 @@ export function PurchaseSuccessModal({
                 }}
                 className="mb-3.5 flex-row items-center gap-1.5 px-3.5 py-1"
               >
-                <SparklesIcon size={13} color="#FF8A00" />
                 <Text
                   style={{ color: s.text }}
                   className="font-nunito text-[12px] font-extrabold tracking-wider uppercase"
@@ -253,124 +250,7 @@ export function PurchaseSuccessModal({
                 </Text>
               </View>
 
-              {/* Artwork Box */}
-              <View className="mb-4 items-center">
-                <View
-                  style={{
-                    width: 96,
-                    height: 96,
-                    borderRadius: 30,
-                    borderWidth: 2,
-                    borderColor: isDark ? '#544220' : s.surface,
-                  }}
-                  className={cn(
-                    'mb-2.5 items-center justify-center shadow-sm',
-                    ARTWORK_BG[item.type] ?? 'bg-amber-50 dark:bg-amber-400/10',
-                  )}
-                >
-                  {item.type === 'CARD_FRAME' ? (
-                    <CardFrameThumb frameUrl={item.config?.frameUrl} height={84} />
-                  ) : isFrame ? (
-                    <AvatarFrame
-                      frameUrl={item.config?.frameUrl}
-                      avatarUri={currentUser?.avatarUrl}
-                      avatarSource={require('../../assets/images/snapy-happy.png')}
-                      size="sm"
-                    />
-                  ) : (
-                    // Same artwork as the Shop card, which falls back to bundled art when the icon URL fails.
-                    <ItemArtwork item={item} size={72} />
-                  )}
-                </View>
-
-                <Text
-                  style={{ color: s.text }}
-                  className="mb-0.5 text-center font-nunito text-[18px] font-extrabold"
-                >
-                  {item.name}
-                </Text>
-                <Text
-                  style={{ color: s.textMuted }}
-                  className="font-inter text-[12px] font-bold tracking-wider uppercase"
-                >
-                  {t(SHOP_TYPE_LABEL[item.type])}
-                </Text>
-                {item.description ? (
-                  <Text
-                    style={{ color: s.textMuted }}
-                    className="mt-2 px-2 text-center font-inter text-[13px] leading-relaxed"
-                  >
-                    {item.description}
-                  </Text>
-                ) : null}
-                {effect && (
-                  <Text className="mt-1.5 px-2 text-center font-inter text-[13px] leading-relaxed font-semibold text-amber-700 dark:text-warning-300">
-                    {effect}
-                  </Text>
-                )}
-              </View>
-
-              {/* Price Breakdown Card */}
-              <View
-                style={{
-                  borderRadius: 20,
-                  backgroundColor: s.surfaceMuted,
-                  borderWidth: 1.5,
-                  borderColor: s.border,
-                }}
-                className="mb-5 w-full p-3.5"
-              >
-                <View className="mb-2 flex-row flex-wrap items-center justify-between gap-x-2">
-                  <Text
-                    style={{ color: s.textMuted }}
-                    className="font-inter text-[13px] font-medium"
-                  >
-                    {t('shopUi.itemPrice')}
-                  </Text>
-                  <View className="flex-row items-center gap-1.5">
-                    <Coin3D size="xs" />
-                    <Text
-                      style={{ color: s.text }}
-                      className="font-nunito text-[15px] font-extrabold tabular-nums"
-                    >
-                      {item.price}
-                    </Text>
-                  </View>
-                </View>
-
-                <View className="mb-2.5 flex-row flex-wrap items-center justify-between gap-x-2">
-                  <Text
-                    style={{ color: s.textMuted }}
-                    className="font-inter text-[13px] font-medium"
-                  >
-                    {t('shopUi.youHave')}
-                  </Text>
-                  <View className="flex-row items-center gap-1.5">
-                    <Coin3D size="xs" />
-                    <Text
-                      style={{ color: s.textMuted }}
-                      className="font-nunito text-[15px] font-extrabold tabular-nums"
-                    >
-                      {userCoins.toLocaleString(i18n.language)}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={{ height: 1, backgroundColor: s.border }} className="my-1 w-full" />
-
-                <View className="mt-2 flex-row flex-wrap items-center justify-between gap-x-2">
-                  <Text style={{ color: s.text }} className="font-inter text-[13px] font-bold">
-                    {t('shopUi.balanceAfterPurchase')}
-                  </Text>
-                  <View className="flex-row items-center gap-1.5">
-                    <Coin3D size="xs" />
-                    <Text className="font-nunito text-[16px] font-extrabold text-reward-600 tabular-nums">
-                      {remainingCoins.toLocaleString(i18n.language)}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
+              <PurchaseDetails item={item} userCoins={userCoins} effect={effect} />
               {errorMessage && (
                 <View
                   accessibilityRole="alert"
@@ -418,5 +298,137 @@ export function PurchaseSuccessModal({
         </Animated.View>
       </ShopModalBackdrop>
     </Modal>
+  );
+}
+
+function PurchaseDetails({
+  item,
+  userCoins,
+  effect,
+}: {
+  item: ShopItemDTO;
+  userCoins: number;
+  effect: React.ReactNode;
+}) {
+  const s = useSurface();
+  const isDark = s.isDark;
+  const { t, i18n } = useTranslation();
+  const currentUser = useAuthStore(state => state.user);
+  const isFrame = isEquippable(item.type);
+  const remainingCoins = Math.max(0, userCoins - item.price);
+  return (
+    <>
+      {/* Artwork Box */}
+      <View className="mb-4 items-center">
+        <View
+          style={{
+            width: 96,
+            height: 96,
+            borderRadius: 30,
+            borderWidth: 2,
+            borderColor: isDark ? '#544220' : s.surface,
+          }}
+          className={cn(
+            'mb-2.5 items-center justify-center shadow-sm',
+            ARTWORK_BG[item.type] ?? 'bg-amber-50 dark:bg-amber-400/10',
+          )}
+        >
+          {item.type === 'CARD_FRAME' ? (
+            <CardFrameThumb frameUrl={item.config?.frameUrl} height={84} />
+          ) : isFrame ? (
+            <AvatarFrame
+              frameUrl={item.config?.frameUrl}
+              avatarUri={currentUser?.avatarUrl}
+              avatarSource={require('../../assets/images/snapy-happy.png')}
+              size="sm"
+            />
+          ) : (
+            // Same artwork as the Shop card, which falls back to bundled art when the icon URL fails.
+            <ItemArtwork item={item} size={72} />
+          )}
+        </View>
+
+        <Text
+          style={{ color: s.text }}
+          className="mb-0.5 text-center font-nunito text-[18px] font-extrabold"
+        >
+          {item.name}
+        </Text>
+        <Text
+          style={{ color: s.textMuted }}
+          className="font-inter text-[12px] font-bold tracking-wider uppercase"
+        >
+          {t(SHOP_TYPE_LABEL[item.type])}
+        </Text>
+        {item.description ? (
+          <Text
+            style={{ color: s.textMuted }}
+            className="mt-2 px-2 text-center font-inter text-[13px] leading-relaxed"
+          >
+            {item.description}
+          </Text>
+        ) : null}
+        {effect && (
+          <Text className="mt-1.5 px-2 text-center font-inter text-[13px] leading-relaxed font-semibold text-amber-700 dark:text-warning-300">
+            {effect}
+          </Text>
+        )}
+      </View>
+
+      {/* Price Breakdown Card */}
+      <View
+        style={{
+          borderRadius: 20,
+          backgroundColor: s.surfaceMuted,
+          borderWidth: 1.5,
+          borderColor: s.border,
+        }}
+        className="mb-5 w-full p-3.5"
+      >
+        <View className="mb-2 flex-row flex-wrap items-center justify-between gap-x-2">
+          <Text style={{ color: s.textMuted }} className="font-inter text-[13px] font-medium">
+            {t('shopUi.itemPrice')}
+          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <Coin3D size="xs" />
+            <Text
+              style={{ color: s.text }}
+              className="font-nunito text-[15px] font-extrabold tabular-nums"
+            >
+              {item.price}
+            </Text>
+          </View>
+        </View>
+
+        <View className="mb-2.5 flex-row flex-wrap items-center justify-between gap-x-2">
+          <Text style={{ color: s.textMuted }} className="font-inter text-[13px] font-medium">
+            {t('shopUi.youHave')}
+          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <Coin3D size="xs" />
+            <Text
+              style={{ color: s.textMuted }}
+              className="font-nunito text-[15px] font-extrabold tabular-nums"
+            >
+              {userCoins.toLocaleString(i18n.language)}
+            </Text>
+          </View>
+        </View>
+
+        <View style={{ height: 1, backgroundColor: s.border }} className="my-1 w-full" />
+
+        <View className="mt-2 flex-row flex-wrap items-center justify-between gap-x-2">
+          <Text style={{ color: s.text }} className="font-inter text-[13px] font-bold">
+            {t('shopUi.balanceAfterPurchase')}
+          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <Coin3D size="xs" />
+            <Text className="font-nunito text-[16px] font-extrabold text-reward-600 tabular-nums">
+              {remainingCoins.toLocaleString(i18n.language)}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </>
   );
 }

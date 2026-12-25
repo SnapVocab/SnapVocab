@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BouncingDots, Button, Image, Text, View } from '@/components/ui';
-import { CameraIcon, SparklesIcon } from '@/components/ui/icons';
+import { CameraIcon } from '@/components/ui/icons';
 import { useColorMode } from '@/components/ui/surface';
 
 type Props = {
@@ -28,7 +28,10 @@ export function PhotoPreview({ uri, sending, onRetake, onSend }: Props) {
         {sending && (
           <View style={StyleSheet.absoluteFill} className="items-center justify-center bg-black/50">
             <View className="items-center rounded-3xl border border-white/15 bg-black/75 px-7 py-5">
-              <Text className="mb-3 text-center font-nunito text-lg font-extrabold text-white" tx="scan.uploading" />
+              <Text
+                className="mb-3 text-center font-nunito text-lg font-extrabold text-white"
+                tx="scan.uploading"
+              />
               <BouncingDots color="#7DD634" />
             </View>
           </View>
@@ -45,15 +48,14 @@ export function PhotoPreview({ uri, sending, onRetake, onSend }: Props) {
             disabled={sending}
             onPress={onRetake}
             testID="scan-preview-retake"
-            className="h-14 flex-1"
+            className="h-14 flex-1 px-2"
           />
           <Button
             tx="scan.preview.send"
-            icon={<SparklesIcon color="#FFFFFF" width={18} height={18} />}
             disabled={sending}
             onPress={onSend}
             testID="scan-preview-send"
-            className="h-14 flex-1"
+            className="h-14 flex-1 px-2"
           />
         </View>
       </View>

@@ -6,7 +6,7 @@ import { ActivityIndicator, Animated, Dimensions, Easing, ScrollView, View } fro
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, Text, useSurface } from '@/components/ui';
-import { CheckCircleIcon, ClockIcon, HomeIcon, XCircleIcon } from '@/components/ui/icons';
+import { CheckCircleIcon, XCircleIcon } from '@/components/ui/icons';
 import { RewardIcon } from '@/components/ui/rewards/reward-icon';
 import { Snapy } from '@/components/ui/snapy';
 import { QuizResultBadgeRow } from '@/features/badges';
@@ -162,7 +162,7 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.retry')}
           className="min-h-12 justify-center rounded-2xl border-b-4 border-brand-edge bg-brand px-6 active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-on-brand">
+          <Text className="text-center font-nunito text-sm font-extrabold text-on-brand">
             {translate('quiz.retry')}
           </Text>
         </Pressable>
@@ -172,7 +172,7 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.home')}
           className="min-h-12 justify-center px-6 active:opacity-60"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-neutral-50">
+          <Text className="text-center font-nunito text-sm font-extrabold text-mascot-navy dark:text-neutral-50">
             {translate('quiz.home')}
           </Text>
         </Pressable>
@@ -202,7 +202,7 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.history_title')}
           className="min-h-12 justify-center rounded-2xl border-b-4 border-brand-edge bg-brand px-6 active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-on-brand">
+          <Text className="text-center font-nunito text-sm font-extrabold text-on-brand">
             {translate('quiz.history_title')}
           </Text>
         </Pressable>
@@ -212,7 +212,7 @@ export function QuizResultScreen() {
           accessibilityLabel={translate('quiz.home')}
           className="min-h-12 justify-center px-6 active:opacity-60"
         >
-          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy dark:text-neutral-50">
+          <Text className="text-center font-nunito text-sm font-extrabold text-mascot-navy dark:text-neutral-50">
             {translate('quiz.home')}
           </Text>
         </Pressable>
@@ -415,19 +415,7 @@ export function QuizResultScreen() {
                 ))}
               </View>
             </View>
-          ) : (
-            <View className="mx-5 mb-6 items-center rounded-2xl border-2 border-b-4 border-success-200 border-b-success-300 bg-success-50/90 p-5 dark:border-success-500/40 dark:border-b-success-500/50 dark:bg-success-500/15">
-              <View className="mb-2.5 size-11 items-center justify-center rounded-2xl border-b-2 border-brand-edge bg-brand">
-                <CheckCircleIcon size={22} color={surface.onBrand} />
-              </View>
-              <Text className="text-center font-nunito text-[18px] font-extrabold text-success-800 dark:text-success-300">
-                {translate('quiz.perfect_accuracy')}
-              </Text>
-              <Text className="mt-1 text-center font-inter text-[13px] font-medium text-success-700 dark:text-success-300">
-                {translate('quiz.all_correct_body')}
-              </Text>
-            </View>
-          )}
+          ) : null}
         </Animated.View>
       </ScrollView>
 
@@ -440,10 +428,9 @@ export function QuizResultScreen() {
           onPress={handleGoHome}
           accessibilityRole="button"
           accessibilityLabel={translate('quiz.home')}
-          className="h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface-raised active:translate-y-[2px] active:bg-pressed"
+          className="min-h-14 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface-raised active:translate-y-[2px] active:bg-pressed"
         >
-          <HomeIcon size={20} color={surface.text} />
-          <Text className="font-nunito text-[15px] font-extrabold text-mascot-navy uppercase dark:text-neutral-100">
+          <Text className="text-center font-nunito text-sm font-extrabold text-mascot-navy uppercase dark:text-neutral-100">
             {translate('quiz.home')}
           </Text>
         </Pressable>
@@ -452,10 +439,9 @@ export function QuizResultScreen() {
           onPress={handleGoHistory}
           accessibilityRole="button"
           accessibilityLabel={translate('quiz.history_title')}
-          className="h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
+          className="min-h-14 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-b-4 border-brand-edge bg-brand active:translate-y-[2px] active:bg-brand-pressed"
         >
-          <ClockIcon size={20} color={surface.onBrand} />
-          <Text className="font-nunito text-[15px] font-extrabold text-on-brand uppercase">
+          <Text className="text-center font-nunito text-sm font-extrabold text-on-brand uppercase">
             {translate('quiz.history_title')}
           </Text>
         </Pressable>

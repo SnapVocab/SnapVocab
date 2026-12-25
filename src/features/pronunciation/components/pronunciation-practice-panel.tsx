@@ -2,7 +2,7 @@ import type { PronunciationAssessResponse } from '../types';
 import * as React from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { CheckCircleIcon, MicIcon, SparklesIcon, VolumeIcon } from '@/components/ui/icons';
+import { CheckCircleIcon, MicIcon, VolumeIcon } from '@/components/ui/icons';
 import { useSurface } from '@/components/ui/surface';
 import { useTts } from '@/lib/hooks';
 import { translate } from '@/lib/i18n';
@@ -28,6 +28,54 @@ type Props = {
   onAssessed?: (result: PronunciationAssessResponse) => void;
   onBusyChange?: (busy: boolean) => void;
 };
+
+function CompactMeanings({ text }: { text: string }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const meanings = [
+    ...new Set(
+      text
+        .split(/[·\n]/)
+        .map(value => value.trim())
+        .filter(Boolean),
+    ),
+  ];
+  const canExpand = meanings.length > 2 || meanings.some(value => value.length > 44);
+  return (
+    <View className="mt-3 gap-1.5 border-t border-line pt-3">
+      {(expanded ? meanings : meanings.slice(0, 2)).map((meaning, index) => (
+        <View key={meaning} className="flex-row items-start gap-2">
+          {meanings.length > 1 && (
+            <View className="size-5 items-center justify-center rounded-full bg-surface-raised">
+              <Text className="font-inter text-xs font-bold text-neutral-600 dark:text-neutral-300">
+                {index + 1}
+              </Text>
+            </View>
+          )}
+          <Text
+            numberOfLines={expanded || !canExpand ? undefined : 2}
+            className="flex-1 font-inter text-sm/5 text-neutral-700 dark:text-neutral-200"
+          >
+            {meaning}
+          </Text>
+        </View>
+      ))}
+      {canExpand && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          onPress={() => setExpanded(value => !value)}
+          className="min-h-11 justify-center self-start"
+        >
+          <Text className="font-inter text-sm font-bold text-info-700 dark:text-sky-300">
+            {expanded
+              ? translate('pronunciation.fewer_meanings')
+              : translate('pronunciation.all_meanings', { total: meanings.length })}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
 
 export function PronunciationPracticePanel({
   target,
@@ -167,10 +215,14 @@ export function PronunciationPracticePanel({
           </Text>
         )}
 
-        {Boolean(target.meaningVi) && (
-          <Text className="mt-2 font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
-            {target.meaningVi}
-          </Text>
+        {compact && target.meaningVi ? (
+          <CompactMeanings key={target.text} text={target.meaningVi} />
+        ) : (
+          Boolean(target.meaningVi) && (
+            <Text className="mt-2 font-inter text-sm/5 text-neutral-500 dark:text-neutral-400">
+              {target.meaningVi}
+            </Text>
+          )
         )}
       </View>
 
@@ -243,11 +295,6 @@ export function PronunciationPracticePanel({
 
             {result.xpAwarded > 0 && (
               <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-amber-100/90 px-2.5 py-1 dark:bg-amber-500/20">
-                <SparklesIcon
-                  width={13}
-                  height={13}
-                  color={surface.isDark ? '#FBBF24' : '#B45309'}
-                />
                 <Text className="font-nunito text-xs font-black text-amber-800 dark:text-amber-200">
                   {translate('pronunciation.xp_earned', { xp: result.xpAwarded })}
                 </Text>

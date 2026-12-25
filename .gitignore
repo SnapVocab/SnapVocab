@@ -32,3 +32,9 @@ expo-env.d.ts
 # Firebase config for FCM push: keep out of git (EAS file env var GOOGLE_SERVICES_JSON on builds)
 google-services.json
 GoogleService-Info.plist
+
+# Local test artifacts
+/evidence/
+/output/
+/outputs/
+/tmp/

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
 import { Text, View } from '@/components/ui';
-import { SparklesIcon } from '@/components/ui/icons';
 
 const FRAME = 280;
 const CORNER = 38;
@@ -35,13 +34,23 @@ export function CameraViewfinder() {
   }, [laser, pulse]);
 
   return (
-    <View pointerEvents="none" style={{ flex: 1 }} className="flex-1 items-center justify-center px-6">
+    <View
+      pointerEvents="none"
+      style={{ flex: 1 }}
+      className="flex-1 items-center justify-center px-6"
+    >
       <View style={{ width: FRAME, height: FRAME }} className="items-center justify-center">
         {corners.map((corner, i) => (
           <View
             // eslint-disable-next-line react/no-array-index-key -- static, never reordered
             key={i}
-            style={{ position: 'absolute', width: CORNER, height: CORNER, borderColor: GREEN, ...corner }}
+            style={{
+              position: 'absolute',
+              width: CORNER,
+              height: CORNER,
+              borderColor: GREEN,
+              ...corner,
+            }}
           />
         ))}
 
@@ -66,8 +75,7 @@ export function CameraViewfinder() {
         />
       </View>
 
-      <View className="mt-7 flex-row items-center gap-2 rounded-full border border-white/10 bg-black/60 px-5 py-2.5">
-        <SparklesIcon color="#FBBF24" />
+      <View className="mx-4 mt-7 items-center rounded-full border border-white/10 bg-black/60 px-5 py-2.5">
         <Text className="text-center text-[13px] font-semibold text-white" tx="scan.guidance" />
       </View>
     </View>
