@@ -354,12 +354,8 @@ export function QuizResultScreen() {
           {/* 5. WRONG ANSWERS SECTION */}
           {wrongAnswers.length > 0 ? (
             <View className="mb-6 px-5">
-              <Text className="mb-1 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-neutral-50">
-                {translate('quiz.review_section')}
-              </Text>
-              <Text className="mb-3 font-inter text-[13px] font-semibold text-muted-foreground">
-                {translate('quiz.review_count_prefix')} {wrongAnswers.length}{' '}
-                {translate('quiz.review_count_suffix')}
+              <Text className="mb-3 font-nunito text-[18px] font-extrabold text-mascot-navy dark:text-neutral-50">
+                {translate('quiz.review_section', { total: wrongAnswers.length })}
               </Text>
 
               <View className="gap-3">
