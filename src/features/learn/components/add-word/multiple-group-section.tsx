@@ -13,7 +13,6 @@ type Props = {
   onAddInstance: () => void;
   onRemoveInstance: (index: number) => void;
   errors?: Record<number, Record<string, string>>;
-  onSpeak?: (text: string) => void;
 };
 
 export function MultipleGroupSection({
@@ -23,7 +22,6 @@ export function MultipleGroupSection({
   onAddInstance,
   onRemoveInstance,
   errors = {},
-  onSpeak,
 }: Props) {
   const sortedAttributes = React.useMemo(() => {
     return [...(group.attributes || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
@@ -60,15 +58,11 @@ export function MultipleGroupSection({
               key={`item_${index}`}
               className="rounded-2xl border border-line bg-neutral-50/70 p-3.5 dark:bg-neutral-800/40"
             >
-
               {/* Item Card Header */}
               <View className="mb-3 flex-row items-center justify-between border-b border-line pb-2">
                 <View className="rounded-lg bg-neutral-200/80 px-2 py-0.5 dark:bg-neutral-700">
                   <Text className="font-nunito text-xs font-extrabold text-neutral-700 dark:text-neutral-200">
-                    {group.label || group.name}
-                    {' '}
-                    #
-                    {index + 1}
+                    {group.label || group.name} #{index + 1}
                   </Text>
                 </View>
 
@@ -92,10 +86,8 @@ export function MultipleGroupSection({
                     value={instanceValues[attr.name]}
                     onChange={val => onChangeInstanceField(index, attr.name, val)}
                     error={itemErrors[attr.name]}
-                    onSpeak={onSpeak}
                   />
                 ))}
-
               </View>
             </View>
           );

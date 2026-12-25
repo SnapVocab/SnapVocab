@@ -1,5 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import type { LookupStatusValue } from './components/add-word/use-word-pick';
+import { useIsMutating } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from 'react-native';
@@ -17,8 +18,8 @@ import { AlertTriangleIcon, CheckCircleIcon, InfoIcon } from '@/components/ui/ic
 import { useSchema, useTopicSchema } from '@/features/template-builder/api';
 import { selectTemplate } from '@/features/template-builder/select-template';
 import { apiErrorMessage } from '@/lib/api/error-message';
-import { useTts } from '@/lib/hooks/use-tts';
 import { translate } from '@/lib/i18n';
+import { uploadKey } from '@/lib/storage/card-media';
 import { useAddTopicItem, useTopicItem, useUpdateTopicItem } from './api';
 import {
   AddWordSkeleton,
@@ -86,12 +87,12 @@ export function AddWordScreen() {
   } = useTopicItem(numTopicId, numItemId);
   const { mutate: addTopicItem, isPending: isAdding } = useAddTopicItem();
   const { mutate: updateTopicItem, isPending: isUpdating } = useUpdateTopicItem();
+  const uploading = useIsMutating({ mutationKey: uploadKey }) > 0;
   const isSubmitting = isAdding || isUpdating;
   // Only the topic's schema determines whether the form can be used.
   // Template metadata is optional enrichment for dictionary prefilling.
   const isFormLoading = isSchemaLoading || (isEditing && isItemLoading);
   const isFormError = isSchemaError || (isEditing && isItemError);
-  const { speak } = useTts();
   const isResolvingPrefill = !!rawTopicSchema?.schemaId && schemaQuery.isPending;
   const canPrefill = !!topicSchema?.groups.some(group =>
     group.attributes.some(
@@ -129,7 +130,7 @@ export function AddWordScreen() {
   const handleRemoveInstance = guard.touch(removeInstance);
   // "Lưu & thêm từ khác" only for a word typed in by hand into a topic.
   const canAddAnother = !isEditing && !word;
-  const addAnother = React.useRef(false);
+  const [addAnother, setAddAnother] = React.useState(false);
 
   const pick = useWordPick(numTopicId, isEditing, handleQuickLookup);
   const { lookupStatus, pickWord, resetPick } = pick;
@@ -142,7 +143,8 @@ export function AddWordScreen() {
   }, [word, wordId, canPrefill, isResolvingPrefill, pickWord]);
 
   const handleSubmit = (andAddAnother = false) => {
-    addAnother.current = andAddAnother;
+    if (uploading || isSubmitting) return;
+    setAddAnother(andAddAnother);
     if (!numTopicId) {
       showErrorMessage(translate('learn.add_word.missing_topic_id'));
       return;
@@ -181,8 +183,8 @@ export function AddWordScreen() {
               (activeTemplateId ? Number(activeTemplateId) : null),
           });
         }
-        if (addAnother.current) {
-          addAnother.current = false;
+        if (andAddAnother) {
+          setAddAnother(false);
           resetForm();
           resetPick();
           guard.markClean();
@@ -290,7 +292,7 @@ export function AddWordScreen() {
           )}
 
           {!isFormLoading && !isFormError && (
-            <View>
+            <View pointerEvents={uploading || isSubmitting ? 'none' : 'auto'}>
               {word && (
                 <View className="mb-5 gap-3">
                   <Text className="font-nunito text-2xl font-extrabold text-mascot-navy dark:text-white">
@@ -330,7 +332,6 @@ export function AddWordScreen() {
                         handleSingleFieldChange(group.name, fieldName, value)
                       }
                       errors={errors[group.name]}
-                      onSpeak={speak}
                       onLookup={isEditing ? undefined : pick.onLookup}
                       isLookupLoading={isLookingUp}
                     />
@@ -352,7 +353,6 @@ export function AddWordScreen() {
                     onAddInstance={() => handleAddInstance(group)}
                     onRemoveInstance={idx => handleRemoveInstance(group.name, idx)}
                     errors={errors[group.name]}
-                    onSpeak={speak}
                   />
                 );
               })}
@@ -364,8 +364,10 @@ export function AddWordScreen() {
           <AddWordFooter
             isEditing={isEditing}
             canAddAnother={canAddAnother}
-            submitting={isSubmitting ? (addAnother.current ? 'next' : 'save') : null}
-            disabled={isSubmitting || isFormLoading || isLookingUp || sortedGroups.length === 0}
+            submitting={isSubmitting ? (addAnother ? 'next' : 'save') : null}
+            disabled={
+              uploading || isSubmitting || isFormLoading || isLookingUp || sortedGroups.length === 0
+            }
             onSave={() => handleSubmit()}
             onSaveAndNext={() => handleSubmit(true)}
           />

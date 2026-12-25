@@ -3,12 +3,12 @@ import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { VolumeIcon } from '@/components/ui/icons';
-import { Image } from '@/components/ui/image';
 import { Text } from '@/components/ui/text';
 import { useTts } from '@/lib/hooks/use-tts';
 import { translate } from '@/lib/i18n';
 import { FONT_SIZE_MAP } from '../types';
 import { resolveFieldValue, resolveTargetWord } from '../utils/data-resolver';
+import { CardMedia } from './card-media';
 
 type Props = {
   field: BuilderField;
@@ -25,8 +25,7 @@ type Rgb = [number, number, number];
 
 function parseHex(hex: string): Rgb | null {
   const m = hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (!m)
-    return null;
+  if (!m) return null;
   const h = m[1].length === 3 ? m[1].replace(/./g, c => c + c) : m[1];
   return [0, 2, 4].map(i => Number.parseInt(h.slice(i, i + 2), 16)) as Rgb;
 }
@@ -51,24 +50,20 @@ const TOWARD = { light: [0, 0, 0] as Rgb, dark: [255, 255, 255] as Rgb };
  */
 function readableFieldColor(color: string | undefined, mode: 'light' | 'dark'): string | undefined {
   const rgb = color ? parseHex(color) : null;
-  if (!color || !rgb)
-    return color;
+  if (!color || !rgb) return color;
   const face = FACE_LUMINANCE[mode];
   const contrast = (c: Rgb) => {
     const l = luminance(c);
     return (Math.max(l, face) + 0.05) / (Math.min(l, face) + 0.05);
   };
-  if (contrast(rgb) >= 4.5)
-    return color;
+  if (contrast(rgb) >= 4.5) return color;
   // A near-neutral ink (navy, slate) carries no hue worth keeping: the theme's own ink reads best.
   const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255;
-  if (chroma < 0.25)
-    return undefined;
+  if (chroma < 0.25) return undefined;
   const target = TOWARD[mode];
   for (let t = 0.1; t <= 1; t += 0.1) {
     const mixed = rgb.map((v, i) => Math.round(v + (target[i] - v) * t)) as Rgb;
-    if (contrast(mixed) >= 4.5)
-      return `rgb(${mixed.join(', ')})`;
+    if (contrast(mixed) >= 4.5) return `rgb(${mixed.join(', ')})`;
   }
   return undefined;
 }
@@ -80,24 +75,24 @@ function cleanPhoneticString(raw?: string | null): string {
   let s = raw.trim();
   // Strip outer enclosing slashes, brackets, backslashes, quotes
   while (
-    s.length > 0
-    && (s.startsWith('/')
-      || s.startsWith('\\')
-      || s.startsWith('[')
-      || s.startsWith(']')
-      || s.startsWith('"')
-      || s.startsWith('\''))
+    s.length > 0 &&
+    (s.startsWith('/') ||
+      s.startsWith('\\') ||
+      s.startsWith('[') ||
+      s.startsWith(']') ||
+      s.startsWith('"') ||
+      s.startsWith("'"))
   ) {
     s = s.slice(1).trim();
   }
   while (
-    s.length > 0
-    && (s.endsWith('/')
-      || s.endsWith('\\')
-      || s.endsWith('[')
-      || s.endsWith(']')
-      || s.endsWith('"')
-      || s.endsWith('\''))
+    s.length > 0 &&
+    (s.endsWith('/') ||
+      s.endsWith('\\') ||
+      s.endsWith('[') ||
+      s.endsWith(']') ||
+      s.endsWith('"') ||
+      s.endsWith("'"))
   ) {
     s = s.slice(0, -1).trim();
   }
@@ -114,11 +109,10 @@ export function CardFieldRenderer({
   isRepeatableSection = false,
 }: Props) {
   const colorMode = useUniwind().theme === 'dark' ? 'dark' : 'light';
-  const { text, isEmpty, isImage, isAudio } = resolveFieldValue(
-    field,
-    data,
-    { instanceIndex, isRepeatableSection },
-  );
+  const { text, isEmpty, isImage, isAudio } = resolveFieldValue(field, data, {
+    instanceIndex,
+    isRepeatableSection,
+  });
   const { speak, isPlaying } = useTts();
 
   const targetWord = resolveTargetWord(data);
@@ -126,13 +120,13 @@ export function CardFieldRenderer({
   const attrLower = (field.attributeName || '').toLowerCase();
   const labelLower = (field.fieldLabel || '').toLowerCase();
 
-  const isTargetWord = field.semanticRole === 'TARGET_WORD'
-    || attrLower === 'word'
-    || attrLower === 'target_word';
-  const isPhonetic = attrLower.includes('phonetic')
-    || attrLower.includes('ipa')
-    || labelLower.includes('phiên âm')
-    || labelLower.includes('phonetic');
+  const isTargetWord =
+    field.semanticRole === 'TARGET_WORD' || attrLower === 'word' || attrLower === 'target_word';
+  const isPhonetic =
+    attrLower.includes('phonetic') ||
+    attrLower.includes('ipa') ||
+    labelLower.includes('phiên âm') ||
+    labelLower.includes('phonetic');
 
   const handleSpeak = () => {
     const speakText = (isTargetWord ? text : targetWord) || text;
@@ -141,10 +135,10 @@ export function CardFieldRenderer({
     }
   };
 
-  const isDedicatedAudio
-    = (isAudio || field.dataType === 'AUDIO' || field.semanticRole === 'AUDIO')
-      && !isTargetWord
-      && !isPhonetic;
+  const isDedicatedAudio =
+    (isAudio || field.dataType === 'AUDIO' || field.semanticRole === 'AUDIO') &&
+    !isTargetWord &&
+    !isPhonetic;
 
   // Clean phonetic: strip outer slashes/brackets/etc. cleanly
   const rawText = text?.trim() || '';
@@ -160,8 +154,8 @@ export function CardFieldRenderer({
   const textAlign = (field.alignment?.toLowerCase() || 'left') as 'left' | 'center' | 'right';
   const color = readableFieldColor(field.color || undefined, colorMode);
 
-  const horizontalAlignClass
-    = textAlign === 'center'
+  const horizontalAlignClass =
+    textAlign === 'center'
       ? 'items-center text-center'
       : textAlign === 'right'
         ? 'items-end text-right'
@@ -169,15 +163,11 @@ export function CardFieldRenderer({
 
   const justifyContentStyle = {
     justifyContent:
-      textAlign === 'center'
-        ? 'center'
-        : textAlign === 'right'
-          ? 'flex-end'
-          : 'flex-start',
+      textAlign === 'center' ? 'center' : textAlign === 'right' ? 'flex-end' : 'flex-start',
   } as const;
 
-  // 1. Image field
-  if (isImage && text) {
+  // Uploaded media and previously saved URLs.
+  if (text && (isImage || (isDedicatedAudio && /^(cards\/|https?:\/\/)/i.test(text)))) {
     return (
       <View className={`my-1.5 w-full ${horizontalAlignClass}`}>
         {field.fieldLabel ? (
@@ -188,18 +178,17 @@ export function CardFieldRenderer({
             {field.fieldLabel}
           </Text>
         ) : null}
-        <View className="h-48 w-full overflow-hidden rounded-[22px] border border-line bg-neutral-100 p-1 dark:bg-neutral-800">
-          <Image
-            source={{ uri: text }}
-            className="size-full rounded-[18px]"
-            contentFit="cover"
-          />
-        </View>
+        <CardMedia
+          key={text}
+          type={isImage ? 'IMAGE' : 'AUDIO'}
+          value={text}
+          label={field.fieldLabel}
+        />
       </View>
     );
   }
 
-  // 2. Dedicated Audio Button
+  // Legacy audio fields without a recording use text-to-speech.
   if (isDedicatedAudio) {
     return (
       <View className="my-1.5 w-full" style={justifyContentStyle}>
@@ -212,16 +201,10 @@ export function CardFieldRenderer({
               : 'border-lime-200/90 border-b-lime-300 bg-lime-50 active:bg-lime-100 dark:border-lime-800 dark:border-b-lime-900 dark:bg-lime-950/70'
           }`}
         >
-          <VolumeIcon
-            width={18}
-            height={18}
-            color={isPlaying ? '#FFFFFF' : '#4D7C0F'}
-          />
+          <VolumeIcon width={18} height={18} color={isPlaying ? '#FFFFFF' : '#4D7C0F'} />
           <Text
             className={`font-nunito text-xs font-black tracking-wide ${
-              isPlaying
-                ? 'text-white'
-                : 'text-lime-800 dark:text-lime-300'
+              isPlaying ? 'text-white' : 'text-lime-800 dark:text-lime-300'
             }`}
           >
             {field.fieldLabel || translate('cardRenderer.playPronunciation')}
@@ -236,8 +219,7 @@ export function CardFieldRenderer({
   if (isPhonetic) {
     if (cleanPhonetic) {
       displayText = `/${cleanPhonetic}/`;
-    }
-    else {
+    } else {
       displayText = field.hideIfEmpty ? '' : '—';
     }
   }
@@ -255,15 +237,9 @@ export function CardFieldRenderer({
         </Text>
       ) : null}
 
-      <View
-        className="w-full flex-row items-center gap-2.5"
-        style={justifyContentStyle}
-      >
+      <View className="w-full flex-row items-center gap-2.5" style={justifyContentStyle}>
         <Text
-          style={[
-            { fontSize, textAlign },
-            color ? { color } : undefined,
-          ]}
+          style={[{ fontSize, textAlign }, color ? { color } : undefined]}
           className={`shrink ${
             isPhonetic
               ? 'font-sans font-semibold tracking-wide text-sky-600 dark:text-sky-400'
@@ -286,11 +262,7 @@ export function CardFieldRenderer({
                 : 'border-lime-300 border-b-lime-400 bg-lime-100 active:bg-lime-200 dark:border-lime-800 dark:border-b-lime-900 dark:bg-lime-950/80'
             }`}
           >
-            <VolumeIcon
-              width={15}
-              height={15}
-              color={isPlaying ? '#FFFFFF' : '#4D7C0F'}
-            />
+            <VolumeIcon width={15} height={15} color={isPlaying ? '#FFFFFF' : '#4D7C0F'} />
           </Pressable>
         ) : null}
       </View>

@@ -10,7 +10,6 @@ type Props = {
   values: Record<string, any>;
   onChangeField: (fieldName: string, value: any) => void;
   errors?: Record<string, string>;
-  onSpeak?: (text: string) => void;
   onLookup?: (text: string, wordId?: number) => void;
   isLookupLoading?: boolean;
 };
@@ -20,7 +19,6 @@ export function SingleGroupSection({
   values,
   onChangeField,
   errors = {},
-  onSpeak,
   onLookup,
   isLookupLoading,
 }: Props) {
@@ -33,7 +31,6 @@ export function SingleGroupSection({
       {/* Section Header */}
       <View className="mb-4 flex-row items-center border-b border-line pb-3">
         <View className="mr-2.5 size-8 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/60">
-
           <BookIcon width={16} height={16} color="#0284C7" />
         </View>
         <Text className="font-nunito text-base font-black text-mascot-navy dark:text-white">
@@ -50,7 +47,6 @@ export function SingleGroupSection({
             value={values[attr.name]}
             onChange={val => onChangeField(attr.name, val)}
             error={errors[attr.name]}
-            onSpeak={onSpeak}
             onLookup={onLookup}
             isLookupLoading={isLookupLoading}
           />

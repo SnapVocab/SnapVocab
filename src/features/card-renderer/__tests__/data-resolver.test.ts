@@ -1,5 +1,5 @@
 import type { BuilderField } from '../types';
-import { resolveFieldValue } from '../utils/data-resolver';
+import { extraCardMedia, resolveFieldValue } from '../utils/data-resolver';
 
 const definition: BuilderField = {
   id: 'definition',
@@ -95,4 +95,22 @@ it('does not borrow a translation from the other repeatable group', () => {
       { examples: [{ translation: 'Một ngân hàng.' }] },
     ).isEmpty,
   ).toBe(true);
+});
+
+it('shows omitted uploads in preview without duplicating a template image', () => {
+  const uri = 'cards/42/image/bank.jpg';
+  const audio = 'cards/42/audio/bank.mp3';
+  const data = { groups: { meaning: { image: uri }, examples: [{ audio }] } };
+  expect(
+    extraCardMedia(data, [
+      {
+        id: 'back',
+        name: '',
+        side: 'BACK',
+        columns: 1,
+        repeatable: false,
+        fields: [{ ...definition, attributeName: 'image', dataType: 'IMAGE' }],
+      },
+    ]),
+  ).toEqual([audio]);
 });

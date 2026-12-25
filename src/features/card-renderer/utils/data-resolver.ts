@@ -378,3 +378,34 @@ export function getSectionInstanceCount(
 
   return 1;
 }
+
+// Older templates may omit the upload fields. Keep attachments available in preview.
+export function extraCardMedia(
+  data: TopicItemData | Record<string, any> | null | undefined,
+  sections: BuilderSection[],
+) {
+  const keys = new Set<string>();
+  for (const group of Object.values(extractGroups(data))) {
+    for (const row of Array.isArray(group) ? group : [group]) {
+      if (!row || typeof row !== 'object') continue;
+      for (const value of Object.values(row)) {
+        if (typeof value === 'string' && /^cards\/\d+\/(audio|image)\//.test(value))
+          keys.add(value);
+      }
+    }
+  }
+  if (keys.size === 0) return [];
+  for (const section of sections) {
+    const count = getSectionInstanceCount(section, data);
+    for (const field of section.fields) {
+      for (let index = 0; index < count; index++) {
+        const resolved = resolveFieldValue(field, data, {
+          instanceIndex: index,
+          isRepeatableSection: section.repeatable,
+        });
+        if (resolved.isImage || resolved.isAudio) keys.delete(resolved.text);
+      }
+    }
+  }
+  return [...keys];
+}

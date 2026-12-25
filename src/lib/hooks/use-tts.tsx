@@ -3,6 +3,8 @@ import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as React from 'react';
 
 export type UseTtsOptions = {
+  /** Play an existing recording directly without sending its URL to TTS. */
+  recorded?: boolean;
   lang?: string; // default 'en'
   /** Google's slow voice, played slower still: for catching every sound of a word. */
   slow?: boolean;
@@ -15,7 +17,8 @@ export const TTS_LOAD_TIMEOUT_MS = 8000;
 
 export function ttsUrl(text: string, lang: string, slow = false) {
   return `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob${
-    slow ? '&ttsspeed=0.24' : ''}`;
+    slow ? '&ttsspeed=0.24' : ''
+  }`;
 }
 
 export function useTts(defaultOptions: UseTtsOptions = {}) {
@@ -33,8 +36,7 @@ export function useTts(defaultOptions: UseTtsOptions = {}) {
       try {
         playerRef.current.pause();
         playerRef.current.remove();
-      }
-      catch {}
+      } catch {}
       playerRef.current = null;
     }
   }, []);
@@ -44,8 +46,7 @@ export function useTts(defaultOptions: UseTtsOptions = {}) {
 
   const speak = React.useCallback(
     async (text: string, options?: UseTtsOptions) => {
-      if (!text || !text.trim())
-        return;
+      if (!text || !text.trim()) return;
 
       const trimmed = text.trim();
       const tryLang = options?.lang || defaultOptions.lang || 'en';
@@ -66,28 +67,25 @@ export function useTts(defaultOptions: UseTtsOptions = {}) {
             playsInSilentMode: true,
             interruptionMode: 'mixWithOthers',
           });
-        }
-        catch {}
+        } catch {}
 
-        const player = createAudioPlayer(ttsUrl(trimmed, tryLang, slow));
+        const player = createAudioPlayer(
+          options?.recorded ? trimmed : ttsUrl(trimmed, tryLang, slow),
+        );
         playerRef.current = player;
-        if (slow)
-          player.setPlaybackRate(SLOW_PLAYBACK_RATE, 'high');
+        if (slow) player.setPlaybackRate(SLOW_PLAYBACK_RATE, 'high');
         let started = false;
         timeoutRef.current = setTimeout(() => {
-          if (!started && playerRef.current === player)
-            fail();
+          if (!started && playerRef.current === player) fail();
         }, TTS_LOAD_TIMEOUT_MS);
 
         player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
-          if (playerRef.current !== player)
-            return;
+          if (playerRef.current !== player) return;
           if (/error|fail/i.test(status.playbackState ?? '')) {
             fail();
             return;
           }
-          if (status.playing)
-            started = true;
+          if (status.playing) started = true;
           if (status.didJustFinish) {
             setIsPlaying(false);
             release();
@@ -95,9 +93,8 @@ export function useTts(defaultOptions: UseTtsOptions = {}) {
         });
 
         player.play();
-      }
-      catch (err) {
-        console.warn('TTS playback error:', err);
+      } catch (err) {
+        if (!options?.recorded) console.warn('TTS playback error:', err);
         fail();
       }
     },

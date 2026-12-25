@@ -55,3 +55,11 @@ it('is not a failure once the sound started, and clears the flag on the next try
   act(() => mockListener({ playing: false, didJustFinish: true, playbackState: 'ended' }));
   expect(result.current.isPlaying).toBe(false);
 });
+
+it('plays a signed recording directly without sending it to TTS', async () => {
+  const { result } = renderHook(() => useTts());
+  const url = 'https://storage/cards/42/audio/bank.mp3?signature=example';
+  await act(() => result.current.speak(url, { recorded: true }));
+  expect(createAudioPlayer).toHaveBeenCalledWith(url);
+  expect(mockPlayer.play).toHaveBeenCalled();
+});
