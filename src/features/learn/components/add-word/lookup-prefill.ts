@@ -175,6 +175,14 @@ export function prefillLookup(
     });
     if (unified) {
       const existing = new Set(filledMeanings.map(row => row.native_translation?.trim()));
+      // Native definitions can also be returned as translations by the dictionary.
+      const definition = senseFields.find(attr => attr.semanticRole === 'DEFINITION');
+      if (definition) {
+        for (const row of next[group.name]) {
+          const text = row[definition.name];
+          if (typeof text === 'string') existing.add(text.trim());
+        }
+      }
       // Dictionary translations lack a sense ID. Do not attach them to an unrelated example.
       for (const text of nativeTranslations(data)) {
         if (!existing.has(text)) next[group.name].push({ native_translation: text });

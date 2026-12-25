@@ -54,6 +54,7 @@ export function extractTopicItemDisplay(item: TopicItemData) {
     mainGroup.definition ||
     mainGroup.back ||
     mainGroup.meaning ||
+    (Array.isArray(groups.examples) && groups.examples.find(row => row?.definition)?.definition) ||
     itemAny.translation ||
     '';
 

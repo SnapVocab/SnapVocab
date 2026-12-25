@@ -430,4 +430,14 @@ it('keeps native meanings in examples without attaching them to unrelated senten
     ],
   });
   expect(prefillLookup(unified, result, word)).toEqual(result);
+  const local = {
+    ...word,
+    translations: [],
+    meanings: [{ definition: 'cốc', definitionLang: 'vi', example: 'a mug of tea' }],
+  };
+  const filled = prefillLookup(unified, {}, local);
+  expect(buildAddWordPayload(unified, filled)).toEqual({
+    examples: [{ a: 'cốc', b: 'a mug of tea' }],
+  });
+  expect(prefillLookup(unified, filled, local)).toEqual(filled);
 });
